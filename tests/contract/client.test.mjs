@@ -8,7 +8,7 @@ const env={runtime:'PHP',runtimeVersion:'8.4',sapi:'cli-server',os:'Linux',works
 const cases=[];
 async function test(name, fn){await fn();cases.push({name,pass:true});}
 function mock(fn){globalThis.fetch=async (url,opt)=>{assert.equal(String(url),'https://example.invalid/whw/api.php');return fn(JSON.parse(opt.body));};}
-function response(req,more={},status=200,contentType='application/json'){return new Response(JSON.stringify({version:'1.0',requestId:req.requestId,operation:req.operation,contextId:'ctx',ok:true,data:{backend:'php',build:'1',operations:['fs.read_text'],environment:env},...more}),{status,headers:{'content-type':contentType}});}
+function response(req,more={},status=200,contentType='application/json'){return new Response(JSON.stringify({version:'1.0',requestId:req.requestId,operation:req.operation,contextId:'ctx',ok:true,data:{backend:'php',build:'1',operations:['fs.read_text'],verifiable:['fs.read_text'],environment:env},...more}),{status,headers:{'content-type':contentType}});}
 await test('bootstrap typed response',async()=>{mock(req=>response(req));assert.equal((await client.call('core.bootstrap')).backend,'php');assert.equal(client.context,'ctx');});
 await test('missing endpoint',async()=>{mock(()=>new Response('not found',{status:404,headers:{'content-type':'text/html'}}));await assert.rejects(client.call('core.bootstrap'),/ENTRY_MISSING/);});
 await test('non-JSON response',async()=>{mock(()=>new Response('<html>',{headers:{'content-type':'text/html'}}));await assert.rejects(client.call('core.bootstrap'),/UNEXPECTED_CONTENT/);});

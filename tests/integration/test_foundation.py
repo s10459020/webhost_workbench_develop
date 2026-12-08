@@ -17,7 +17,7 @@ with tempfile.TemporaryDirectory(prefix='whw-t09-') as tmp:
     for p in package.rglob('*.php'):lint.append(subprocess.run(['php','-l',str(p)],capture_output=True).returncode==0)
     check('PHP syntax',all(lint),len(lint))
     s=socket.socket();s.bind(('127.0.0.1',0));port=s.getsockname()[1];s.close(); base=f'http://127.0.0.1:{port}/whw/'
-    env={**os.environ,'WHW_WORKSPACE':str(fixture),'WHW_CONTEXT_GENERATION':'test-1'}
+    env={**os.environ,'WHW_WORKSPACE':str(fixture),'WHW_CONTEXT_GENERATION':'test-1','WHW_PROBE_FILE':'note.txt','WHW_PROBE_SHA256':hashlib.sha256((fixture/'note.txt').read_bytes()).hexdigest()}
     start=time.perf_counter();proc=subprocess.Popen(['php','-S',f'127.0.0.1:{port}','-t',str(package/'public')],env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
     def get(url):
         try:
@@ -37,7 +37,7 @@ with tempfile.TemporaryDirectory(prefix='whw-t09-') as tmp:
             except (urllib.error.URLError,TimeoutError):time.sleep(.02)
         ms=round((time.perf_counter()-start)*1000,2);ctx=b['contextId'];check('bootstrap',status==200 and b['ok'] and b['data']['backend']=='php',{'milliseconds':ms,'runtime':b['data']['environment']['runtimeVersion']})
         status,v=call('env.summary',ctx=ctx);check('summary',status==200 and v['data']['source']=='runtime' and v['data']['runtime']=='PHP')
-        status,v=call('capability.verify',{'operation':'fs.read_text'},ctx);check('verification entry does not claim evidence',status==200 and v['data']['outcome']=='none')
+        status,v=call('capability.verify',{'operation':'fs.read_text'},ctx);check('verification fixture passes',status==200 and v['data']['outcome']=='pass')
         for row in json.loads((ROOT/'tests/contract/vectors.json').read_text()):
             status,v=call(row['op'],row['input'],ctx);check('vector '+row['name'],status==row['status'] and v['ok']==(status==200) and (status==200 or v['error']['code']==row['error']))
             if row['name']=='read':check('exact sample text',v['data']['text']==(fixture/'note.txt').read_text())
@@ -48,11 +48,11 @@ with tempfile.TemporaryDirectory(prefix='whw-t09-') as tmp:
         check('relative frontend',get(base)[0]==200 and get(base+'shell/main.js')[0]==200 and get(base+'deployment.json')[0]==200)
         try:
             with sync_playwright() as pw:
-                browser=pw.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox']);page=browser.new_page();page.goto(base);page.wait_for_function("document.querySelector('#status').textContent.includes('Connected: php')");check('browser bootstrap', 'PHP' in page.locator('#summary').inner_text());page.locator('#list').click();page.wait_for_function("document.querySelector('#result').textContent.includes('note.txt')");check('browser list',True);page.locator('#path').fill('note.txt');page.locator('#read').click();page.wait_for_function("document.querySelector('#result').textContent.includes('not executable')");check('browser literal text',page.locator('#result').inner_text()==(fixture/'note.txt').read_text() and page.locator('#result script').count()==0)
+                browser=pw.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox']);page=browser.new_page();page.goto(base);page.wait_for_function("document.querySelector('#status').textContent.includes('Connected: php')");check('browser bootstrap', 'PHP' in page.locator('#summary').inner_text());page.locator('#verify-list').click();page.wait_for_function("!document.querySelector('#list').disabled");page.locator('#list').click();page.wait_for_function("document.querySelector('#result').textContent.includes('note.txt')");check('browser list',True);page.locator('#path').fill('note.txt');page.locator('#verify-read').click();page.wait_for_function("!document.querySelector('#read').disabled");page.locator('#read').click();page.wait_for_function("document.querySelector('#result').textContent.includes('not executable')");check('browser literal text',page.locator('#result').inner_text()==(fixture/'note.txt').read_text() and page.locator('#result script').count()==0)
                 for name,status,ctype,body,expected in [('missing entry',404,'text/html','missing','ENTRY_MISSING'),('unexpected content',200,'text/html','<html>not api</html>','UNEXPECTED_CONTENT'),('contract mismatch',200,'application/json','{"version":"2.0"}','CONTRACT_MISMATCH')]:
                     def route(r):r.fulfill(status=status,content_type=ctype,body=body)
                     page.route('**/api.php',route);page.locator('#connect').click();page.wait_for_function('(expected)=>document.querySelector("#status").textContent===expected',arg=expected);check('browser '+name,page.locator('#list').is_disabled());page.unroute('**/api.php',route)
-                page.locator('#connect').click();page.wait_for_function("document.querySelector('#status').textContent.includes('Connected: php')");check('browser recovery',page.locator('#list').is_enabled());browser.close()
+                page.locator('#connect').click();page.wait_for_function("document.querySelector('#status').textContent.includes('Connected: php')");check('browser recovery',page.locator('#verify-list').is_enabled());browser.close()
         except BrowserError as exc:
             if 'ERR_BLOCKED_BY_ADMINISTRATOR' not in str(exc): raise
             results.append({'name':'browser navigation','pass':None,'detail':'ERR_BLOCKED_BY_ADMINISTRATOR; browser checks not executed'})

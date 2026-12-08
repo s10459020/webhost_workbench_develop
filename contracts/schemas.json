@@ -1,1 +1,68 @@
-{"request":{"version":"1.0","requestId":"nonempty string <= 80 chars","operation":"registered ID","contextId":"required except bootstrap","input":"object"},"success":{"version":"1.0","requestId":"matches request","operation":"matches request","contextId":"current context","ok":true,"data":"operation-specific object"},"failure":{"version":"1.0","requestId":"matches request or null for malformed envelope","operation":"matches request or null","contextId":"null if not established","ok":false,"error":{"code":"registered error code","message":"safe message"}},"results":{"core.bootstrap":{"backend":"string","build":"string","environment":"env.summary","operations":"array of operation IDs"},"env.summary":{"runtime":"string","runtimeVersion":"string","sapi":"string","os":"string","workspace":"string","limits":"object","source":"runtime","unknown":"array"},"capability.verify":{"operation":"string","support":"unknown","adapter":"present","outcome":"none","contextId":"string","reason":"string"},"fs.list":{"entries":"array of {name,type}","truncated":"boolean"},"fs.read_text":{"text":"UTF-8 string","encoding":"utf-8"}}}
+{
+  "request": {
+    "version": "1.0",
+    "requestId": "nonempty string <= 80 chars",
+    "operation": "registered ID",
+    "contextId": "required except bootstrap",
+    "input": "object"
+  },
+  "success": {
+    "version": "1.0",
+    "requestId": "matches request",
+    "operation": "matches request",
+    "contextId": "current context",
+    "ok": true,
+    "data": "operation-specific object"
+  },
+  "failure": {
+    "version": "1.0",
+    "requestId": "matches request or null for malformed envelope",
+    "operation": "matches request or null",
+    "contextId": "null if not established",
+    "ok": false,
+    "error": {
+      "code": "registered error code",
+      "message": "safe message"
+    }
+  },
+  "results": {
+    "core.bootstrap": {
+      "backend": "string",
+      "build": "string",
+      "environment": "env.summary",
+      "operations": "array of operation IDs",
+      "verifiable": "array of verifiable operation IDs"
+    },
+    "env.summary": {
+      "runtime": "string",
+      "runtimeVersion": "string",
+      "sapi": "string",
+      "os": "string",
+      "workspace": "string",
+      "limits": "object",
+      "source": "runtime",
+      "unknown": "array"
+    },
+    "capability.verify": {
+      "operation": "requested operation",
+      "operationVersion": "1.0",
+      "backend": "string",
+      "build": "string",
+      "support": "supported|unsupported|unknown",
+      "adapter": "present|absent|unknown",
+      "outcome": "pass|definitive_fail|none|inconclusive",
+      "contextId": "current context",
+      "condition": "string",
+      "observedAt": "ISO 8601",
+      "reason": "string"
+    },
+    "fs.list": {
+      "entries": "array of {name,type}",
+      "truncated": "boolean"
+    },
+    "fs.read_text": {
+      "text": "UTF-8 string",
+      "encoding": "utf-8"
+    }
+  }
+}

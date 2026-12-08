@@ -11,7 +11,7 @@ function root(): string {
     return $root;
 }
 function context_id(): string {
-    return hash('sha256', implode('|', ['t09-0.1.0', PHP_VERSION, PHP_SAPI, PHP_OS_FAMILY, root(), (string)ini_get('open_basedir'), (string)getenv('WHW_CONTEXT_GENERATION')]));
+    return hash('sha256', implode('|', [BUILD, PHP_VERSION, PHP_SAPI, PHP_OS_FAMILY, root(), (string)ini_get('open_basedir'), (string)getenv('WHW_CONTEXT_GENERATION'), json_encode(array_keys(file_operations())), support_for('fs.list'), support_for('fs.read_text'), (string)getenv('WHW_PROBE_FILE'), (string)getenv('WHW_PROBE_SHA256'), (string)(fileinode(root())?:0)]));
 }
 function scoped_path(mixed $path): string {
     if (!is_string($path) || strlen($path)>1024 || str_contains($path, "\0") || str_contains($path, '\\') || str_starts_with($path,'/') || str_contains($path, ':')) reject('INVALID_INPUT',400,'Expected a relative workspace path.');

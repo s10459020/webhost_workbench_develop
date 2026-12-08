@@ -15,11 +15,11 @@ export class Client {
     const text=x=>typeof x==='string';
     const summary=x=>x&&['runtime','runtimeVersion','sapi','os','workspace','source'].every(k=>text(x[k]))&&x.limits&&typeof x.limits==='object'&&Array.isArray(x.unknown);
     const valid={
-      'core.bootstrap':()=>text(data.build)&&summary(data.environment)&&data.operations.every(text),
+      'core.bootstrap':()=>text(data.build)&&summary(data.environment)&&data.operations.every(text)&&Array.isArray(data.verifiable)&&data.verifiable.every(text),
       'env.summary':()=>summary(data),
       'fs.list':()=>Array.isArray(data.entries)&&data.entries.every(e=>text(e.name)&&['directory','file','other'].includes(e.type))&&typeof data.truncated==='boolean',
       'fs.read_text':()=>text(data.text)&&data.encoding==='utf-8',
-      'capability.verify':()=>text(data.operation)&&text(data.support)&&text(data.adapter)&&text(data.outcome)&&text(data.contextId)&&text(data.reason)
+      'capability.verify':()=>data.operation===input.operation&&data.operationVersion==='1.0'&&text(data.backend)&&text(data.build)&&['supported','unsupported','unknown'].includes(data.support)&&['present','absent','unknown'].includes(data.adapter)&&['pass','definitive_fail','none','inconclusive'].includes(data.outcome)&&data.contextId===v.contextId&&text(data.condition)&&text(data.observedAt)&&text(data.reason)
     };
     if(!valid[operation]?.())throw Error('INVALID_RESPONSE');
     if(operation==='core.bootstrap')this.context=v.contextId;
