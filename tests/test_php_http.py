@@ -66,6 +66,10 @@ class HttpTests(unittest.TestCase):
  def test_real_package_mode_and_development_exclusion(self):
   with urllib.request.urlopen(self.url+'deployment.json',timeout=5) as r:self.assertEqual(json.load(r),{'provenance':'real','endpoint':'./api.php'})
   self.assertFalse((self.pkg/'public'/'whw'/'development').exists());self.assertFalse((self.pkg/'private'/'development').exists())
+ def test_workbench_real_http(self):
+  for route,path in [('index.html','app/index.html'),('main.mjs','app/main.mjs'),('client.mjs','app/client.mjs'),('workspace.mjs','core/workspace.mjs'),('evidence.mjs','core/evidence.mjs')]:
+   with urllib.request.urlopen(self.url+route,timeout=5) as r:self.assertEqual(r.read(),(ROOT/path).read_bytes())
+  subprocess.run(['node',str(ROOT/'tests/real_workspace.mjs'),self.url],check=True)
  def test_client_and_ledger_real_http(self):subprocess.run(['node',str(ROOT/'tests/real_client.mjs'),self.url],check=True)
 
 class ProfileTests(unittest.TestCase):
