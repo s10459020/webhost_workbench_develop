@@ -13,7 +13,7 @@ export function valid(defs,name,value){
  return !!defs[name]&&walk(defs[name],value);
 }
 export class Client{
- constructor(endpoint,defs,catalog){this.endpoint=endpoint;this.defs=defs;this.ops=new Map(catalog.operations.map(x=>[x.id,x]));this.contract=catalog.generation;this.instance=null;this.seq=0;}
+ constructor(endpoint,defs,catalog,{expectedProvenance="real"}={}){if(!["real","simulated"].includes(expectedProvenance))throw TypeError("Invalid deployment provenance");this.expectedProvenance=expectedProvenance;this.endpoint=endpoint;this.defs=defs;this.ops=new Map(catalog.operations.map(x=>[x.id,x]));this.contract=catalog.generation;this.instance=null;this.seq=0;}
  async call(operation,input={}){
   const op=this.ops.get(operation);if(!op||!valid(this.defs,op.input,input))throw Error('INVALID_INPUT');
   if(operation!=='instance.describe'&&!this.instance)throw Error('NOT_CONNECTED');
@@ -24,7 +24,7 @@ export class Client{
   if(!v||typeof v.ok!=='boolean'||!valid(this.defs,v.ok?'success':'failure',v)||v.contract!==this.contract||v.requestId!==q.requestId||v.operation!==q.operation||v.operationVersion!==q.operationVersion)throw Error('INVALID_RESPONSE');
   if(!v.ok){if(r.ok)throw Error('INVALID_RESPONSE');if(v.error.code==='CONTEXT_CHANGED')this.instance=null;throw Error(v.error.code);}
   if(!r.ok||!valid(this.defs,op.output,v.data)||!v.context||q.context!==null&&v.context!==q.context)throw Error('INVALID_RESPONSE');
-  if(operation==='instance.describe'){if(v.data.context!==v.context||v.data.contract!==this.contract||v.data.provenance!=='real')throw Error('INVALID_RESPONSE');this.instance=v.data;}
+  if(operation==='instance.describe'){if(v.data.context!==v.context||v.data.contract!==this.contract||v.data.provenance!==this.expectedProvenance)throw Error('INVALID_RESPONSE');this.instance=v.data;}
   if(operation==='operations.describe'){const ids=new Set();for(const item of v.data.registered){const expected=this.ops.get(item.id);if(!expected||ids.has(item.id)||Object.keys(expected).some(k=>expected[k]!==item[k]))throw Error('INVALID_RESPONSE');ids.add(item.id);}}
   if(operation==='environment.observe'){const seen=new Set();for(const obs of v.data.observations){if(!input.items.includes(obs.item)||seen.has(obs.item)||obs.context!==q.context)throw Error('INVALID_RESPONSE');seen.add(obs.item);}if(seen.size!==input.items.length)throw Error('INVALID_RESPONSE');}
   if(operation==='operations.verify'){const k=v.data.key,b=this.instance;if(k.instance!==b.instance||k.context!==b.context||k.build!==b.build||k.provenance!==b.provenance||k.operation!==input.operation||k.operationVersion!==input.operationVersion||k.source!==input.resource.source||k.scope!==input.resource.relativeId||k.condition!==input.condition)throw Error('INVALID_RESPONSE');}

@@ -1,0 +1,18 @@
+{
+  "alpha": {
+    "description": "Synthetic POSIX-like hosting profile; full registered read capability, complete small directory.",
+    "observations": {"runtime":"Mock-PHP","runtime.version":"8.4-example","runtime.sapi":"synthetic-web","runtime.arch":"x86_64","os":"POSIX-like","workspace.readable":true,"workspace.freeBytes":1048576,"memory.limit":"128M","execution.seconds":30},
+    "listLimit": 200,
+    "textLimit": 65536,
+    "textMode": "supported",
+    "files": {"a.txt":"alpha <script>literal</script>","b.txt":"beta","nested/item.txt":"nested"}
+  },
+  "beta": {
+    "description": "Synthetic Windows-like restricted hosting profile; incomplete directory, unobserved quota, text adapter absent.",
+    "observations": {"runtime":"Mock-CLR","runtime.version":"4.x-example","runtime.sapi":"synthetic-web","runtime.arch":"x86","os":"Windows-like","workspace.readable":true,"memory.limit":"64M"},
+    "listLimit": 2,
+    "textLimit": 4096,
+    "textMode": "absent",
+    "files": {"a.txt":"other alpha","b.txt":"other beta","third.txt":"third","nested/item.txt":"nested"}
+  }
+}

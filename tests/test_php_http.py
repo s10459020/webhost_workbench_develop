@@ -63,6 +63,9 @@ class HttpTests(unittest.TestCase):
    except urllib.error.HTTPError as e:r=e
    with r:
     body=r.read();self.assertTrue(r.status==404 or (r.status==200 and body==index));self.assertNotEqual(body,(self.pkg/'private'/'operations.json').read_bytes())
+ def test_real_package_mode_and_development_exclusion(self):
+  with urllib.request.urlopen(self.url+'deployment.json',timeout=5) as r:self.assertEqual(json.load(r),{'provenance':'real','endpoint':'./api.php'})
+  self.assertFalse((self.pkg/'public'/'whw'/'development').exists());self.assertFalse((self.pkg/'private'/'development').exists())
  def test_client_and_ledger_real_http(self):subprocess.run(['node',str(ROOT/'tests/real_client.mjs'),self.url],check=True)
 
 class ProfileTests(unittest.TestCase):
