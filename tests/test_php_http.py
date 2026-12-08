@@ -1,0 +1,87 @@
+import json, os, pathlib, socket, subprocess, tempfile, time, unittest, urllib.request, urllib.error
+from jsonschema import Draft202012Validator
+ROOT=pathlib.Path(__file__).resolve().parents[1]; SCHEMA=json.loads((ROOT/'spec/schemas.json').read_text());CAT=json.loads((ROOT/'spec/operations.json').read_text());OPS={o['id']:o for o in CAT['operations']}
+def validate(name,v):Draft202012Validator({'$defs':SCHEMA['$defs'],'$ref':'#/$defs/'+name}).validate(v)
+class HttpTests(unittest.TestCase):
+ @classmethod
+ def setUpClass(cls):
+  cls.tmp=tempfile.TemporaryDirectory();p=pathlib.Path(cls.tmp.name);cls.ws=p/'workspace';cls.ws.mkdir();(cls.ws/'a.txt').write_text('alpha <script>literal</script>');(cls.ws/'b.txt').write_text('beta');(cls.ws/'nested').mkdir();(cls.ws/'nested'/'item.txt').write_text('nested');(cls.ws/'large.txt').write_bytes(b'x'*65537);(cls.ws/'binary.bin').write_bytes(b'\xff\0');(p/'outside.txt').write_text('not in workspace');(cls.ws/'link.txt').symlink_to(p/'outside.txt');(cls.ws/'many').mkdir();[(cls.ws/'many'/f'{i}.txt').write_text('x') for i in range(201)];cls.pkg=p/'package';subprocess.run(['python',str(ROOT/'release/build.py'),str(cls.pkg)],check=True);s=socket.socket();s.bind(('127.0.0.1',0));cls.port=s.getsockname()[1];s.close();cls.url=f'http://127.0.0.1:{cls.port}/whw/';cls.proc=subprocess.Popen(['php',*getattr(cls,'php_args',[]),'-S',f'127.0.0.1:{cls.port}','-t',str(cls.pkg/'public')],env={**os.environ,'WHW_WORKSPACE':str(cls.ws),'WHW_INSTANCE':'fixture',**getattr(cls,'profile_env',{})},stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);cls.ctx=None
+  for _ in range(100):
+   try:
+    with urllib.request.urlopen(cls.url,timeout=1):break
+   except OSError:time.sleep(.05)
+  else:raise RuntimeError('Server failed to start')
+  cls.ctx=cls.call('instance.describe')[1]['data']['context']
+ @classmethod
+ def tearDownClass(cls):cls.proc.terminate();cls.proc.wait(timeout=5);cls.tmp.cleanup()
+ @classmethod
+ def call(cls,op,inp=None,override=None,headers=None):
+  q=dict(contract='r11-preview',requestId='case',operation=op,operationVersion='1',context=None if op=='instance.describe' else cls.ctx,input={} if inp is None else inp);q.update(override or {});req=urllib.request.Request(cls.url+'api.php',data=json.dumps(q).encode(),headers={'Content-Type':'application/json',**(headers or {})});
+  try:r=urllib.request.urlopen(req,timeout=5)
+  except urllib.error.HTTPError as e:r=e
+  with r:status=r.status;v=json.load(r)
+  validate('success' if v['ok'] else 'failure',v)
+  if v['ok']:validate(OPS[op]['output'],v['data']);assert status==200;assert v['requestId']==q['requestId'];assert v['operation']==op
+  return status,v
+ def res(self,p):return {'source':'workspace','relativeId':p}
+ def verify(self,p,op='resources.readText'):return self.call('operations.verify',dict(operation=op,operationVersion='1',resource=self.res(p),condition='readonly'))[1]['data']
+ def test_bootstrap(self):self.assertEqual(self.call('instance.describe')[1]['data']['provenance'],'real')
+ def test_catalog(self):self.assertEqual(self.call('operations.describe')[1]['data']['registered'],CAT['operations'])
+ def test_observations(self):
+  a=self.call('environment.observe',{'items':['runtime','runtime.version','runtime.sapi','product.textBytes','host.admin']})[1]['data']['observations'];self.assertEqual([x['value'] for x in a[:3]],['PHP',subprocess.check_output(['php','-r','echo PHP_VERSION;'],text=True),'cli-server']);self.assertEqual(a[3]['kind'],'configured');self.assertEqual(a[4]['kind'],'unknown')
+ def test_list(self):self.assertTrue(self.call('resources.enumerate',{'resource':self.res('.'),'continuation':None})[1]['data']['complete'])
+ def test_read(self):self.assertEqual(self.call('resources.readText',{'resource':self.res('a.txt')})[1]['data']['text'],'alpha <script>literal</script>')
+ def test_nested(self):self.assertEqual(self.call('resources.readText',{'resource':self.res('nested/item.txt')})[1]['data']['text'],'nested')
+ def test_partial(self):
+  a=self.call('resources.enumerate',{'resource':self.res('many'),'continuation':None})[1]['data'];self.assertFalse(a['complete']);self.assertEqual(len(a['entries']),200)
+ def test_missing(self):self.assertEqual(self.call('resources.readText',{'resource':self.res('missing')})[0],404)
+ def test_traversal(self):self.assertEqual(self.call('resources.readText',{'resource':self.res('../outside.txt')})[0],403)
+ def test_absolute(self):self.assertEqual(self.call('resources.readText',{'resource':self.res('/etc/passwd')})[0],403)
+ def test_symlink(self):self.assertEqual(self.call('resources.readText',{'resource':self.res('link.txt')})[0],403)
+ def test_large(self):self.assertEqual(self.call('resources.readText',{'resource':self.res('large.txt')})[0],413)
+ def test_binary(self):self.assertEqual(self.call('resources.readText',{'resource':self.res('binary.bin')})[0],422)
+ def test_need_driven_observations(self):
+  a=self.call('environment.observe',{'items':['workspace.readable','workspace.freeBytes','workspace.quota','runtime.arch']})[1]['data']['observations'];self.assertEqual(a[0]['value'],True);self.assertEqual(a[1]['kind'],'observed');self.assertGreaterEqual(a[1]['value'],0);self.assertEqual(a[2]['kind'],'unknown');self.assertEqual(a[3]['kind'],'observed')
+ def test_invalid_source(self):self.assertEqual(self.call('resources.readText',{'resource':{'source':'other','relativeId':'a.txt'}})[0],400)
+ def test_invalid_extra_field(self):self.assertEqual(self.call('resources.readText',{'resource':self.res('a.txt'),'extra':1})[0],400)
+ def test_unknown_operation(self):self.assertEqual(self.call('unknown.operation')[0],501)
+ def test_context(self):self.assertEqual(self.call('operations.describe',override={'context':'obsolete'})[0],409)
+ def test_contract(self):self.assertEqual(self.call('instance.describe',override={'contract':'old'})[0],409)
+ def test_origin(self):self.assertEqual(self.call('operations.describe',headers={'Origin':'http://unrelated.invalid'})[0],403)
+ def test_host(self):self.assertEqual(self.call('operations.describe',headers={'Host':'unrelated.invalid'})[0],403)
+ def test_verify_two_resources(self):
+  a=self.verify('a.txt');b=self.verify('b.txt');self.assertEqual(a['outcome'],'pass');self.assertEqual(b['outcome'],'pass');self.assertNotEqual(a['key'],b['key'])
+ def test_verify_missing(self):self.assertEqual(self.verify('missing')['outcome'],'inconclusive')
+ def test_verify_unknown(self):self.assertEqual(self.verify('.', 'unknown.operation')['support'],'unknown')
+ def test_verify_nonrecursive(self):self.assertEqual(self.verify('.', 'operations.verify')['outcome'],'none')
+ def test_no_private_assets(self):
+  # PHP CLI server may fall back to index.html for missing paths below /whw/.
+  self.assertFalse((self.pkg/'public'/'private').exists());self.assertFalse((self.pkg/'public'/'whw'/'history').exists());self.assertFalse((self.pkg/'public'/'whw'/'tests').exists())
+  index=(self.pkg/'public'/'whw'/'index.html').read_bytes()
+  for p in ['../private/operations.json','history/README.md','tests/test_contract.py']:
+   try:r=urllib.request.urlopen(self.url+p,timeout=5)
+   except urllib.error.HTTPError as e:r=e
+   with r:
+    body=r.read();self.assertTrue(r.status==404 or (r.status==200 and body==index));self.assertNotEqual(body,(self.pkg/'private'/'operations.json').read_bytes())
+ def test_client_and_ledger_real_http(self):subprocess.run(['node',str(ROOT/'tests/real_client.mjs'),self.url],check=True)
+
+class ProfileTests(unittest.TestCase):
+ def test_context_change_real_profiles(self):
+  class A(HttpTests):pass
+  class B(HttpTests):profile_env={'WHW_GENERATION':'next'}
+  A.setUpClass();B.setUpClass()
+  try:
+   self.assertNotEqual(A.ctx,B.ctx);self.assertEqual(B.call('operations.describe',override={'context':A.ctx})[0],409);subprocess.run(['node',str(ROOT/'tests/context_client.mjs'),A.url,B.url],check=True)
+  finally:B.tearDownClass();A.tearDownClass()
+ def test_native_unavailable_and_missing_adapter(self):
+  for args,env,expected,code in [(['-d','disable_functions=stream_get_contents'],{},'unsupported',422),([],{'WHW_TEXT_ADAPTER':'disabled'},'supported',501)]:
+   class Profile(HttpTests):php_args=args;profile_env=env
+   Profile.setUpClass()
+   try:
+    status,v=Profile.call('operations.verify',dict(operation='resources.readText',operationVersion='1',resource={'source':'workspace','relativeId':'a.txt'},condition='readonly'));self.assertEqual(status,200);self.assertEqual(v['data']['support'],expected);self.assertEqual(v['data']['implementation'],'absent' if code==501 else 'present');self.assertEqual(Profile.call('resources.readText',{'resource':{'source':'workspace','relativeId':'a.txt'}})[0],code)
+    catalog=Profile.call('operations.describe')[1]['data']['registered'];self.assertEqual(any(x['id']=='resources.readText' for x in catalog),code!=501)
+    self.assertEqual(Profile.call('resources.enumerate',{'resource':{'source':'workspace','relativeId':'.'},'continuation':None})[0],200)
+    subprocess.run(['node',str(ROOT/'tests/profile_client.mjs'),Profile.url,'unavailable' if code==422 else 'needs_adapter'],check=True)
+   finally:Profile.tearDownClass()
+
+if __name__=='__main__':unittest.main()

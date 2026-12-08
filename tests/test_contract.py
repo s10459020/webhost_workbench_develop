@@ -11,7 +11,7 @@ class ContractTests(unittest.TestCase):
         for o in ops:
             validator('operation').validate(o)
             for field in ('input','output'): self.assertIn(o[field],SCHEMA['$defs'])
-    def test_design_only(self): self.assertEqual(CATALOG['status'],'design-only')
+    def test_reference_slice(self): self.assertEqual(CATALOG['status'],'implemented-reference-slice')
     def test_unknown_observation(self): validator('observation').validate(dict(item='capacity',kind='unknown',source='not measured',context='c1',observedAt='2026-12-09',reason='not measured'))
     def test_manifest_completeness_required(self):
         with self.assertRaises(ValidationError):validator('manifest').validate(dict(source='a',context='c',entries=[],continuation=None))

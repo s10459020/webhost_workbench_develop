@@ -1,6 +1,6 @@
 {
   "generation": "r11-preview",
-  "status": "design-only",
+  "status": "implemented-reference-slice",
   "operations": [
     {
       "id": "instance.describe",
