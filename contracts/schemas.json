@@ -54,7 +54,8 @@
       "contextId": "current context",
       "condition": "string",
       "observedAt": "ISO 8601",
-      "reason": "string"
+      "reason": "string",
+      "scopePath": "optional exact relative input path for selected resource verification; absent for configured fixture; never generalize a pass to other paths"
     },
     "fs.list": {
       "entries": "array of {name,type}",

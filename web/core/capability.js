@@ -12,7 +12,7 @@ export class CapabilityState {
   constructor(){this.context=null;this.build=null;this.evidence=new Map();}
   connect(context,build){if(context!==this.context||build!==this.build)this.evidence.clear();this.context=context;this.build=build;}
   accept(e){if(e.contextId!==this.context||e.build!==this.build)return false;this.evidence.set(e.operation,e);return true;}
-  state(op){return derive(this.evidence.get(op),this.context,this.build);}
+  state(op,path){const e=this.evidence.get(op);if(path!==undefined&&e?.scopePath!==path)return 'unknown';return derive(e,this.context,this.build);}
   invalidate(op){if(op)this.evidence.delete(op);else this.evidence.clear();}
   failure(op,code){if(code==='CONTEXT_CHANGED'||code==='CONTRACT_MISMATCH')this.invalidate();else if(['TRANSPORT_FAILURE','TEMPORARY_FAILURE','INTERNAL_ERROR','INVALID_RESPONSE','UNEXPECTED_CONTENT','ENTRY_MISSING'].includes(code))this.invalidate(op);}
 }

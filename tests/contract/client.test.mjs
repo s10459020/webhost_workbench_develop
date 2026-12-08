@@ -19,4 +19,7 @@ await test('operation error',async()=>{mock(req=>response(req,{ok:false,error:{c
 await test('successful text result',async()=>{mock(req=>response(req,{data:{text:'note',encoding:'utf-8'}}));assert.equal((await client.call('fs.read_text')).text,'note');});
 await test('context changed',async()=>{mock(req=>response(req,{contextId:'new',data:{text:'note',encoding:'utf-8'}}));await assert.rejects(client.call('fs.read_text'),/CONTEXT_CHANGED/);});
 await test('same-origin restriction',async()=>{assert.throws(()=>new Client('https://other.invalid/api'),/Cross-origin/);});
+const proof={operation:'fs.read_text',operationVersion:'1.0',backend:'php',build:'1',support:'supported',adapter:'present',outcome:'pass',contextId:'ctx',condition:'selected',observedAt:'2026-12-08T12:00:00Z',reason:'success'};
+await test('selected resource evidence scope must match request',async()=>{mock(req=>response(req,{data:{...proof,scopePath:'other.txt'}}));await assert.rejects(client.call('capability.verify',{operation:'fs.read_text',path:'note.txt'}),/INVALID_RESPONSE/);mock(req=>response(req,{data:{...proof,scopePath:'note.txt'}}));assert.equal((await client.call('capability.verify',{operation:'fs.read_text',path:'note.txt'})).scopePath,'note.txt');});
+await test('unscoped evidence cannot satisfy scoped request',async()=>{mock(req=>response(req,{data:proof}));await assert.rejects(client.call('capability.verify',{operation:'fs.read_text',path:'note.txt'}),/INVALID_RESPONSE/);});
 console.log(JSON.stringify({tests:cases.length,passed:cases.length,results:cases},null,2));

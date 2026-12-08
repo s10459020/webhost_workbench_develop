@@ -1,1 +1,48 @@
-{"version":"1.0","operations":{"core.bootstrap":{"context":false,"input":{}},"env.summary":{"context":true,"input":{}},"capability.verify":{"context":true,"input":{"operation":"string"}},"fs.list":{"context":true,"input":{"path":"string"}},"fs.read_text":{"context":true,"input":{"path":"string"}}},"limits":{"listEntries":200,"textBytes":65536},"errors":{"INVALID_INPUT":400,"CONTEXT_CHANGED":409,"CONTRACT_MISMATCH":409,"OPERATION_NOT_IMPLEMENTED":501,"CAPABILITY_UNSUPPORTED":422,"RESOURCE_NOT_FOUND":404,"RESOURCE_LIMIT":413,"ACCESS_RESTRICTED":403,"TEMPORARY_FAILURE":503,"INTERNAL_ERROR":500}}
+{
+  "version": "1.0",
+  "operations": {
+    "core.bootstrap": {
+      "context": false,
+      "input": {}
+    },
+    "env.summary": {
+      "context": true,
+      "input": {}
+    },
+    "capability.verify": {
+      "context": true,
+      "input": {
+        "operation": "string",
+        "path": "optional relative workspace path; if supplied, verify selected resource using same readonly operation; otherwise configured fixture"
+      }
+    },
+    "fs.list": {
+      "context": true,
+      "input": {
+        "path": "string"
+      }
+    },
+    "fs.read_text": {
+      "context": true,
+      "input": {
+        "path": "string"
+      }
+    }
+  },
+  "limits": {
+    "listEntries": 200,
+    "textBytes": 65536
+  },
+  "errors": {
+    "INVALID_INPUT": 400,
+    "CONTEXT_CHANGED": 409,
+    "CONTRACT_MISMATCH": 409,
+    "OPERATION_NOT_IMPLEMENTED": 501,
+    "CAPABILITY_UNSUPPORTED": 422,
+    "RESOURCE_NOT_FOUND": 404,
+    "RESOURCE_LIMIT": 413,
+    "ACCESS_RESTRICTED": 403,
+    "TEMPORARY_FAILURE": 503,
+    "INTERNAL_ERROR": 500
+  }
+}

@@ -1,6 +1,6 @@
 {
   "id": "php",
-  "build": "t03-0.2.0",
+  "build": "t04-0.3.0",
   "contract": "1.0",
   "runtime": "PHP 8.4",
   "operations": [
