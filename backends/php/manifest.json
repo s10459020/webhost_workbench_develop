@@ -1,0 +1,1 @@
+{"id":"php","build":"t09-0.1.0","contract":"1.0","runtime":"PHP 8.4","operations":["core.bootstrap","env.summary","capability.verify","fs.list","fs.read_text"]}
