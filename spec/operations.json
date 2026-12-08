@@ -1,0 +1,54 @@
+{
+  "generation": "r11-preview",
+  "status": "design-only",
+  "operations": [
+    {
+      "id": "instance.describe",
+      "version": "1",
+      "effect": "read",
+      "input": "empty",
+      "output": "instance",
+      "verification": "contract"
+    },
+    {
+      "id": "operations.describe",
+      "version": "1",
+      "effect": "read",
+      "input": "empty",
+      "output": "catalog",
+      "verification": "contract"
+    },
+    {
+      "id": "environment.observe",
+      "version": "1",
+      "effect": "read",
+      "input": "observeInput",
+      "output": "observations",
+      "verification": "boundedObservation"
+    },
+    {
+      "id": "operations.verify",
+      "version": "1",
+      "effect": "verify",
+      "input": "verifyInput",
+      "output": "evidence",
+      "verification": "scopedRead"
+    },
+    {
+      "id": "resources.enumerate",
+      "version": "1",
+      "effect": "read",
+      "input": "listInput",
+      "output": "manifest",
+      "verification": "scopedRead"
+    },
+    {
+      "id": "resources.readText",
+      "version": "1",
+      "effect": "read",
+      "input": "readInput",
+      "output": "textContent",
+      "verification": "scopedRead"
+    }
+  ]
+}
