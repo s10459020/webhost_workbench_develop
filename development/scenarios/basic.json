@@ -1,0 +1,1 @@
+{"id":"basic","directories":{".":[{"name":"note.txt","type":"file"},{"name":"sub","type":"directory"}],"sub":[{"name":"other.txt","type":"file"}]},"files":{"note.txt":"WHW simulated note\nsecond line\n","sub/other.txt":"synthetic only\n"}}

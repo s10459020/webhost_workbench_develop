@@ -40,7 +40,7 @@
       "os": "string",
       "workspace": "string",
       "limits": "object",
-      "source": "runtime",
+      "source": "runtime (real backend) | simulated (development-only mock; never real runtime evidence)",
       "unknown": "array"
     },
     "capability.verify": {
@@ -55,7 +55,8 @@
       "condition": "string",
       "observedAt": "ISO 8601",
       "reason": "string",
-      "scopePath": "optional exact relative input path for selected resource verification; absent for configured fixture; never generalize a pass to other paths"
+      "scopePath": "optional exact relative input path for selected resource verification; absent for configured fixture; never generalize a pass to other paths",
+      "provenance": "optional simulated for mock only; real backend observations omit this field; never promote simulated evidence to real evidence"
     },
     "fs.list": {
       "entries": "array of {name,type}",

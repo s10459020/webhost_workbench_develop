@@ -1,0 +1,24 @@
+{
+  "profiles": {
+    "php-local": {
+      "runtime": "php",
+      "version": "8.4.24",
+      "os": "Linux",
+      "arch": "x86_64",
+      "mode": "cli-server",
+      "provider": "manual",
+      "source": "https://www.php.net/downloads.php",
+      "probeMode": "cli"
+    },
+    "python-local": {
+      "runtime": "python",
+      "version": "3.13.5",
+      "os": "Linux",
+      "arch": "x86_64",
+      "mode": "stdlib-http",
+      "provider": "uv",
+      "source": "https://docs.astral.sh/uv/guides/install-python/",
+      "probeMode": "stdlib-http-import"
+    }
+  }
+}
