@@ -49,6 +49,14 @@
       "input": "readInput",
       "output": "textContent",
       "verification": "scopedRead"
+    },
+    {
+      "id": "resources.fingerprint",
+      "version": "1",
+      "effect": "read",
+      "input": "fingerprintInput",
+      "output": "fingerprints",
+      "verification": "scopedRead"
     }
   ]
 }

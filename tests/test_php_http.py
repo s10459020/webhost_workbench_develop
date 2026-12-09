@@ -40,6 +40,26 @@ class HttpTests(unittest.TestCase):
  def test_symlink(self):self.assertEqual(self.call('resources.readText',{'resource':self.res('link.txt')})[0],403)
  def test_large(self):self.assertEqual(self.call('resources.readText',{'resource':self.res('large.txt')})[0],413)
  def test_binary(self):self.assertEqual(self.call('resources.readText',{'resource':self.res('binary.bin')})[0],422)
+ def test_fingerprint_batch_binary_scope_and_errors(self):
+  import hashlib
+  names=['a.txt','binary.bin','large.txt','missing','link.txt','../outside.txt','nested']
+  status,v=self.call('resources.fingerprint',{'resources':[self.res(p) for p in names]});self.assertEqual(status,200);rows=v['data']['items'];self.assertEqual([x['resource']['relativeId'] for x in rows],names)
+  for x in rows[:3]:
+   raw=(self.ws/x['resource']['relativeId']).read_bytes();self.assertEqual(x['revision'],hashlib.sha256(raw).hexdigest());self.assertEqual(x['size'],len(raw));self.assertEqual(x['reason'],'HASHED')
+  self.assertEqual([x['reason'] for x in rows[3:]],['RESOURCE_NOT_FOUND','ACCESS_RESTRICTED','ACCESS_RESTRICTED','INVALID_INPUT']);self.assertTrue(all(x['revision'] is None and x['size'] is None for x in rows[3:]))
+  self.assertEqual(self.verify('binary.bin','resources.fingerprint')['outcome'],'pass')
+ def test_fingerprint_limit_and_empty(self):
+  import hashlib
+  for name,size in [('hash-limit.bin',1048576),('hash-over.bin',1048577),('hash-empty.bin',0)]:
+   f=self.ws/name;f.write_bytes(b'x'*size)
+   try:
+    row=self.call('resources.fingerprint',{'resources':[self.res(name)]})[1]['data']['items'][0]
+    if size>1048576:self.assertEqual(row['reason'],'RESOURCE_LIMIT');self.assertIsNone(row['revision'])
+    else:self.assertEqual(row['revision'],hashlib.sha256(f.read_bytes()).hexdigest());self.assertEqual(row['size'],size)
+   finally:f.unlink()
+ def test_fingerprint_invalid_batches(self):
+  for resources in [[],[self.res('a.txt')]*2,[self.res(str(i)) for i in range(17)],[{'source':'other','relativeId':'a.txt'}]]:
+   self.assertEqual(self.call('resources.fingerprint',{'resources':resources})[0],400)
  def test_need_driven_observations(self):
   a=self.call('environment.observe',{'items':['workspace.readable','workspace.freeBytes','workspace.quota','runtime.arch']})[1]['data']['observations'];self.assertEqual(a[0]['value'],True);self.assertEqual(a[1]['kind'],'observed');self.assertGreaterEqual(a[1]['value'],0);self.assertEqual(a[2]['kind'],'unknown');self.assertEqual(a[3]['kind'],'observed')
  def test_invalid_source(self):self.assertEqual(self.call('resources.readText',{'resource':{'source':'other','relativeId':'a.txt'}})[0],400)
@@ -104,6 +124,15 @@ class ProfileTests(unittest.TestCase):
     catalog=Profile.call('operations.describe')[1]['data']['registered'];self.assertEqual(any(x['id']=='resources.readText' for x in catalog),code!=501)
     self.assertEqual(Profile.call('resources.enumerate',{'resource':{'source':'workspace','relativeId':'.'},'continuation':None})[0],200)
     subprocess.run(['node',str(ROOT/'tests/profile_client.mjs'),Profile.url,'unavailable' if code==422 else 'needs_adapter'],check=True)
+   finally:Profile.tearDownClass()
+ def test_fingerprint_profiles(self):
+  for args,env,expected,status in [([],{'WHW_HASH_ADAPTER':'disabled'},'supported',501),(['-d','disable_functions=hash_init'],{},'unsupported',422)]:
+   class Profile(HttpTests):php_args=args;profile_env=env
+   Profile.setUpClass()
+   try:
+    r={'source':'workspace','relativeId':'a.txt'};self.assertEqual(Profile.call('resources.fingerprint',{'resources':[r]})[0],status)
+    v=Profile.call('operations.verify',{'operation':'resources.fingerprint','operationVersion':'1','resource':r,'condition':'readonly'})[1]['data'];self.assertEqual(v['support'],expected);self.assertEqual(v['implementation'],'absent' if status==501 else 'present');self.assertEqual(Profile.call('resources.readText',{'resource':r})[0],200)
+    subprocess.run(['node',str(ROOT/'tests/hash_profile.mjs'),Profile.url,'fallback' if status==501 else 'unknown'],check=True)
    finally:Profile.tearDownClass()
 
 if __name__=='__main__':unittest.main()

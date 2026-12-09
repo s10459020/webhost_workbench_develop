@@ -12,7 +12,7 @@ const profileName=process.argv[2];const profile=profiles[profileName];
 const port=Number(process.argv[3]??0);
 if(!Object.hasOwn(profiles,profileName)||!Number.isInteger(port)||port<0||port>65535)throw Error('Expected alpha|beta and loopback port');
 const identity={instance:'mock-'+profileName,context:randomUUID(),build:'mock-v01-'+profileName,contract:catalog.generation,provenance:'simulated'};
-const registered=catalog.operations.filter(x=>x.id!=='resources.readText'||profile.textMode!=='absent');
+const registered=catalog.operations.filter(x=>(x.id!=='resources.readText'||profile.textMode!=='absent')&&(x.id!=='resources.fingerprint'||profileName==='alpha'));
 const fail=(code,status)=>{throw Object.assign(Error(code),{code,status});};
 const now=()=>new Date().toISOString();
 const hash=t=>createHash('sha256').update(t).digest('hex');
@@ -37,15 +37,17 @@ function readText(input){
  const text=profile.files[p];if(Buffer.byteLength(text)>profile.textLimit)fail('RESOURCE_LIMIT',413);
  return {resource:input.resource,revision:hash(text),text};
 }
+function fingerprint(r){const p=scope(r);if(!Object.hasOwn(profile.files,p))fail('RESOURCE_NOT_FOUND',404);const t=profile.files[p];return {resource:r,revision:hash(t),size:Buffer.byteLength(t),reason:'HASHED'};}
+function fingerprints(input){if(new Set(input.resources.map(r=>JSON.stringify([r.source,r.relativeId]))).size!==input.resources.length)fail('INVALID_INPUT',400);return {items:input.resources.map(r=>{try{return fingerprint(r);}catch(e){return {resource:r,revision:null,size:null,reason:e.code??'TEMPORARY_FAILURE'};}})};}
 function verify(input){
  scope(input.resource);if(input.condition!=='readonly'||input.operationVersion!=='1')fail('INVALID_INPUT',400);
  let support='unknown',implementation='absent',outcome='none',reason='Synthetic operation not defined';
  if(ops.has(input.operation)){
   support='supported';implementation=registered.some(o=>o.id===input.operation)?'present':'absent';reason='Synthetic direct-contract operation; no recursive verification';
-  if(['resources.enumerate','resources.readText'].includes(input.operation)){
+  if(['resources.enumerate','resources.readText','resources.fingerprint'].includes(input.operation)){
    if(input.operation==='resources.readText'&&profile.textMode==='unsupported'){support='unsupported';reason='Synthetic native operation unavailable';}
    else if(implementation==='absent')reason='Synthetic adapter not registered';
-   else try{input.operation==='resources.enumerate'?list({resource:input.resource,continuation:null}):readText({resource:input.resource});outcome='pass';reason='Synthetic scoped response';}catch(e){outcome='inconclusive';reason=e.code??'TEMPORARY_FAILURE';}
+   else try{input.operation==='resources.enumerate'?list({resource:input.resource,continuation:null}):input.operation==='resources.fingerprint'?fingerprint(input.resource):readText({resource:input.resource});outcome='pass';reason='Synthetic scoped response';}catch(e){outcome='inconclusive';reason=e.code??'TEMPORARY_FAILURE';}
   }
  }
  return {key:{instance:identity.instance,context:identity.context,build:identity.build,operation:input.operation,operationVersion:input.operationVersion,source:input.resource.source,scope:input.resource.relativeId,condition:input.condition,provenance:'simulated'},support,implementation,outcome,observedAt:now(),reason};
@@ -59,6 +61,7 @@ function dispatch(op,input){
  case 'environment.observe':return {observations:input.items.map(item=>{const constants={'product.textBytes':profile.textLimit,'product.listEntries':profile.listLimit,'workspace.source':'workspace'};const known=Object.hasOwn(profile.observations,item),configured=Object.hasOwn(constants,item);return {item,kind:known?'observed':configured?'configured':'unknown',source:'synthetic-fixture:'+profileName,context:identity.context,observedAt:now(),value:known?profile.observations[item]:configured?constants[item]:null,reason:known?'Simulated observation; not measured on a real host':configured?'Simulated configured limit':'Synthetic profile has no observation'};})};
  case 'operations.verify':return verify(input);
  case 'resources.enumerate':return list(input);
+ case 'resources.fingerprint':return fingerprints(input);
  case 'resources.readText':return readText(input);
  default:fail('OPERATION_NOT_IMPLEMENTED',501);
  }

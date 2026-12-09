@@ -29,6 +29,14 @@ export class Client{
   if(operation==='environment.observe'){const seen=new Set();for(const obs of v.data.observations){if(!input.items.includes(obs.item)||seen.has(obs.item)||obs.context!==q.context)throw Error('INVALID_RESPONSE');seen.add(obs.item);}if(seen.size!==input.items.length)throw Error('INVALID_RESPONSE');}
   if(operation==='operations.verify'){const k=v.data.key,b=this.instance;if(k.instance!==b.instance||k.context!==b.context||k.build!==b.build||k.provenance!==b.provenance||k.operation!==input.operation||k.operationVersion!==input.operationVersion||k.source!==input.resource.source||k.scope!==input.resource.relativeId||k.condition!==input.condition)throw Error('INVALID_RESPONSE');}
   if(operation==='resources.readText'&&(v.data.resource.source!==input.resource.source||v.data.resource.relativeId!==input.resource.relativeId))throw Error('INVALID_RESPONSE');
+  if(operation==='resources.fingerprint'){
+   const key=r=>JSON.stringify([r.source,r.relativeId]), expected=new Set(input.resources.map(key)),seen=new Set();
+   if(expected.size!==input.resources.length||v.data.items.length!==expected.size)throw Error('INVALID_RESPONSE');
+   for(const item of v.data.items){const k=key(item.resource);if(!expected.has(k)||seen.has(k))throw Error('INVALID_RESPONSE');seen.add(k);
+    if(item.reason==='HASHED'){if(typeof item.revision!=='string'||!/^[0-9a-f]{64}$/.test(item.revision)||!Number.isSafeInteger(item.size)||item.size<0||item.size>1048576)throw Error('INVALID_RESPONSE');}
+    else if(item.revision!==null||item.size!==null)throw Error('INVALID_RESPONSE');
+   }
+  }
   if(operation==='resources.enumerate'&&(v.data.context!==q.context||v.data.source!==input.resource.source))throw Error('INVALID_RESPONSE');
   return v.data;
  }
