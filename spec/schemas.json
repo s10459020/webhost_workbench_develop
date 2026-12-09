@@ -791,6 +791,135 @@
         "state"
       ],
       "additionalProperties": false
+    },
+    "transferRef": {
+      "type": "object",
+      "properties": {
+        "resource": {
+          "$ref": "#/$defs/resource"
+        },
+        "receipt": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32
+        }
+      },
+      "required": [
+        "resource",
+        "receipt"
+      ],
+      "additionalProperties": false
+    },
+    "transferBegin": {
+      "type": "object",
+      "properties": {
+        "resource": {
+          "$ref": "#/$defs/resource"
+        },
+        "receipt": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32
+        },
+        "before": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 64,
+          "maxLength": 64
+        },
+        "after": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64
+        },
+        "size": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "resource",
+        "receipt",
+        "before",
+        "after",
+        "size"
+      ],
+      "additionalProperties": false
+    },
+    "transferChunk": {
+      "type": "object",
+      "properties": {
+        "resource": {
+          "$ref": "#/$defs/resource"
+        },
+        "receipt": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32
+        },
+        "offset": {
+          "type": "number"
+        },
+        "content": {
+          "type": "string",
+          "maxLength": 10924
+        }
+      },
+      "required": [
+        "resource",
+        "receipt",
+        "offset",
+        "content"
+      ],
+      "additionalProperties": false
+    },
+    "transferResult": {
+      "type": "object",
+      "properties": {
+        "resource": {
+          "$ref": "#/$defs/resource"
+        },
+        "receipt": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32
+        },
+        "state": {
+          "enum": [
+            "receiving",
+            "prepared",
+            "updated",
+            "recovering",
+            "recovered",
+            "aborted",
+            "finished"
+          ]
+        },
+        "received": {
+          "type": "number"
+        },
+        "size": {
+          "type": "number"
+        },
+        "revision": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 64,
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "resource",
+        "receipt",
+        "state",
+        "received",
+        "size",
+        "revision"
+      ],
+      "additionalProperties": false
     }
   }
 }

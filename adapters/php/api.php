@@ -13,20 +13,20 @@ function resource(mixed $r):void{obj($r,['source','relativeId']);check($r->sourc
 function safePath(object $r):string{
  resource($r);$id=$r->relativeId;$p=$GLOBALS['root'];
  if($id==='.')return $p;
- foreach(explode('/',$id) as $part){if(!preg_match('/\A[A-Za-z0-9_. -]{1,128}\z/D',$part)||$part==='.'||$part==='..')fail('ACCESS_RESTRICTED',403);$p.=DIRECTORY_SEPARATOR.$part;if(is_link($p))fail('ACCESS_RESTRICTED',403);}
+ foreach(explode('/',$id) as $part){if(!preg_match('/\A[A-Za-z0-9_. -]{1,128}\z/D',$part)||$part==='.'||$part==='..'||str_starts_with($part,'.whw-stage-'))fail('ACCESS_RESTRICTED',403);$p.=DIRECTORY_SEPARATOR.$part;if(is_link($p))fail('ACCESS_RESTRICTED',403);}
  $real=realpath($p);if($real===false)fail('RESOURCE_NOT_FOUND',404);
  if(!str_starts_with($real,$GLOBALS['root'].DIRECTORY_SEPARATOR))fail('ACCESS_RESTRICTED',403);return $real;
 }
 function observation(string $item):array{
  [$kind,$value,$reason]=match($item){
- 'runtime'=>['observed','PHP','PHP runtime'], 'runtime.version'=>['observed',PHP_VERSION,'PHP_VERSION'], 'runtime.sapi'=>['observed',PHP_SAPI,'PHP_SAPI'], 'runtime.arch'=>['observed',php_uname('m'),'Runtime machine architecture'], 'os'=>['observed',PHP_OS_FAMILY,'PHP_OS_FAMILY'], 'memory.limit'=>['observed',ini_get('memory_limit'),'PHP configuration'], 'execution.seconds'=>['observed',ini_get('max_execution_time'),'PHP configuration'], 'workspace.source'=>['configured','workspace','Configured resource scope'], 'workspace.readable'=>['observed',is_readable($GLOBALS['root']),'Workspace root readability; not a resource-specific verdict'], 'workspace.freeBytes'=>(function_exists('disk_free_space')&&($free=@disk_free_space($GLOBALS['root']))!==false)?['observed',$free,'Filesystem free bytes, not account quota']:['unknown',null,'Free space not observed'], 'workspace.quota'=>['unknown',null,'No hosting quota source'], 'product.hashBytes'=>['configured',1048576,'Per-resource fingerprint limit'], 'product.textBytes'=>['configured',65536,'Product limit'], 'product.listEntries'=>['configured',200,'Product limit'], default=>['unknown',null,'No supported observation for this item']};
+ 'runtime'=>['observed','PHP','PHP runtime'], 'runtime.version'=>['observed',PHP_VERSION,'PHP_VERSION'], 'runtime.sapi'=>['observed',PHP_SAPI,'PHP_SAPI'], 'runtime.arch'=>['observed',php_uname('m'),'Runtime machine architecture'], 'os'=>['observed',PHP_OS_FAMILY,'PHP_OS_FAMILY'], 'memory.limit'=>['observed',ini_get('memory_limit'),'PHP configuration'], 'execution.seconds'=>['observed',ini_get('max_execution_time'),'PHP configuration'], 'workspace.source'=>['configured','workspace','Configured resource scope'], 'workspace.readable'=>['observed',is_readable($GLOBALS['root']),'Workspace root readability; not a resource-specific verdict'], 'workspace.freeBytes'=>(function_exists('disk_free_space')&&($free=@disk_free_space($GLOBALS['root']))!==false)?['observed',$free,'Filesystem free bytes, not account quota']:['unknown',null,'Free space not observed'], 'workspace.quota'=>['unknown',null,'No hosting quota source'], 'product.transferBytes'=>['configured',1048576,'Bounded transfer profile limit'], 'product.transferChunkBytes'=>['configured',8192,'Transfer chunk limit'], 'product.hashBytes'=>['configured',1048576,'Per-resource fingerprint limit'], 'product.textBytes'=>['configured',65536,'Product limit'], 'product.listEntries'=>['configured',200,'Product limit'], default=>['unknown',null,'No supported observation for this item']};
  return ['item'=>$item,'kind'=>$kind,'source'=>'php-adapter','context'=>$GLOBALS['context'],'observedAt'=>gmdate('c'),'reason'=>$reason,'value'=>$value];
 }
 function nativeSupport(string $op):string{
- $required=match($op){'resources.updateSmall','resources.recoverSmall'=>['realpath','is_link','is_file','fopen','fread','fwrite','fclose','hash','hash_file','rename','link','unlink','tempnam','chmod','fsync','file_get_contents','stream_get_contents','opendir','readdir','closedir','fileperms','fflush','fstat'], 'resources.fingerprint'=>['realpath','is_link','is_file','fopen','fread','feof','fclose','hash_init','hash_update','hash_final','fstat'], 'resources.readText'=>['realpath','is_link','is_file','fopen','stream_get_contents','fclose','hash','preg_match'], 'resources.enumerate'=>['realpath','is_link','is_dir','opendir','readdir','closedir','preg_match'],default=>[]};
+ $required=match($op){'transfers.begin','transfers.chunk','transfers.status','transfers.commit','transfers.recover','transfers.close'=>['mkdir','rename','hash_file','hash','fopen','fread','fwrite','fclose','fsync','fflush','stream_get_contents','link','unlink','chmod','fileperms','opendir','readdir','closedir','realpath','is_link','is_file'], 'resources.updateSmall','resources.recoverSmall'=>['realpath','is_link','is_file','fopen','fread','fwrite','fclose','hash','hash_file','rename','link','unlink','tempnam','chmod','fsync','file_get_contents','stream_get_contents','opendir','readdir','closedir','fileperms','fflush','fstat'], 'resources.fingerprint'=>['realpath','is_link','is_file','fopen','fread','feof','fclose','hash_init','hash_update','hash_final','fstat'], 'resources.readText'=>['realpath','is_link','is_file','fopen','stream_get_contents','fclose','hash','preg_match'], 'resources.enumerate'=>['realpath','is_link','is_dir','opendir','readdir','closedir','preg_match'],default=>[]};
  foreach($required as $f)if(!function_exists($f))return 'unsupported';return 'supported';
 }
-function enabled(string $op):bool{if(in_array($op,['resources.updateSmall','resources.recoverSmall'],true))return isset($GLOBALS['recovery']);return ($op!=='resources.readText'||getenv('WHW_TEXT_ADAPTER')!=='disabled')&&($op!=='resources.fingerprint'||getenv('WHW_HASH_ADAPTER')!=='disabled');}
+function enabled(string $op):bool{if(transferOp($op))return isset($GLOBALS['recovery'])&&getenv('WHW_UPDATE_MODE')==='transfer';if(in_array($op,['resources.updateSmall','resources.recoverSmall'],true))return isset($GLOBALS['recovery'])&&getenv('WHW_UPDATE_MODE')==='isolated';return ($op!=='resources.readText'||getenv('WHW_TEXT_ADAPTER')!=='disabled')&&($op!=='resources.fingerprint'||getenv('WHW_HASH_ADAPTER')!=='disabled');}
 function readText(object $r):array{
  $p=safePath($r);if(!is_file($p))fail('INVALID_INPUT',400);$f=@fopen($p,'rb');if(!$f)fail('ACCESS_RESTRICTED',403);try{$s=stream_get_contents($f,65537);if($s===false)fail('TEMPORARY_FAILURE',503);}finally{fclose($f);}
  if(strlen($s)>65536)fail('RESOURCE_LIMIT',413);if(!preg_match('//u',$s)||str_contains($s,"\0"))fail('UNSUPPORTED_CONTENT',422);return ['resource'=>$r,'revision'=>hash('sha256',$s),'text'=>$s];
@@ -47,7 +47,7 @@ function fingerprints(object $in):array{
 }
 function enumerate(object $r):array{
  $p=safePath($r);if(!is_dir($p))fail('INVALID_INPUT',400);$h=@opendir($p);if(!$h)fail('ACCESS_RESTRICTED',403);$entries=[];$complete=true;$count=0;
- try{while(($n=readdir($h))!==false){if($n==='.'||$n==='..')continue;if(++$count>200){$complete=false;break;}if(!preg_match('/\A[A-Za-z0-9_. -]{1,128}\z/D',$n)){$complete=false;continue;}$id=($r->relativeId==='.'?'':$r->relativeId.'/').$n;if(strlen($id)>256){$complete=false;continue;}$file=$p.DIRECTORY_SEPARATOR.$n;$kind=is_link($file)?'other':(is_dir($file)?'directory':(is_file($file)?'file':'other'));$entries[]=['resource'=>['source'=>'workspace','relativeId'=>$id],'kind'=>$kind,'revision'=>null];}}finally{closedir($h);}
+ try{while(($n=readdir($h))!==false){if($n==='.'||$n==='..'||str_starts_with($n,'.whw-stage-'))continue;if(++$count>200){$complete=false;break;}if(!preg_match('/\A[A-Za-z0-9_. -]{1,128}\z/D',$n)){$complete=false;continue;}$id=($r->relativeId==='.'?'':$r->relativeId.'/').$n;if(strlen($id)>256){$complete=false;continue;}$file=$p.DIRECTORY_SEPARATOR.$n;$kind=is_link($file)?'other':(is_dir($file)?'directory':(is_file($file)?'file':'other'));$entries[]=['resource'=>['source'=>'workspace','relativeId'=>$id],'kind'=>$kind,'revision'=>null];}}finally{closedir($h);}
  return ['source'=>'workspace','context'=>$GLOBALS['context'],'complete'=>$complete,'entries'=>$entries,'continuation'=>null];
 }
 // Experimental single-file write profile. Only for an explicitly selected, trusted
@@ -105,8 +105,104 @@ function recoverSmall(object $in):array{
  return ['resource'=>$in->resource,'receipt'=>$in->receipt,'revision'=>$entry['before'],'state'=>'recovered'];
 }
 
+// Bounded, restartable isolated transfer. No concurrent/untrusted writers.
+const TRANSFER_LIMIT=1048576; const CHUNK_LIMIT=8192; const SESSION_LIMIT=8;
+function transferOp(string $op):bool{return in_array($op,['transfers.begin','transfers.chunk','transfers.status','transfers.commit','transfers.recover','transfers.close'],true);}
+function transferDir(mixed $id):string{check(is_string($id)&&preg_match('/\A[a-f0-9]{32}\z/D',$id)===1);return $GLOBALS['recovery'].'/transfer-'.$id;}
+function transferBytes(string $p):?string{
+ clearstatcache(true,$p);if(is_link($p))fail('ACCESS_RESTRICTED',403);if(!file_exists($p))return null;if(!is_file($p))fail('ACCESS_RESTRICTED',403);
+ $f=@fopen($p,'rb');if(!$f)fail('ACCESS_RESTRICTED',403);try{$b=stream_get_contents($f,TRANSFER_LIMIT+1);if($b===false)fail('TEMPORARY_FAILURE',503);if(strlen($b)>TRANSFER_LIMIT)fail('RESOURCE_LIMIT',413);return $b;}finally{fclose($f);}
+}
+function durableReplace(string $file,string $bytes):void{
+ $tmp=$file.'.tmp';if(is_link($tmp)||is_link($file))fail('INTEGRITY_FAILURE',409);
+ $f=@fopen($tmp,'wb');if(!$f)fail('TEMPORARY_FAILURE',503);try{if(!chmod($tmp,0600))fail('TEMPORARY_FAILURE',503);writeFully($f,$bytes);}finally{fclose($f);}
+ if(!@rename($tmp,$file))fail('TEMPORARY_FAILURE',503);
+}
+function transferSave(string $dir,array $s):void{durableReplace($dir.'/state.json',json_encode($s,JSON_THROW_ON_ERROR));}
+function transferLoad(string $dir):array{
+ if(is_link($dir)||!is_dir($dir))fail('RESOURCE_NOT_FOUND',404);$p=$dir.'/state.json';if(is_link($p)||!is_file($p))fail('INTEGRITY_FAILURE',409);
+ try{$s=json_decode(file_get_contents($p,false,null,0,4096),true,16,JSON_THROW_ON_ERROR);}catch(Throwable){fail('INTEGRITY_FAILURE',409);}
+ if(!is_array($s)||($s['context']??null)!==$GLOBALS['context'])fail('RECOVERY_MISMATCH',409);
+ if(!isset($s['resource']['relativeId'],$s['receipt'],$s['size'],$s['state'],$s['mode'])||($s['resource']['source']??null)!=='workspace'||!str($s['resource']['relativeId'])||!is_string($s['receipt'])||basename($dir)!=='transfer-'.$s['receipt']||!array_key_exists('before',$s)||($s['before']!==null&&!revision($s['before']))||!revision($s['after']??null)||$s['before']===$s['after']||!is_int($s['size'])||$s['size']<0||$s['size']>TRANSFER_LIMIT||!is_int($s['mode'])||!in_array($s['state'],['receiving','prepared','updated','recovering','recovered','aborted','finished'],true))fail('INTEGRITY_FAILURE',409);
+ return $s;
+}
+function transferSessions():array{
+ if(!isset($GLOBALS['recovery']))return []; $dirs=[];$h=@opendir($GLOBALS['recovery']);if(!$h)fail('CONFIGURATION_INVALID',503);try{while(($n=readdir($h))!==false){if(in_array($n,['.','..','.transfer-init'],true))continue;if(!preg_match('/\Atransfer-[a-f0-9]{32}\z/D',$n))fail('CONFIGURATION_INVALID',503);$dirs[]=$GLOBALS['recovery'].'/'.$n;if(count($dirs)>SESSION_LIMIT)fail('RESOURCE_LIMIT',413);}}finally{closedir($h);}return $dirs;
+}
+function reservedResource(object $r,?string $except=null):void{
+ foreach(transferSessions() as $d){if($d===$except)continue;$s=transferLoad($d);if(strcasecmp($s['resource']['relativeId'],$r->relativeId)===0&&!in_array($s['state'],['recovered','aborted','finished'],true))fail('TRANSFER_ACTIVE',409);}
+}
+function transferStage(string $target,string $id):string{return dirname($target).'/.whw-stage-'.$id;}
+function transferCleanup(string $target,string $id):void{$p=transferStage($target,$id);if(is_link($p))fail('INTEGRITY_FAILURE',409);if(file_exists($p)&&(!is_file($p)||!@unlink($p)))fail('TEMPORARY_FAILURE',503);}
+function transferPublish(string $p,?string $before,string $bytes,int $mode,string $id):void{
+ $stage=transferStage($p,$id);transferCleanup($p,$id);$f=@fopen($stage,'xb');if(!$f)fail('TEMPORARY_FAILURE',503);
+ try{writeFully($f,$bytes);}finally{fclose($f);}if(!chmod($stage,$mode&0777)||hash_file('sha256',$stage)!==rev($bytes))fail('INTEGRITY_FAILURE',409);
+ // Test fault injection is made only in an instrumented disposable test copy, never here.
+ if(rev(transferBytes($p))!==$before)fail('STALE_PLAN',409);
+ if($before===null){if(!@link($stage,$p))fail('TEMPORARY_FAILURE',503);}elseif(!@rename($stage,$p))fail('TEMPORARY_FAILURE',503);
+ transferCleanup($p,$id);if(rev(transferBytes($p))!==rev($bytes))fail('INTEGRITY_FAILURE',409);
+}
+function transferParts(string $dir,array $s,bool $join=false):array{
+ $n=0;$bytes='';while($n<$s['size']){$p=$dir.'/part-'.$n;if(!file_exists($p))break;if(is_link($p)||!is_file($p))fail('INTEGRITY_FAILURE',409);$len=min(CHUNK_LIMIT,$s['size']-$n);clearstatcache(true,$p);if(filesize($p)!==$len)fail('INTEGRITY_FAILURE',409);if($join){$b=file_get_contents($p,false,null,0,CHUNK_LIMIT+1);if($b===false||strlen($b)!==$len)fail('INTEGRITY_FAILURE',409);$bytes.=$b;}$n+=$len;}
+ return [$n,$bytes];
+}
+function transferView(string $dir,array $s):array{
+ [$n]=transferParts($dir,$s);return ['resource'=>$s['resource'],'receipt'=>$s['receipt'],'state'=>$s['state'],'received'=>$n,'size'=>$s['size'],'revision'=>in_array($s['state'],['updated','finished'],true)?$s['after']:($s['state']==='recovered'?$s['before']:null)];
+}
+function transferReconcile(string $dir,array $s,string $p):array{
+ // Only known journal phases can explain a published target. Any other hash conflicts.
+ if($s['state']==='updated'&&rev(transferBytes($p))!==$s['after'])fail('RECOVERY_CONFLICT',409);if(!in_array($s['state'],['prepared','recovering'],true))return $s;
+ $current=rev(transferBytes($p));$before=$s['before'];$after=$s['after'];
+ if($current!==$before&&$current!==$after)fail('RECOVERY_CONFLICT',409);
+ if($s['state']==='prepared'&&$current===$after){transferCleanup($p,$s['receipt']);$s['state']='updated';transferSave($dir,$s);}
+ if($s['state']==='recovering'&&$current===$before){transferCleanup($p,$s['receipt']);$s['state']='recovered';transferSave($dir,$s);}
+ return $s;
+}
+function transferBegin(object $in):array{
+ obj($in,['resource','receipt','before','after','size']);resource($in->resource);$d=transferDir($in->receipt);check(($in->before===null||revision($in->before))&&revision($in->after)&&$in->before!==$in->after&&is_int($in->size)&&$in->size>=0&&$in->size<=TRANSFER_LIMIT);
+ if(is_dir($d)){ $s=transferLoad($d);if($s['resource']['relativeId']!==$in->resource->relativeId||$s['before']!==$in->before||$s['after']!==$in->after||$s['size']!==$in->size)fail('RECEIPT_EXISTS',409);return transferView($d,$s);}
+ if(count(transferSessions())>=SESSION_LIMIT)fail('RESOURCE_LIMIT',413);reservedResource($in->resource);$p=updatePath($in->resource);if(file_exists(transferStage($p,$in->receipt))||is_link(transferStage($p,$in->receipt)))fail('RESOURCE_CONFLICT',409);
+ if(rev(transferBytes($p))!==$in->before)fail('STALE_PLAN',409);
+ $s=['context'=>$GLOBALS['context'],'resource'=>(array)$in->resource,'receipt'=>$in->receipt,'before'=>$in->before,'after'=>$in->after,'size'=>$in->size,'state'=>'receiving','mode'=>0600];
+ // Prepare directory and journal privately; publish complete directory in one rename.
+ $tmp=$GLOBALS['recovery'].'/.transfer-init';if(is_link($tmp))fail('INTEGRITY_FAILURE',409);if(!is_dir($tmp)&&!@mkdir($tmp,0700))fail('TEMPORARY_FAILURE',503);transferSave($tmp,$s);if(!@rename($tmp,$d))fail('TEMPORARY_FAILURE',503);return transferView($d,$s);
+}
+function transferAction(string $op,object $in):array{
+ obj($in,$op==='transfers.chunk'?['resource','receipt','offset','content']:['resource','receipt']);resource($in->resource);$d=transferDir($in->receipt);$s=transferLoad($d);if($s['resource']['relativeId']!==$in->resource->relativeId)fail('RECOVERY_MISMATCH',409);
+ $p=updatePath($in->resource);$s=transferReconcile($d,$s,$p);
+ if($op==='transfers.status')return transferView($d,$s);
+ if($op==='transfers.chunk'){
+  if($s['state']!=='receiving')fail('TRANSFER_STATE',409);check(is_int($in->offset)&&$in->offset>=0&&$in->offset<$s['size']&&$in->offset%CHUNK_LIMIT===0&&is_string($in->content)&&strlen($in->content)<=10924);
+  $b=base64_decode($in->content,true);check($b!==false&&base64_encode($b)===$in->content&&strlen($b)===min(CHUNK_LIMIT,$s['size']-$in->offset));[$n]=transferParts($d,$s);$part=$d.'/part-'.$in->offset;
+  if($in->offset<$n){if(file_get_contents($part)!==$b)fail('CHUNK_CONFLICT',409);}elseif($in->offset!==$n)fail('CHUNK_ORDER',409);else durableReplace($part,$b);return transferView($d,$s);
+ }
+ if($op==='transfers.commit'){
+  if($s['state']==='updated')return transferView($d,$s);if(!in_array($s['state'],['receiving','prepared'],true))fail('TRANSFER_STATE',409);
+  [$n,$bytes]=transferParts($d,$s,true);if($n!==$s['size'])fail('TRANSFER_INCOMPLETE',409);if(rev($bytes)!==$s['after'])fail('INTEGRITY_FAILURE',409);
+  $old=transferBytes($p);if(rev($old)!==$s['before'])fail('STALE_PLAN',409);
+  if($s['state']==='receiving'){$s['mode']=$old===null?0600:fileperms($p)&0777;if($old!==null)durableReplace($d.'/backup',$old);$s['state']='prepared';transferSave($d,$s);}
+  if($s['before']!==null&&rev(transferBytes($d.'/backup'))!==$s['before'])fail('INTEGRITY_FAILURE',409);
+  transferPublish($p,$s['before'],$bytes,$s['mode'],$s['receipt']);$s['state']='updated';transferSave($d,$s);return transferView($d,$s);
+ }
+ if($op==='transfers.recover'){
+  if($s['state']==='recovered'){if(rev(transferBytes($p))!==$s['before'])fail('RECOVERY_CONFLICT',409);return transferView($d,$s);}
+  if(!in_array($s['state'],['updated','recovering'],true))fail('TRANSFER_STATE',409);
+  if(rev(transferBytes($p))!==$s['after'])fail('RECOVERY_CONFLICT',409);
+  $old=$s['before']===null?null:transferBytes($d.'/backup');if(rev($old)!==$s['before'])fail('INTEGRITY_FAILURE',409);
+  $s['state']='recovering';transferSave($d,$s);if($old===null){if(!@unlink($p))fail('TEMPORARY_FAILURE',503);}else transferPublish($p,$s['after'],$old,$s['mode'],$s['receipt']);
+  if(rev(transferBytes($p))!==$s['before'])fail('INTEGRITY_FAILURE',409);$s['state']='recovered';transferSave($d,$s);return transferView($d,$s);
+ }
+ if($op==='transfers.close'){
+  if($s['state']==='receiving'||$s['state']==='prepared'){if($s['state']==='prepared'&&rev(transferBytes($p))!==$s['before'])fail('RECOVERY_CONFLICT',409);transferCleanup($p,$s['receipt']);$s['state']='aborted';}
+  elseif($s['state']==='updated'){$s['state']='finished';}elseif(!in_array($s['state'],['aborted','finished','recovered'],true))fail('TRANSFER_STATE',409);
+  // Retain bounded journal/parts until operator intentionally removes retired sessions while stopped.
+  transferSave($d,$s);return transferView($d,$s);
+ }
+ fail('OPERATION_NOT_IMPLEMENTED',501);
+}
+
 function dispatch(string $op,object $in):array{
- if(!enabled($op))fail('OPERATION_NOT_IMPLEMENTED',501);if(nativeSupport($op)==='unsupported')fail('CAPABILITY_UNSUPPORTED',422);switch($op){
+ if(!enabled($op))fail('OPERATION_NOT_IMPLEMENTED',501);if(nativeSupport($op)==='unsupported')fail('CAPABILITY_UNSUPPORTED',422);if(transferOp($op))return $op==='transfers.begin'?transferBegin($in):transferAction($op,$in);switch($op){
  case 'instance.describe':obj($in,[]);return ['instance'=>$GLOBALS['instance'],'context'=>$GLOBALS['context'],'build'=>$GLOBALS['build'],'contract'=>'r11-preview','provenance'=>'real'];
  case 'operations.describe':obj($in,[]);return ['registered'=>$GLOBALS['catalog']];
  case 'environment.observe':obj($in,['items']);check(is_array($in->items)&&count($in->items)>=1&&count($in->items)<=32);foreach($in->items as $v)check(str($v));check(count(array_unique($in->items))===count($in->items));return ['observations'=>array_map('observation',$in->items)];
@@ -120,7 +216,7 @@ function dispatch(string $op,object $in):array{
   $key=['instance'=>$GLOBALS['instance'],'context'=>$GLOBALS['context'],'build'=>$GLOBALS['build'],'operation'=>$in->operation,'operationVersion'=>'1','source'=>'workspace','scope'=>$in->resource->relativeId,'condition'=>'readonly','provenance'=>'real'];
   $support='unknown';$implementation='absent';$outcome='none';$reason='Not defined or registered';
   if(in_array($in->operation,['resources.enumerate','resources.readText','resources.fingerprint'],true)){$support=nativeSupport($in->operation);$implementation=enabled($in->operation)?'present':'absent';if($support==='unsupported'){$reason='Required native function absent';}elseif($implementation==='absent'){$reason='Adapter disabled by deployment profile';}else{try{if($in->operation==='resources.enumerate')enumerate($in->resource);elseif($in->operation==='resources.fingerprint')fingerprint($in->resource);else readText($in->resource);$outcome='pass';$reason='Actual scoped read succeeded';}catch(Fault $e){$outcome='inconclusive';$reason=$e->kind;}}}
-  elseif(in_array($in->operation,['resources.updateSmall','resources.recoverSmall'],true)){$support=nativeSupport($in->operation);$implementation=enabled($in->operation)?'present':'absent';$reason='Isolated write fixture required; read-only verification performs no mutation';}
+  elseif(transferOp($in->operation)||in_array($in->operation,['resources.updateSmall','resources.recoverSmall'],true)){$support=nativeSupport($in->operation);$implementation=enabled($in->operation)?'present':'absent';$reason='Isolated write fixture required; read-only verification performs no mutation';}
   elseif(in_array($in->operation,['instance.describe','operations.describe','environment.observe','operations.verify'],true)){$support='supported';$implementation='present';$outcome='none';$reason='Use direct contract test; no recursive verification';}
   return ['key'=>$key,'support'=>$support,'implementation'=>$implementation,'outcome'=>$outcome,'observedAt'=>gmdate('c'),'reason'=>$reason];
  default:fail('OPERATION_NOT_IMPLEMENTED',501);
@@ -140,14 +236,14 @@ try{
  $public=realpath(dirname(__DIR__).'/public');if($root===$public||str_starts_with($root,$public.DIRECTORY_SEPARATOR)||str_starts_with($public,$root.DIRECTORY_SEPARATOR))fail('CONFIGURATION_INVALID',503);
  $private=realpath(__DIR__);if(!$private||$root===$private||str_starts_with($root,$private.DIRECTORY_SEPARATOR)||str_starts_with($private,$root.DIRECTORY_SEPARATOR))fail('CONFIGURATION_INVALID',503);
  $package=realpath(dirname(__DIR__));if(!$package||$root===$package||str_starts_with($root,$package.DIRECTORY_SEPARATOR)||str_starts_with($package,$root.DIRECTORY_SEPARATOR))fail('CONFIGURATION_INVALID',503);
- if(getenv('WHW_UPDATE_MODE')==='isolated'){
+ if(in_array(getenv('WHW_UPDATE_MODE'),['isolated','transfer'],true)){
   $rr=getenv('WHW_RECOVERY');$recovery=$rr?realpath($rr):false;
   if(PHP_OS_FAMILY!=='Linux'||!$recovery||!is_dir($recovery)||is_link($rr)||!is_writable($recovery)||($recovery===DIRECTORY_SEPARATOR)||((fileperms($recovery)&0777)!==0700))fail('CONFIGURATION_INVALID',503);
   foreach([$root,$package] as $other){if($recovery===$other||str_starts_with($recovery,$other.DIRECTORY_SEPARATOR)||str_starts_with($other,$recovery.DIRECTORY_SEPARATOR))fail('CONFIGURATION_INVALID',503);}
   $GLOBALS['recovery']=$recovery;
  }
  $catalog=array_values(array_filter(json_decode(file_get_contents($private.'/operations.json'),true,32,JSON_THROW_ON_ERROR)['operations'],fn($o)=>enabled($o['id'])));
- $build=hash_file('sha256',__FILE__);$context=hash('sha256',json_encode([$instance,$build,$root,fileinode($root),PHP_VERSION,PHP_SAPI,ini_get('open_basedir'),getenv('WHW_GENERATION')?:'',getenv('WHW_TEXT_ADAPTER')?:'',getenv('WHW_HASH_ADAPTER')?:'',$GLOBALS['recovery']??null,isset($GLOBALS['recovery'])?fileinode($GLOBALS['recovery']):null,nativeSupport('resources.updateSmall'),nativeSupport('resources.fingerprint'),nativeSupport('resources.readText'),nativeSupport('resources.enumerate'),hash_file('sha256',$private.'/operations.json')]));$ctx=$context;
+ $build=hash_file('sha256',__FILE__);$context=hash('sha256',json_encode([$instance,$build,$root,fileinode($root),PHP_VERSION,PHP_SAPI,ini_get('open_basedir'),getenv('WHW_GENERATION')?:'',getenv('WHW_TEXT_ADAPTER')?:'',getenv('WHW_HASH_ADAPTER')?:'',getenv('WHW_UPDATE_MODE')?:'',$GLOBALS['recovery']??null,isset($GLOBALS['recovery'])?fileinode($GLOBALS['recovery']):null,nativeSupport('resources.updateSmall'),nativeSupport('transfers.begin'),nativeSupport('resources.fingerprint'),nativeSupport('resources.readText'),nativeSupport('resources.enumerate'),hash_file('sha256',$private.'/operations.json')]));$ctx=$context;
  if($q->operation==='instance.describe'){check($q->context===null);}elseif($q->context!==$context)fail('CONTEXT_CHANGED',409);
  $data=dispatch($q->operation,$q->input);$res=['contract'=>'r11-preview','requestId'=>$q->requestId,'operation'=>$q->operation,'operationVersion'=>'1','context'=>$ctx,'ok'=>true,'data'=>$data];
 }catch(Throwable $e){$code=$e instanceof Fault?$e->kind:'INTERNAL_ERROR';http_response_code($e instanceof Fault?$e->status:500);$res=['contract'=>'r11-preview','requestId'=>is_object($q)&&str($q->requestId??null)?$q->requestId:null,'operation'=>is_object($q)&&str($q->operation??null)?$q->operation:null,'operationVersion'=>'1','context'=>$ctx,'ok'=>false,'error'=>['code'=>$code,'message'=>$code]];}

@@ -37,6 +37,7 @@ export class Client{
     else if(item.revision!==null||item.size!==null)throw Error('INVALID_RESPONSE');
    }
   }
+  if(operation.startsWith('transfers.')){if(v.data.resource.source!==input.resource.source||v.data.resource.relativeId!==input.resource.relativeId||v.data.receipt!==input.receipt||!Number.isSafeInteger(v.data.received)||!Number.isSafeInteger(v.data.size)||v.data.received<0||v.data.received>v.data.size||v.data.size>1048576||v.data.revision!==null&&!/^[a-f0-9]{64}$/.test(v.data.revision)||operation==='transfers.begin'&&v.data.size!==input.size)throw Error('INVALID_RESPONSE');}
   if(operation==='resources.enumerate'&&(v.data.context!==q.context||v.data.source!==input.resource.source))throw Error('INVALID_RESPONSE');
   return v.data;
  }

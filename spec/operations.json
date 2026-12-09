@@ -73,6 +73,54 @@
       "input": "recoverSmallInput",
       "output": "updateSmallResult",
       "verification": "isolatedFixture"
+    },
+    {
+      "id": "transfers.begin",
+      "version": "1",
+      "effect": "write",
+      "input": "transferBegin",
+      "output": "transferResult",
+      "verification": "isolatedFixture"
+    },
+    {
+      "id": "transfers.chunk",
+      "version": "1",
+      "effect": "write",
+      "input": "transferChunk",
+      "output": "transferResult",
+      "verification": "isolatedFixture"
+    },
+    {
+      "id": "transfers.status",
+      "version": "1",
+      "effect": "write",
+      "input": "transferRef",
+      "output": "transferResult",
+      "verification": "isolatedFixture"
+    },
+    {
+      "id": "transfers.commit",
+      "version": "1",
+      "effect": "write",
+      "input": "transferRef",
+      "output": "transferResult",
+      "verification": "isolatedFixture"
+    },
+    {
+      "id": "transfers.recover",
+      "version": "1",
+      "effect": "write",
+      "input": "transferRef",
+      "output": "transferResult",
+      "verification": "isolatedFixture"
+    },
+    {
+      "id": "transfers.close",
+      "version": "1",
+      "effect": "write",
+      "input": "transferRef",
+      "output": "transferResult",
+      "verification": "isolatedFixture"
     }
   ]
 }
