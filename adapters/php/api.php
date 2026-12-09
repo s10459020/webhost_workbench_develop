@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
-// Isolated loopback development only. No public-host deployment claim.
+// Private handler, called only by the isolated loopback router.
+if (!defined('WHW_ROUTED')) {http_response_code(403); exit;}
 ini_set('display_errors','0');
 header('Content-Type: application/json; charset=utf-8');header('Cache-Control: no-store');header('X-Content-Type-Options: nosniff');
 final class Fault extends RuntimeException {public function __construct(public string $kind,public int $status){parent::__construct($kind);}}
@@ -62,8 +63,10 @@ try{
  obj($q,['contract','requestId','operation','operationVersion','context','input']);check(str($q->contract)&&str($q->requestId)&&str($q->operation)&&str($q->operationVersion)&&($q->context===null||str($q->context))&&$q->input instanceof stdClass);
  if($q->contract!=='r11-preview'||$q->operationVersion!=='1')fail('CONTRACT_MISMATCH',409);
  $root=realpath(getenv('WHW_WORKSPACE')?:'');$instance=getenv('WHW_INSTANCE')?:'';if(!$root||!is_dir($root)||!str($instance)||!getenv('WHW_WORKSPACE'))fail('CONFIGURATION_MISSING',503);
- $public=realpath(__DIR__.'/..');if($root===$public||str_starts_with($root,$public.DIRECTORY_SEPARATOR)||str_starts_with($public,$root.DIRECTORY_SEPARATOR))fail('CONFIGURATION_INVALID',503);
- $private=realpath(__DIR__.'/../../private');if(!$private||$root===$private||str_starts_with($root,$private.DIRECTORY_SEPARATOR)||str_starts_with($private,$root.DIRECTORY_SEPARATOR))fail('CONFIGURATION_INVALID',503);
+ if($root===DIRECTORY_SEPARATOR||is_link(getenv('WHW_WORKSPACE')))fail('CONFIGURATION_INVALID',503);
+ $public=realpath(dirname(__DIR__).'/public');if($root===$public||str_starts_with($root,$public.DIRECTORY_SEPARATOR)||str_starts_with($public,$root.DIRECTORY_SEPARATOR))fail('CONFIGURATION_INVALID',503);
+ $private=realpath(__DIR__);if(!$private||$root===$private||str_starts_with($root,$private.DIRECTORY_SEPARATOR)||str_starts_with($private,$root.DIRECTORY_SEPARATOR))fail('CONFIGURATION_INVALID',503);
+ $package=realpath(dirname(__DIR__));if(!$package||$root===$package||str_starts_with($root,$package.DIRECTORY_SEPARATOR)||str_starts_with($package,$root.DIRECTORY_SEPARATOR))fail('CONFIGURATION_INVALID',503);
  $catalog=array_values(array_filter(json_decode(file_get_contents($private.'/operations.json'),true,32,JSON_THROW_ON_ERROR)['operations'],fn($o)=>enabled($o['id'])));
  $build=hash_file('sha256',__FILE__);$context=hash('sha256',json_encode([$instance,$build,$root,fileinode($root),PHP_VERSION,PHP_SAPI,ini_get('open_basedir'),getenv('WHW_GENERATION')?:'',getenv('WHW_TEXT_ADAPTER')?:'',nativeSupport('resources.readText'),nativeSupport('resources.enumerate'),hash_file('sha256',$private.'/operations.json')]));$ctx=$context;
  if($q->operation==='instance.describe'){check($q->context===null);}elseif($q->context!==$context)fail('CONTEXT_CHANGED',409);
