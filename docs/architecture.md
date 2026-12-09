@@ -33,3 +33,6 @@ The browser uses the UI-independent `core/workspace.mjs` module rather than main
 
 ## v0.1 local release preparation
 The PHP loopback profile uses a private handler and an exact-route router. Explicit build inventory, package hashes and CLI preflight prevent accidental development assets and diagnose incorrect setup. Serve only the public directory via the supplied router; no fallback to default server routing. No authentication or public-host claim: trusted single-user local machine and dedicated stable workspace remain necessary. Browser acceptance remains a separate real check.
+
+## v0.2 comparison slice
+The shared comparison core uses explicit selection identity, per-directory completeness, relative resources, verified SHA-256 content and remote instance/context/build/provenance. Bound enumeration and text reads; absence is established only by a complete observed ancestor. New directories, conflicting names/kinds, unverified content and unproven absence are not eligible for the minimal existing-parent create/replace plan. No deletion, write, atomic snapshot or lease. Recheck the selected plan against fresh observations. Existing readText is a fallback rather than the final content-digest interface; a dedicated bounded server-side digest and separately measured wire costs remain research needs. No new deployment entry or public release in this slice.
