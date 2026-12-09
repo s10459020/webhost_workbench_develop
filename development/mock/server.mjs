@@ -22,12 +22,16 @@ function scope(r){
  return r.relativeId;
 }
 function list(input){
- const p=scope(input.resource);if(input.continuation!==null)fail('INVALID_INPUT',400);
+ const p=scope(input.resource);
  const prefix=p==='.'?'':p+'/';const children=new Map();
  for(const f of Object.keys(profile.files))if(f.startsWith(prefix)){const suffix=f.slice(prefix.length);const [first,...rest]=suffix.split('/');children.set(prefix+first,rest.length?'directory':'file');}
  if(p!=='.'&&!children.size)fail('RESOURCE_NOT_FOUND',404);
  const entries=[...children].sort(([a],[b])=>a.localeCompare(b)).map(([relativeId,kind])=>({resource:{source:'workspace',relativeId},kind,revision:null}));
- return {source:'workspace',context:identity.context,complete:entries.length<=profile.listLimit,entries:entries.slice(0,profile.listLimit),continuation:null};
+ const paged=profileName==='alpha'&&p==='nested',limit=paged?1:profile.listLimit;
+ const stamp=hash(JSON.stringify([identity.context,p,entries]));let offset=0;
+ if(input.continuation!==null){if(!paged||typeof input.continuation!=='string'||!/^([a-f0-9]{64}):([0-9]{1,4})$/.test(input.continuation))fail('INVALID_INPUT',400);const [key,n]=input.continuation.split(':');if(key!==stamp)fail('LIST_CHANGED',409);offset=Number(n);if(offset<1||offset>=entries.length)fail('INVALID_INPUT',400);}
+ const page=entries.slice(offset,offset+limit),more=offset+page.length<entries.length;
+ return {source:'workspace',context:identity.context,complete:!more,entries:page,continuation:paged&&more?stamp+':'+(offset+page.length):null};
 }
 function readText(input){
  const p=scope(input.resource);

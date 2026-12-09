@@ -1,3 +1,4 @@
+import {collectListing} from './workspace.mjs';
 // Read-only comparison of explicitly selected, bounded resource trees.
 // A snapshot is not atomic and is never authorization to write.
 const hashPattern=/^[0-9a-f]{64}$/;
@@ -18,13 +19,13 @@ export async function selectedSnapshot(files,{selectionId,complete=false}={}){
  for(const p of dirs){if(p!=='.'){if(entries.has(p))fail();entries.set(p,{path:p,kind:'directory',revision:null,size:null});}}
  return {side:'local',selectionId,entries:sorted(entries.values()),directories:sorted([...dirs].map(path=>({path,complete}))),bytesRead:bytes,atomic:false};
 }
-export async function remoteSnapshot(client,{maxEntries=200,maxDirectories=64,maxBytes=4*1024*1024, preferFingerprint=true}={}){
+export async function remoteSnapshot(client,{maxEntries=2000,maxDirectories=64,maxBytes=4*1024*1024, preferFingerprint=true}={}){
  for(const [n,max] of [[maxEntries,2000],[maxDirectories,200],[maxBytes,16*1024*1024]])if(!Number.isSafeInteger(n)||n<1||n>max)throw Error('INVALID_LIMIT');
  const b=await client.call('instance.describe'),id=identity(b),catalog=await client.call('operations.describe');
  const available=new Set(catalog.registered.map(x=>x.id)),useFingerprint=preferFingerprint&&available.has('resources.fingerprint'),entries=new Map(),dirs=new Map(),queue=['.'];let bytesRead=0,processed=0;
  if(!available.has('resources.enumerate'))throw Error('LIST_NOT_REGISTERED');
  while(queue.length){const dir=queue.shift();if(++processed>maxDirectories||entries.size>=maxEntries){dirs.set(dir,false);continue;}
-  let list;try{list=await client.call('resources.enumerate',{resource:res(dir),continuation:null});}catch(e){if(fatal.has(e.message))throw e;dirs.set(dir,false);continue;}
+  let list;try{list=await collectListing(client,res(dir),{maxEntries:maxEntries-entries.size});}catch(e){if(fatal.has(e.message)||e.message==='LIST_CHANGED')throw e;dirs.set(dir,false);continue;}
   let complete=list.complete&&list.continuation===null;
   const seen=new Set();
   for(const item of list.entries){const p=item.resource.relativeId;if(item.resource.source!=='workspace'||!pathOK(p)||parent(p)!==dir||seen.has(p)||entries.has(p))throw Error('INVALID_RESPONSE');seen.add(p);if(entries.size>=maxEntries){complete=false;continue;}

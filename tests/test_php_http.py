@@ -34,6 +34,31 @@ class HttpTests(unittest.TestCase):
  def test_nested(self):self.assertEqual(self.call('resources.readText',{'resource':self.res('nested/item.txt')})[1]['data']['text'],'nested')
  def test_partial(self):
   a=self.call('resources.enumerate',{'resource':self.res('many'),'continuation':None})[1]['data'];self.assertFalse(a['complete']);self.assertEqual(len(a['entries']),200)
+ def test_pagination_complete_and_ordered(self):
+  def page(cursor):return self.call('resources.enumerate',{'resource':self.res('many'),'continuation':cursor})[1]['data']
+  first=page(None);self.assertEqual(len(first['entries']),200);self.assertFalse(first['complete']);self.assertIsNotNone(first['continuation']);second=page(first['continuation']);self.assertTrue(second['complete']);self.assertIsNone(second['continuation']);paths=[x['resource']['relativeId'] for x in first['entries']+second['entries']];self.assertEqual(paths,sorted(f'many/{i}.txt' for i in range(201)))
+ def test_pagination_cursor_scope_and_change(self):
+  inp={'resource':self.res('many'),'continuation':None};first=self.call('resources.enumerate',inp)[1]['data'];token=first['continuation'];self.assertEqual(self.call('resources.enumerate',{'resource':self.res('nested'),'continuation':token})[0],409);self.assertEqual(self.call('resources.enumerate',{**inp,'continuation':'invalid'})[0],400)
+  f=self.ws/'many'/'added.txt';f.write_text('x')
+  try:
+   status,v=self.call('resources.enumerate',{**inp,'continuation':token});self.assertEqual(status,409);self.assertEqual(v['error']['code'],'LIST_CHANGED')
+  finally:f.unlink()
+ def test_pagination_unsupported_name_and_scan_limit(self):
+  import shutil
+  d=self.ws/'page-limits';d.mkdir()
+  try:
+   for i in range(201):(d/f'{i:04}.txt').touch()
+   (d/'非ASCII.txt').touch();inp={'resource':self.res('page-limits'),'continuation':None};first=self.call('resources.enumerate',inp)[1]['data'];self.assertFalse(first['complete']);last=self.call('resources.enumerate',{**inp,'continuation':first['continuation']})[1]['data'];self.assertFalse(last['complete']);self.assertIsNone(last['continuation']);self.assertEqual(len(last['entries']),1)
+   (d/'非ASCII.txt').unlink()
+   for i in range(201,2000):(d/f'{i:04}.txt').touch()
+   cursor=None;paths=[]
+   for n in range(10):
+    page=self.call('resources.enumerate',{**inp,'continuation':cursor})[1]['data'];paths.extend(x['resource']['relativeId'] for x in page['entries']);cursor=page['continuation'];self.assertEqual(page['complete'],n==9)
+   self.assertIsNone(cursor);self.assertEqual(paths,[f'page-limits/{i:04}.txt' for i in range(2000)]);(d/'overflow.txt').touch()
+   limited=self.call('resources.enumerate',inp)[1]['data'];self.assertFalse(limited['complete']);self.assertIsNone(limited['continuation']);self.assertLessEqual(len(limited['entries']),200)
+  finally:shutil.rmtree(d)
+ def test_shared_pagination_workflow(self):
+  subprocess.run(['node',str(ROOT/'tests/real_pagination.mjs'),self.url],check=True,timeout=30)
  def test_missing(self):self.assertEqual(self.call('resources.readText',{'resource':self.res('missing')})[0],404)
  def test_traversal(self):self.assertEqual(self.call('resources.readText',{'resource':self.res('../outside.txt')})[0],403)
  def test_absolute(self):self.assertEqual(self.call('resources.readText',{'resource':self.res('/etc/passwd')})[0],403)

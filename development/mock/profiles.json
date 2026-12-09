@@ -5,7 +5,7 @@
     "listLimit": 200,
     "textLimit": 65536,
     "textMode": "supported",
-    "files": {"a.txt":"alpha <script>literal</script>","b.txt":"beta","nested/item.txt":"nested"}
+    "files": {"a.txt":"alpha <script>literal</script>","b.txt":"beta","nested/item.txt":"nested","nested/extra.txt":"extra"}
   },
   "beta": {
     "description": "Synthetic Windows-like restricted hosting profile; incomplete directory, unobserved quota, text adapter absent.",

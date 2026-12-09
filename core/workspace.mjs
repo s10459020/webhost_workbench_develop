@@ -1,9 +1,27 @@
 // Shared UI-independent workbench: the browser and integration tests consume this module.
 import {EvidenceLedger} from './evidence.mjs';
-export const observationItems=['runtime','runtime.version','runtime.sapi','runtime.arch','os','workspace.readable','workspace.freeBytes','workspace.quota','memory.limit','execution.seconds','workspace.source','product.textBytes','product.listEntries','host.admin'];
+export const observationItems=['runtime','runtime.version','runtime.sapi','runtime.arch','os','workspace.readable','workspace.freeBytes','workspace.quota','memory.limit','execution.seconds','workspace.source','product.textBytes','product.listEntries','product.listScanEntries','host.admin'];
 const resource=relativeId=>({source:'workspace',relativeId});
 const fatal=new Set(['CONTEXT_CHANGED','CONTRACT_MISMATCH','UNEXPECTED_CONTENT','TRANSPORT_FAILURE','INVALID_RESPONSE','NOT_CONNECTED']);
 const scopedOperations=['resources.enumerate','resources.readText'];
+// Collect bounded pages without treating a partial result as proof of absence.
+export async function collectListing(client,resource,{maxEntries=2000,maxPages=20}={}){
+ if(!Number.isSafeInteger(maxEntries)||maxEntries<1||maxEntries>2000||!Number.isSafeInteger(maxPages)||maxPages<1||maxPages>20)throw Error('INVALID_LIMIT');
+ let continuation=null,first=null;const entries=[],seen=new Set(),cursors=new Set();
+ const prefix=resource.relativeId==='.'?'':resource.relativeId+'/';
+ for(let page=0;page<maxPages;page++){
+  const result=await client.call('resources.enumerate',{resource,continuation});
+  first??=result;
+  if(!Array.isArray(result.entries)||result.entries.length>200||typeof result.complete!=='boolean'||result.continuation!==null&&(typeof result.continuation!=='string'||!result.continuation.length||result.continuation.length>256||result.complete||!result.entries.length||cursors.has(result.continuation)))throw Error('INVALID_RESPONSE');
+  for(const item of result.entries){const id=item.resource?.relativeId;if(item.resource?.source!==resource.source||typeof id!=='string'||!id.startsWith(prefix)||!id.slice(prefix.length)||id.slice(prefix.length).includes('/')||seen.has(id))throw Error('INVALID_RESPONSE');seen.add(id);entries.push(item);}
+  if(entries.length>maxEntries)return {...first,entries:entries.slice(0,maxEntries),complete:false,continuation:null};
+  continuation=result.continuation;
+  if(continuation===null)return {...first,entries,complete:result.complete,continuation:null};
+  if(entries.length===maxEntries)break;
+  cursors.add(continuation);
+ }
+ return {...first,entries,complete:false,continuation:null};
+}
 export function searchPreview(preview,query){
  if(!preview)return {status:'no-preview',matches:[],truncated:false};
  if(typeof query!=='string'||query.length>256)throw Error('INVALID_SEARCH');
@@ -52,7 +70,7 @@ export class Workspace {
   const ev=await this.verify(op);
   if(ev.state!=='available')throw Error(ev.reason);
   try{
-   const r=resource(key.scope);const v=await this.client.call(op,op==='resources.enumerate'?{resource:r,continuation:null}:{resource:r});
+   const r=resource(key.scope);const v=op==='resources.enumerate'?await collectListing(this.client,r):await this.client.call(op,{resource:r});
    if(op==='resources.enumerate')this.listing={scope:key.scope,...v};else this.preview=v;
    return v;
   }catch(e){this.ledger.invalidate(key);this.lastEvidence=null;if(fatal.has(e.message))this.reset();throw e;}
