@@ -700,6 +700,97 @@
         "items"
       ],
       "additionalProperties": false
+    },
+    "updateSmallInput": {
+      "type": "object",
+      "properties": {
+        "resource": {
+          "$ref": "#/$defs/resource"
+        },
+        "receipt": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32
+        },
+        "before": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 64,
+          "maxLength": 64
+        },
+        "after": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64
+        },
+        "content": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 10924
+        }
+      },
+      "required": [
+        "resource",
+        "receipt",
+        "before",
+        "after",
+        "content"
+      ],
+      "additionalProperties": false
+    },
+    "recoverSmallInput": {
+      "type": "object",
+      "properties": {
+        "resource": {
+          "$ref": "#/$defs/resource"
+        },
+        "receipt": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32
+        }
+      },
+      "required": [
+        "resource",
+        "receipt"
+      ],
+      "additionalProperties": false
+    },
+    "updateSmallResult": {
+      "type": "object",
+      "properties": {
+        "resource": {
+          "$ref": "#/$defs/resource"
+        },
+        "receipt": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32
+        },
+        "revision": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 64,
+          "maxLength": 64
+        },
+        "state": {
+          "enum": [
+            "updated",
+            "recovered"
+          ]
+        }
+      },
+      "required": [
+        "resource",
+        "receipt",
+        "revision",
+        "state"
+      ],
+      "additionalProperties": false
     }
   }
 }

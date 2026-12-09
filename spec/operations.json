@@ -57,6 +57,22 @@
       "input": "fingerprintInput",
       "output": "fingerprints",
       "verification": "scopedRead"
+    },
+    {
+      "id": "resources.updateSmall",
+      "version": "1",
+      "effect": "write",
+      "input": "updateSmallInput",
+      "output": "updateSmallResult",
+      "verification": "isolatedFixture"
+    },
+    {
+      "id": "resources.recoverSmall",
+      "version": "1",
+      "effect": "write",
+      "input": "recoverSmallInput",
+      "output": "updateSmallResult",
+      "verification": "isolatedFixture"
     }
   ]
 }

@@ -12,7 +12,7 @@ const profileName=process.argv[2];const profile=profiles[profileName];
 const port=Number(process.argv[3]??0);
 if(!Object.hasOwn(profiles,profileName)||!Number.isInteger(port)||port<0||port>65535)throw Error('Expected alpha|beta and loopback port');
 const identity={instance:'mock-'+profileName,context:randomUUID(),build:'mock-v01-'+profileName,contract:catalog.generation,provenance:'simulated'};
-const registered=catalog.operations.filter(x=>(x.id!=='resources.readText'||profile.textMode!=='absent')&&(x.id!=='resources.fingerprint'||profileName==='alpha'));
+const registered=catalog.operations.filter(x=>x.effect!=='write'&&(x.id!=='resources.readText'||profile.textMode!=='absent')&&(x.id!=='resources.fingerprint'||profileName==='alpha'));
 const fail=(code,status)=>{throw Object.assign(Error(code),{code,status});};
 const now=()=>new Date().toISOString();
 const hash=t=>createHash('sha256').update(t).digest('hex');

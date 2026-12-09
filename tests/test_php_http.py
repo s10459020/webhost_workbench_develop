@@ -26,7 +26,7 @@ class HttpTests(unittest.TestCase):
  def res(self,p):return {'source':'workspace','relativeId':p}
  def verify(self,p,op='resources.readText'):return self.call('operations.verify',dict(operation=op,operationVersion='1',resource=self.res(p),condition='readonly'))[1]['data']
  def test_bootstrap(self):self.assertEqual(self.call('instance.describe')[1]['data']['provenance'],'real')
- def test_catalog(self):self.assertEqual(self.call('operations.describe')[1]['data']['registered'],CAT['operations'])
+ def test_catalog(self):self.assertEqual(self.call('operations.describe')[1]['data']['registered'],[o for o in CAT['operations'] if o['effect']!='write'])
  def test_observations(self):
   a=self.call('environment.observe',{'items':['runtime','runtime.version','runtime.sapi','product.textBytes','host.admin']})[1]['data']['observations'];self.assertEqual([x['value'] for x in a[:3]],['PHP',subprocess.check_output(['php','-r','echo PHP_VERSION;'],text=True),'cli-server']);self.assertEqual(a[3]['kind'],'configured');self.assertEqual(a[4]['kind'],'unknown')
  def test_list(self):self.assertTrue(self.call('resources.enumerate',{'resource':self.res('.'),'continuation':None})[1]['data']['complete'])
