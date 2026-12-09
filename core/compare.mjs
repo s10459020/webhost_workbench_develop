@@ -19,9 +19,12 @@ export async function selectedSnapshot(files,{selectionId,complete=false}={}){
  for(const p of dirs){if(p!=='.'){if(entries.has(p))fail();entries.set(p,{path:p,kind:'directory',revision:null,size:null});}}
  return {side:'local',selectionId,entries:sorted(entries.values()),directories:sorted([...dirs].map(path=>({path,complete}))),bytesRead:bytes,atomic:false};
 }
-export async function remoteSnapshot(client,{maxEntries=2000,maxDirectories=64,maxBytes=4*1024*1024, preferFingerprint=true}={}){
+export async function remoteSnapshot(client,{maxEntries=2000,maxDirectories=64,maxBytes=4*1024*1024, preferFingerprint=true,revisionPaths=null}={}){
  for(const [n,max] of [[maxEntries,2000],[maxDirectories,200],[maxBytes,16*1024*1024]])if(!Number.isSafeInteger(n)||n<1||n>max)throw Error('INVALID_LIMIT');
- const b=await client.call('instance.describe'),id=identity(b),catalog=await client.call('operations.describe');
+ // Refresh instance identity at both boundaries; only the catalog may be reused within that identity.
+ if(revisionPaths!==null&&(!Array.isArray(revisionPaths)||revisionPaths.length>2000||new Set(revisionPaths).size!==revisionPaths.length||revisionPaths.some(p=>!pathOK(p))))throw Error('INVALID_SELECTION');
+ const wanted=revisionPaths===null?null:new Set(revisionPaths);
+ const b=await client.call('instance.describe'),id=identity(b),catalog=typeof client.getCatalog==='function'?await client.getCatalog():await client.call('operations.describe');
  const available=new Set(catalog.registered.map(x=>x.id)),useFingerprint=preferFingerprint&&available.has('resources.fingerprint'),entries=new Map(),dirs=new Map(),queue=['.'];let bytesRead=0,processed=0;
  if(!available.has('resources.enumerate'))throw Error('LIST_NOT_REGISTERED');
  while(queue.length){const dir=queue.shift();if(++processed>maxDirectories||entries.size>=maxEntries){dirs.set(dir,false);continue;}
@@ -31,7 +34,9 @@ export async function remoteSnapshot(client,{maxEntries=2000,maxDirectories=64,m
   for(const item of list.entries){const p=item.resource.relativeId;if(item.resource.source!=='workspace'||!pathOK(p)||parent(p)!==dir||seen.has(p)||entries.has(p))throw Error('INVALID_RESPONSE');seen.add(p);if(entries.size>=maxEntries){complete=false;continue;}
    const entry={path:p,kind:item.kind,revision:null,size:null};entries.set(p,entry);
    if(item.kind==='directory'){queue.push(p);continue;}
-   if(item.kind!=='file'||useFingerprint)continue;
+   if(item.kind!=='file')continue;
+   if(wanted&&!wanted.has(p)){entry.reason='REVISION_NOT_REQUESTED';continue;}
+   if(useFingerprint)continue;
    if(!available.has('resources.readText')){entry.reason='READ_NOT_REGISTERED';continue;}
    // Existing operation returns at most 65536 bytes. Reserve budget before request.
    if(bytesRead+65536>maxBytes){entry.reason='READ_BUDGET';continue;}
@@ -41,7 +46,7 @@ export async function remoteSnapshot(client,{maxEntries=2000,maxDirectories=64,m
   dirs.set(dir,complete);
  }
  // Explicit catalog selection: no fallback after a failed fingerprint call.
- if(useFingerprint){const files=[...entries.values()].filter(e=>e.kind==='file');for(let i=0;i<files.length;i+=16){const batch=files.slice(i,i+16);try{const reply=await client.call('resources.fingerprint',{resources:batch.map(e=>res(e.path))});const byPath=new Map(reply.items.map(x=>[x.resource.relativeId,x]));for(const e of batch){const x=byPath.get(e.path);if(!x)throw Error('INVALID_RESPONSE');e.revision=x.revision;e.size=x.size;if(x.reason!=='HASHED')e.reason=x.reason;}}catch(e){if(fatal.has(e.message))throw e;for(const f of batch)f.reason=e.message;}}}
+ if(useFingerprint){const files=[...entries.values()].filter(e=>e.kind==='file'&&(!wanted||wanted.has(e.path)));for(let i=0;i<files.length;i+=16){const batch=files.slice(i,i+16);try{const reply=await client.call('resources.fingerprint',{resources:batch.map(e=>res(e.path))});const byPath=new Map(reply.items.map(x=>[x.resource.relativeId,x]));for(const e of batch){const x=byPath.get(e.path);if(!x)throw Error('INVALID_RESPONSE');e.revision=x.revision;e.size=x.size;if(x.reason!=='HASHED')e.reason=x.reason;}}catch(e){if(fatal.has(e.message))throw e;for(const f of batch)f.reason=e.message;}}}
  const after=await client.call('instance.describe');if(!sameIdentity(id,after))throw Error('CONTEXT_CHANGED');
  return {side:'remote',identity:id,entries:sorted(entries.values()),directories:sorted([...dirs].map(([path,complete])=>({path,complete}))),bytesRead,method:useFingerprint?'fingerprint':'text-fallback',atomic:false};
 }
