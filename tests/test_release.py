@@ -7,7 +7,7 @@ class ReleaseTests(unittest.TestCase):
  def test_reproducible_inventory(self):
   other=self.base/'other';subprocess.run(['python',str(ROOT/'release/build.py'),str(other)],check=True)
   files=lambda p:{str(f.relative_to(p)):hashlib.sha256(f.read_bytes()).hexdigest() for f in p.rglob('*') if f.is_file()}
-  a=files(self.pkg);self.assertEqual(a,files(other));manifest=json.loads((self.pkg/'manifest.json').read_text());self.assertEqual({k:v for k,v in a.items() if k!='manifest.json'},manifest['files']);self.assertEqual(len(a),14)
+  a=files(self.pkg);self.assertEqual(a,files(other));manifest=json.loads((self.pkg/'manifest.json').read_text());self.assertEqual({k:v for k,v in a.items() if k!='manifest.json'},manifest['files']);self.assertEqual(len(a),16)
   self.assertFalse(any('mock' in p or 'history' in p or 'tests' in p for p in a))
  def test_preflight_pass(self):self.assertEqual(self.preflight().returncode,0)
  def test_preflight_missing_workspace(self):self.assertNotEqual(self.preflight({**self.env,'WHW_WORKSPACE':''}).returncode,0)
@@ -23,3 +23,6 @@ class ReleaseTests(unittest.TestCase):
 
  def test_preflight_unexpected_file(self):
   (self.pkg/'public/whw/extra.txt').write_text('unexpected');self.assertNotEqual(self.preflight().returncode,0)
+
+ def test_transfer_preflight(self):
+  recovery=self.base/'recovery';recovery.mkdir(mode=0o700);env={**self.env,'WHW_UPDATE_MODE':'transfer','WHW_RECOVERY':str(recovery)};self.assertEqual(self.preflight(env).returncode,0);self.assertNotEqual(self.preflight({**env,'WHW_RECOVERY':str(self.ws)}).returncode,0);self.assertNotEqual(self.preflight({**env,'WHW_RECOVERY':''}).returncode,0);recovery.chmod(0o755);self.assertNotEqual(self.preflight(env).returncode,0)

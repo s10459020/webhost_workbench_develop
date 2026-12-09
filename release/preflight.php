@@ -9,11 +9,18 @@ if (!$workspace || !$instance || strlen($instance)>256 || !preg_match('//u',$ins
 $root = realpath($workspace);
 if (!$root || !is_dir($root) || !is_readable($root) || is_link($workspace)) reject('Workspace must be an existing readable dedicated directory.');
 if ($root === DIRECTORY_SEPARATOR || $root === $base || str_starts_with($root,$base.DIRECTORY_SEPARATOR) || str_starts_with($base,$root.DIRECTORY_SEPARATOR)) reject('Workspace and package must be disjoint.');
+$mode=getenv('WHW_UPDATE_MODE')?:'';
+if ($mode!=='' && !in_array($mode,['isolated','transfer'],true)) reject('Unsupported update mode.');
+if ($mode!=='') {
+ $rr=getenv('WHW_RECOVERY'); $recovery=$rr?realpath($rr):false;
+ if (PHP_OS_FAMILY!=='Linux'||!$recovery||!is_dir($recovery)||is_link($rr)||!is_writable($recovery)||$recovery===DIRECTORY_SEPARATOR||(fileperms($recovery)&0777)!==0700) reject('Use a dedicated writable Linux recovery directory with mode 0700.');
+ foreach ([$root,$base] as $other) if($recovery===$other||str_starts_with($recovery,$other.DIRECTORY_SEPARATOR)||str_starts_with($other,$recovery.DIRECTORY_SEPARATOR)) reject('Recovery directory must be disjoint from workspace and package.');
+}
 try {$manifest=json_decode(file_get_contents($base.'/manifest.json'),true,32,JSON_THROW_ON_ERROR);} catch(Throwable) {reject('Invalid package manifest.');}
-$expected = ['USAGE.md','preflight.php','private/api.php','private/operations.json','private/router.php','public/whw/client.mjs','public/whw/deployment.json','public/whw/evidence.mjs','public/whw/index.html','public/whw/main.mjs','public/whw/operations.json','public/whw/schemas.json','public/whw/workspace.mjs'];
+$expected = ['USAGE.md','preflight.php','private/api.php','private/operations.json','private/router.php','public/whw/client.mjs','public/whw/compare.mjs','public/whw/transfer-workbench.mjs','public/whw/deployment.json','public/whw/evidence.mjs','public/whw/index.html','public/whw/main.mjs','public/whw/operations.json','public/whw/schemas.json','public/whw/workspace.mjs'];
 if (!is_array($manifest) || !is_array($manifest['files']??null)) reject('Invalid package manifest.');
 $keys=array_keys($manifest['files']); sort($keys); sort($expected);
-if (($manifest['profile']??'') !== 'php-loopback-readonly' || $keys !== $expected) reject('Unexpected package inventory.');
+if (($manifest['profile']??'') !== 'php-loopback-v02' || $keys !== $expected) reject('Unexpected package inventory.');
 // Also refuse unexpected files or links in a prepared package.
 $actual=[];
 $it=new RecursiveIteratorIterator(new RecursiveDirectoryIterator($base,FilesystemIterator::SKIP_DOTS),RecursiveIteratorIterator::SELF_FIRST);

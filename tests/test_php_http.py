@@ -102,7 +102,7 @@ class HttpTests(unittest.TestCase):
   with urllib.request.urlopen(self.url+'deployment.json',timeout=5) as r:self.assertEqual(json.load(r),{'provenance':'real','endpoint':'./api.php'})
   self.assertFalse((self.pkg/'public'/'whw'/'development').exists());self.assertFalse((self.pkg/'private'/'development').exists())
  def test_workbench_real_http(self):
-  for route,path in [('index.html','app/index.html'),('main.mjs','app/main.mjs'),('client.mjs','app/client.mjs'),('workspace.mjs','core/workspace.mjs'),('evidence.mjs','core/evidence.mjs')]:
+  for route,path in [('index.html','app/index.html'),('main.mjs','app/main.mjs'),('client.mjs','app/client.mjs'),('workspace.mjs','core/workspace.mjs'),('compare.mjs','core/compare.mjs'),('transfer-workbench.mjs','core/transfer-workbench.mjs'),('evidence.mjs','core/evidence.mjs')]:
    with urllib.request.urlopen(self.url+route,timeout=5) as r:self.assertEqual(r.read(),(ROOT/path).read_bytes())
   subprocess.run(['node',str(ROOT/'tests/real_workspace.mjs'),self.url],check=True)
  def test_client_and_ledger_real_http(self):subprocess.run(['node',str(ROOT/'tests/real_client.mjs'),self.url],check=True)

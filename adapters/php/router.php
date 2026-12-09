@@ -31,6 +31,8 @@ $files = [
     '/whw/client.mjs' => ['client.mjs', 'text/javascript; charset=utf-8'],
     '/whw/evidence.mjs' => ['evidence.mjs', 'text/javascript; charset=utf-8'],
     '/whw/workspace.mjs' => ['workspace.mjs', 'text/javascript; charset=utf-8'],
+    '/whw/compare.mjs' => ['compare.mjs', 'text/javascript; charset=utf-8'],
+    '/whw/transfer-workbench.mjs' => ['transfer-workbench.mjs', 'text/javascript; charset=utf-8'],
     '/whw/schemas.json' => ['schemas.json', 'application/json'],
     '/whw/operations.json' => ['operations.json', 'application/json'],
     '/whw/deployment.json' => ['deployment.json', 'application/json'],

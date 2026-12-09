@@ -66,7 +66,7 @@ function dispatch(op,input){
  default:fail('OPERATION_NOT_IMPLEMENTED',501);
  }
 }
-const staticFiles=new Map(Object.entries({'/whw/':['text/html','../../app/index.html'],'/whw/index.html':['text/html','../../app/index.html'],'/whw/main.mjs':['text/javascript','../../app/main.mjs'],'/whw/client.mjs':['text/javascript','../../app/client.mjs'],'/whw/evidence.mjs':['text/javascript','../../core/evidence.mjs'],'/whw/workspace.mjs':['text/javascript','../../core/workspace.mjs'],'/whw/schemas.json':['application/json','../../spec/schemas.json'],'/whw/operations.json':['application/json','../../spec/operations.json']}));
+const staticFiles=new Map(Object.entries({'/whw/':['text/html','../../app/index.html'],'/whw/index.html':['text/html','../../app/index.html'],'/whw/main.mjs':['text/javascript','../../app/main.mjs'],'/whw/client.mjs':['text/javascript','../../app/client.mjs'],'/whw/evidence.mjs':['text/javascript','../../core/evidence.mjs'],'/whw/workspace.mjs':['text/javascript','../../core/workspace.mjs'],'/whw/compare.mjs':['text/javascript','../../core/compare.mjs'],'/whw/transfer-workbench.mjs':['text/javascript','../../core/transfer-workbench.mjs'],'/whw/schemas.json':['application/json','../../spec/schemas.json'],'/whw/operations.json':['application/json','../../spec/operations.json']}));
 const staticBytes=new Map([...staticFiles].map(([url,[type,p]])=>[url,[type,read(p)]]));
 // The route table is fixed. The fixture is data, never a path or remote URL supplied by a caller.
 const server=createServer(async(req,res)=>{
