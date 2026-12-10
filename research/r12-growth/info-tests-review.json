@@ -1,0 +1,113 @@
+{
+  "baseline": "0069946be278a380915a5d31f429f9bc80fb856b",
+  "kind": "static source-derived inventory and synthetic consistency checks",
+  "correction": "actual Workspace list has 15 items, PHP match has 17 named branches including explicit unknown quota; 14/16 earlier prose was off by one",
+  "groups": {
+    "direct": [
+      "instance.describe",
+      "operations.describe",
+      "environment.observe",
+      "operations.verify"
+    ],
+    "scoped": [
+      "resources.enumerate",
+      "resources.readText",
+      "resources.fingerprint"
+    ],
+    "fixture": [
+      "resources.updateSmall",
+      "resources.recoverSmall",
+      "transfers.begin",
+      "transfers.chunk",
+      "transfers.status",
+      "transfers.commit",
+      "transfers.recover",
+      "transfers.close"
+    ]
+  },
+  "info": [
+    "runtime",
+    "runtime.version",
+    "runtime.sapi",
+    "runtime.arch",
+    "os",
+    "workspace.readable",
+    "workspace.freeBytes",
+    "workspace.quota",
+    "memory.limit",
+    "execution.seconds",
+    "workspace.source",
+    "product.textBytes",
+    "product.listEntries",
+    "product.listScanEntries",
+    "host.admin"
+  ],
+  "backend": [
+    "runtime",
+    "runtime.version",
+    "runtime.sapi",
+    "runtime.arch",
+    "os",
+    "memory.limit",
+    "execution.seconds",
+    "workspace.source",
+    "workspace.readable",
+    "workspace.freeBytes",
+    "workspace.quota",
+    "product.transferBytes",
+    "product.transferChunkBytes",
+    "product.hashBytes",
+    "product.textBytes",
+    "product.listEntries",
+    "product.listScanEntries"
+  ],
+  "demands": {
+    "browse": [
+      "workspace.source",
+      "workspace.readable",
+      "product.listEntries",
+      "product.listScanEntries"
+    ],
+    "compare": [
+      "product.hashBytes",
+      "product.textBytes",
+      "product.listScanEntries"
+    ],
+    "transfer": [
+      "product.transferBytes",
+      "product.transferChunkBytes",
+      "workspace.freeBytes",
+      "workspace.quota",
+      "execution.seconds"
+    ]
+  },
+  "tests": [
+    {
+      "id": "inventory-unique",
+      "pass": true
+    },
+    {
+      "id": "all-write-operations-fixture",
+      "pass": true
+    },
+    {
+      "id": "fingerprint-ui-gap",
+      "pass": true
+    },
+    {
+      "id": "missing-info",
+      "pass": true
+    },
+    {
+      "id": "unknown-info",
+      "pass": true
+    }
+  ],
+  "notes": [
+    "Direct contract response is not comprehensive behavior verification.",
+    "Scoped fingerprint verifies one file; batch behavior requires separate tests.",
+    "Write profile operations use disposable fixture, never normal workspace.",
+    "Quota unknown despite filesystem free bytes.",
+    "Context and scoped evidence retained; no runtime or browser tests performed."
+  ]
+}
