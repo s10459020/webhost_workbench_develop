@@ -1,0 +1,15 @@
+test_reproducible_inventory (tests.test_release.ReleaseTests) ... ok
+test_development_tests_do_not_load_history (tests.test_contract.ContractTests) ... ok
+test_evidence_identity_required (tests.test_contract.ContractTests) ... ok
+test_manifest_completeness_required (tests.test_contract.ContractTests) ... ok
+test_no_absolute_path_semantics_promised (tests.test_contract.ContractTests) ... ok
+test_reference_slice (tests.test_contract.ContractTests) ... ok
+test_unique_operations_and_resolvable_payloads (tests.test_contract.ContractTests) ... ok
+test_unknown_observation (tests.test_contract.ContractTests) ... ok
+test_unknown_provenance_rejected (tests.test_contract.ContractTests) ... ok
+test_valid_schema (tests.test_contract.ContractTests) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.468s
+
+OK

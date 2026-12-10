@@ -1,0 +1,20 @@
+{
+  "profile": "php-loopback-v02",
+  "files": {
+    "preflight.php": "cd34542a1067abb61bc4e65c1456ffacccf6f103db714af488cce39349590b32",
+    "private\\api.php": "9e1d7ba6190b0dcc0a1425f84378c90457641461ff109041b32ac1b37dd65693",
+    "private\\operations.json": "276d8b79151bd202a811526608d9034f122f6f053c9c8a0244c0d4d36fc0d527",
+    "private\\router.php": "2b3adcda44cf6d73bf67345c0b2b87371a0542f82f4e1741083f0d0097d33c87",
+    "public\\whw\\client.mjs": "9b3332f9304e66c9d3f7650579f35cbfe32beaf9f1c3b5e389d8a12d65eb66f4",
+    "public\\whw\\compare.mjs": "25e0d00031c8d61ee2103812dfb1ade4b1ae1999aab2963bb32435055fc8b67c",
+    "public\\whw\\deployment.json": "ed6685012373ef5315a23c91d3a3fb76e1f84f9a5ce1b0eecf4e96543189b290",
+    "public\\whw\\evidence.mjs": "24b176e0c314f2bcae93e551ca1e7ec9a544a86c88e6536b2846df6e96e33d3b",
+    "public\\whw\\index.html": "41c9e62c41d0e368d28436979ad304d9e4b29f7279f428125744b9274f5ec9a2",
+    "public\\whw\\main.mjs": "8937ad2ecb6f73eadebf0e7c31012c69a3c2a418f4694e34d0b7f76457cd1246",
+    "public\\whw\\operations.json": "276d8b79151bd202a811526608d9034f122f6f053c9c8a0244c0d4d36fc0d527",
+    "public\\whw\\schemas.json": "1d0d25a37b529dc1707f9890ed3ad54f97cbf1c50adc7371d2c82e9c24ec0063",
+    "public\\whw\\transfer-workbench.mjs": "d953e5f390460b4f533b44939f702cc73238dd432994ba548eaded2b60efea40",
+    "public\\whw\\workspace.mjs": "9bf076d8912e2084ece9f9dd4a01d7196aca91cf92c736b121c8aa58cdc1cc9a",
+    "USAGE.md": "7b534f514365bb1023465b071f16bc859262a8ff503357f3f306714db5389481"
+  }
+}

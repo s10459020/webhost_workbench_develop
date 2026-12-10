@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "status": "PARTIAL",
+  "baseCommit": "0069946be278a380915a5d31f429f9bc80fb856b",
+  "engineeringCommit": "5d868527ad77a117fb65725c56a72ddfa00a3263",
+  "engineeringTree": "a685fa5a395a187e7c00589bf452492c2ca70112",
+  "prototypeReuse": {
+    "status": "NOT_RUN",
+    "claimed": false,
+    "missingInputs": [
+      "/WHW/v02-binary-research-evidence.json",
+      "/WHW/v02-efficiency-evidence.json",
+      "/WHW/t06-transfer-cost-evidence.json"
+    ],
+    "lookup": "No accessible Page item; search returned content_failed"
+  },
+  "environment": {
+    "date": "2026-12-10",
+    "timezone": "Asia/Taipei",
+    "node": "v24.15.0",
+    "python": "3.10.7",
+    "git": "2.37.2.windows.2",
+    "php": null,
+    "browser": "NOT_RUN"
+  },
+  "checks": [
+    {"name": "node-tests", "status": "PASS", "tests": 59, "passed": 59, "failed": 0, "log": "logs/node-new.tap"},
+    {"name": "python-contract-release", "status": "PASS", "tests": 10, "passed": 10, "failed": 0, "log": "logs/python-contract-release.txt"},
+    {"name": "python-full", "status": "PARTIAL", "sourceCases": 94, "observed": 54, "passed": 9, "errors": 45, "log": "logs/python-full-summary.json"},
+    {"name": "release-build", "status": "PASS", "manifest": "logs/build-manifest.json"},
+    {"name": "php-http", "status": "NOT_RUN", "reason": "php.exe unavailable"},
+    {"name": "browser-acceptance", "status": "NOT_RUN"},
+    {"name": "t06-four-fixture-three-trial", "status": "NOT_RUN", "reason": "Library fixtures unavailable and PHP runtime unavailable", "harness": "../../../tests/t06_transfer_cost.mjs", "log": "logs/t06-status.txt"}
+  ],
+  "testCounts": {
+    "baseline": {"node": {"sourceCases": 57, "passed": 34, "failed": 23}, "python": {"sourceCases": 94, "observed": 54, "passed": 9, "errors": 45}},
+    "new": {"node": {"sourceCases": 59, "passed": 59, "failed": 0}, "python": {"sourceCases": 94, "observed": 54, "passed": 9, "errors": 45}}
+  },
+  "historicalReferenceFromRequest": {
+    "status": "UNVERIFIED",
+    "small": {"forwardWireBytes": 36964, "requests": 22},
+    "quarter": {"forwardWireBytes": 225918, "requests": 34},
+    "full": {"forwardWireBytes": 821022, "requests": 88},
+    "unchanged": {"forwardWireBytes": 22484, "requests": 12}
+  },
+  "sha256": {
+    "baseApi": "e36f4dde0e8e4f6ef5b266d601016812d7fbcb14ad80c8b8e705e90695de689b",
+    "workingApiAtEngineeringCommit": "9e1d7ba6190b0dcc0a1425f84378c90457641461ff109041b32ac1b37dd65693",
+    "app/client.mjs": "9b3332f9304e66c9d3f7650579f35cbfe32beaf9f1c3b5e389d8a12d65eb66f4",
+    "core/transfer-workbench.mjs": "d953e5f390460b4f533b44939f702cc73238dd432994ba548eaded2b60efea40",
+    "spec/operations.json": "276d8b79151bd202a811526608d9034f122f6f053c9c8a0244c0d4d36fc0d527",
+    "spec/schemas.json": "1d0d25a37b529dc1707f9890ed3ad54f97cbf1c50adc7371d2c82e9c24ec0063"
+  },
+  "changedFiles": [
+    "README.md", "adapters/php/api.php", "app/client.mjs", "core/transfer-workbench.mjs", "development/mock/server.mjs", "docs/R12-T06.md", "docs/architecture.md", "release/USAGE.md", "spec/operations.json", "spec/schemas.json", "tests/dual_mock.test.mjs", "tests/media.test.mjs", "tests/real_transfer_workbench.mjs", "tests/t06_transfer_cost.mjs"
+  ],
+  "unresolved": [
+    "PHP syntax/HTTP execution and real interruption/recovery remain unverified in this Windows environment.",
+    "The exact historical T06 fixtures and Library evidence were inaccessible.",
+    "Browser and deployment checks remain separate and not run.",
+    "T06/CK09 and T14/CK26 remain open/partial until applicable evidence is available."
+  ],
+  "rawLogs": ["logs/node-new.tap", "logs/python-contract-release.txt", "logs/python-full-summary.json", "logs/build-manifest.json", "logs/baseline-summary.json", "logs/environment.txt", "logs/t06-status.txt"],
+  "rawLogSha256": {
+    "logs/node-new.tap": "38b8b7e3d83495107a23319a8140c32a703d5ba74ecf7476459e5f5f86b3412e",
+    "logs/python-contract-release.txt": "93d0f9d6937b9702c2f18bdc4b909c997036a416bc0cece52aad5c2d6ce3989b",
+    "logs/python-full-summary.json": "194fd5666f17356e56865aeb08e1ef0f4d6bbad4b8c7fd3cba83686732883f52",
+    "logs/build-manifest.json": "19b81d140e79fb17e4a172ada3167aa56ac29366dca09c1a13e46d917b9bccf9",
+    "logs/baseline-summary.json": "03a0dac90ea03003fb9e44a6bb1df423a770eb3ba74148e1f7b70390e58f30a0",
+    "logs/environment.txt": "700286bdf83a4dda3420f08ce3334ce2ba6ecdd35816bcf9e9b296fa474dce58",
+    "logs/t06-status.txt": "a45f896e42a62d6b99da7d878abb7a5f03af16df80396f059ee2c2bb9c2c91b8"
+  }
+}

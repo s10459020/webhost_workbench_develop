@@ -1,0 +1,364 @@
+TAP version 13
+# Subtest: same size differing contents, explicit selection only, no deletion
+ok 1 - same size differing contents, explicit selection only, no deletion
+  ---
+  duration_ms: 15.8889
+  type: 'test'
+  ...
+# Subtest: partial remote never proves absence, partial local never proves remote-only
+ok 2 - partial remote never proves absence, partial local never proves remote-only
+  ---
+  duration_ms: 1.4374
+  type: 'test'
+  ...
+# Subtest: unverified content not equal or replaceable
+ok 3 - unverified content not equal or replaceable
+  ---
+  duration_ms: 1.8229
+  type: 'test'
+  ...
+# Subtest: case collision and conflicting ancestor not plannable
+ok 4 - case collision and conflicting ancestor not plannable
+  ---
+  duration_ms: 1.1946
+  type: 'test'
+  ...
+# Subtest: unverified new parent directory stays unknown
+ok 5 - unverified new parent directory stays unknown
+  ---
+  duration_ms: 1.0071
+  type: 'test'
+  ...
+# Subtest: stale remote revision, local content, instance identity, absent precondition
+ok 6 - stale remote revision, local content, instance identity, absent precondition
+  ---
+  duration_ms: 3.6723
+  type: 'test'
+  ...
+# Subtest: invalid path, duplicate identity, orphan entries rejected
+ok 7 - invalid path, duplicate identity, orphan entries rejected
+  ---
+  duration_ms: 2.0429
+  type: 'test'
+  ...
+# Subtest: byte budget and invalid limit
+ok 8 - byte budget and invalid limit
+  ---
+  duration_ms: 2.097
+  type: 'test'
+  ...
+# Subtest: wrong remote hash aborts rather than becomes usable
+ok 9 - wrong remote hash aborts rather than becomes usable
+  ---
+  duration_ms: 1.0459
+  type: 'test'
+  ...
+# Subtest: remote context changes during snapshot
+ok 10 - remote context changes during snapshot
+  ---
+  duration_ms: 0.5154
+  type: 'test'
+  ...
+# Subtest: two live HTTP simulated instances with distinct identities
+ok 11 - two live HTTP simulated instances with distinct identities
+  ---
+  duration_ms: 166.4213
+  type: 'test'
+  ...
+# Subtest: same frontend, client, ledger and specs served byte-for-byte
+ok 12 - same frontend, client, ledger and specs served byte-for-byte
+  ---
+  duration_ms: 28.8371
+  type: 'test'
+  ...
+# Subtest: explicit simulated mode and neutral relative endpoint
+ok 13 - explicit simulated mode and neutral relative endpoint
+  ---
+  duration_ms: 8.1102
+  type: 'test'
+  ...
+# Subtest: both instances return typed environment observations, different values
+ok 14 - both instances return typed environment observations, different values
+  ---
+  duration_ms: 4.0592
+  type: 'test'
+  ...
+# Subtest: operation catalog reflects registration difference
+ok 15 - operation catalog reflects registration difference
+  ---
+  duration_ms: 3.3571
+  type: 'test'
+  ...
+# Subtest: common operation executes with different completeness
+ok 16 - common operation executes with different completeness
+  ---
+  duration_ms: 20.2713
+  type: 'test'
+  ...
+# Subtest: available text vs missing adapter in same client flow
+ok 17 - available text vs missing adapter in same client flow
+  ---
+  duration_ms: 10.0843
+  type: 'test'
+  ...
+# Subtest: partial listing remains available; unrelated absent read does not disable list
+ok 18 - partial listing remains available; unrelated absent read does not disable list
+  ---
+  duration_ms: 4.221
+  type: 'test'
+  ...
+# Subtest: multi-resource evidence and missing resource isolation
+ok 19 - multi-resource evidence and missing resource isolation
+  ---
+  duration_ms: 4.8438
+  type: 'test'
+  ...
+# Subtest: same resource identity across two synthetic systems does not share evidence
+ok 20 - same resource identity across two synthetic systems does not share evidence
+  ---
+  duration_ms: 2.4746
+  type: 'test'
+  ...
+# Subtest: real mode refuses simulated bootstrap (no automatic fallback)
+ok 21 - real mode refuses simulated bootstrap (no automatic fallback)
+  ---
+  duration_ms: 2.9324
+  type: 'test'
+  ...
+# Subtest: simulated evidence cannot enter active real ledger
+ok 22 - simulated evidence cannot enter active real ledger
+  ---
+  duration_ms: 1.2241
+  type: 'test'
+  ...
+# Subtest: context from other simulated system rejected by HTTP handler
+ok 23 - context from other simulated system rejected by HTTP handler
+  ---
+  duration_ms: 1.3993
+  type: 'test'
+  ...
+# Subtest: restart new context rejects previous session
+ok 24 - restart new context rejects previous session
+  ---
+  duration_ms: 109.1556
+  type: 'test'
+  ...
+# Subtest: ordinary missing resource and invalid scope are explicit
+ok 25 - ordinary missing resource and invalid scope are explicit
+  ---
+  duration_ms: 3.7546
+  type: 'test'
+  ...
+# Subtest: no arbitrary file route and no actual workspace access
+ok 26 - no arbitrary file route and no actual workspace access
+  ---
+  duration_ms: 3.8044
+  type: 'test'
+  ...
+# Subtest: same workbench workflow concurrently handles both live synthetic profiles
+ok 27 - same workbench workflow concurrently handles both live synthetic profiles
+  ---
+  duration_ms: 40.3773
+  type: 'test'
+  ...
+# Subtest: shared diff snapshot distinguishes complete and partial live mock profiles
+ok 28 - shared diff snapshot distinguishes complete and partial live mock profiles
+  ---
+  duration_ms: 16.5005
+  type: 'test'
+  ...
+# Subtest: fingerprint capability and bounded per-resource errors differ across mock profiles
+ok 29 - fingerprint capability and bounded per-resource errors differ across mock profiles
+  ---
+  duration_ms: 6.4917
+  type: 'test'
+  ...
+# Subtest: write contracts are not registered by either read-only mock; list remains usable
+ok 30 - write contracts are not registered by either read-only mock; list remains usable
+  ---
+  duration_ms: 7.0211
+  type: 'test'
+  ...
+# Subtest: both synthetic profiles explicitly lack resumable transfer operations
+ok 31 - both synthetic profiles explicitly lack resumable transfer operations
+  ---
+  duration_ms: 9.4962
+  type: 'test'
+  ...
+# Subtest: shared transfer workbench supports both mock profiles without mutation
+ok 32 - shared transfer workbench supports both mock profiles without mutation
+  ---
+  duration_ms: 22.7226
+  type: 'test'
+  ...
+# Subtest: live mock A supplies continuation while B remains terminal partial
+ok 33 - live mock A supplies continuation while B remains terminal partial
+  ---
+  duration_ms: 7.9173
+  type: 'test'
+  ...
+# Subtest: absent
+ok 34 - absent
+  ---
+  duration_ms: 3.2512
+  type: 'test'
+  ...
+# Subtest: pass
+ok 35 - pass
+  ---
+  duration_ms: 2.3865
+  type: 'test'
+  ...
+# Subtest: unsupported
+ok 36 - unsupported
+  ---
+  duration_ms: 0.2491
+  type: 'test'
+  ...
+# Subtest: missing implementation
+ok 37 - missing implementation
+  ---
+  duration_ms: 0.1524
+  type: 'test'
+  ...
+# Subtest: inconclusive
+ok 38 - inconclusive
+  ---
+  duration_ms: 0.1709
+  type: 'test'
+  ...
+# Subtest: contradiction
+ok 39 - contradiction
+  ---
+  duration_ms: 0.1417
+  type: 'test'
+  ...
+# Subtest: definitive fail
+ok 40 - definitive fail
+  ---
+  duration_ms: 0.1955
+  type: 'test'
+  ...
+# Subtest: failure without implementation
+ok 41 - failure without implementation
+  ---
+  duration_ms: 0.1753
+  type: 'test'
+  ...
+# Subtest: two exact resources coexist
+ok 42 - two exact resources coexist
+  ---
+  duration_ms: 1.1007
+  type: 'test'
+  ...
+# Subtest: exact invalidation does not erase neighbor
+ok 43 - exact invalidation does not erase neighbor
+  ---
+  duration_ms: 0.8104
+  type: 'test'
+  ...
+# Subtest: different source, condition and operation version do not generalize
+ok 44 - different source, condition and operation version do not generalize
+  ---
+  duration_ms: 0.508
+  type: 'test'
+  ...
+# Subtest: simulated evidence cannot enter real context
+ok 45 - simulated evidence cannot enter real context
+  ---
+  duration_ms: 0.367
+  type: 'test'
+  ...
+# Subtest: context changes clear old evidence
+ok 46 - context changes clear old evidence
+  ---
+  duration_ms: 0.3372
+  type: 'test'
+  ...
+# Subtest: build and instance change clear evidence
+ok 47 - build and instance change clear evidence
+  ---
+  duration_ms: 0.5688
+  type: 'test'
+  ...
+# Subtest: same activation preserves evidence
+ok 48 - same activation preserves evidence
+  ---
+  duration_ms: 0.255
+  type: 'test'
+  ...
+# Subtest: bounded storage evicts oldest, not false success
+ok 49 - bounded storage evicts oldest, not false success
+  ---
+  duration_ms: 0.2578
+  type: 'test'
+  ...
+# Subtest: structured key avoids concatenation ambiguity
+ok 50 - structured key avoids concatenation ambiguity
+  ---
+  duration_ms: 0.452
+  type: 'test'
+  ...
+# Subtest: invalid evidence rejected
+ok 51 - invalid evidence rejected
+  ---
+  duration_ms: 0.4063
+  type: 'test'
+  ...
+# Subtest: catalog negotiation selects bounded binary batch and preserves legacy media
+ok 52 - catalog negotiation selects bounded binary batch and preserves legacy media
+  ---
+  duration_ms: 49.0724
+  type: 'test'
+  ...
+# Subtest: TransferWorkbench uses negotiated binary transport only when the real catalog advertises it
+ok 53 - TransferWorkbench uses negotiated binary transport only when the real catalog advertises it
+  ---
+  duration_ms: 7.6759
+  type: 'test'
+  ...
+# Subtest: search is literal, line based, case sensitive and bound to the preview revision
+ok 54 - search is literal, line based, case sensitive and bound to the preview revision
+  ---
+  duration_ms: 5.2452
+  type: 'test'
+  ...
+# Subtest: missing preview, empty query and over-limit query are explicit
+ok 55 - missing preview, empty query and over-limit query are explicit
+  ---
+  duration_ms: 0.7264
+  type: 'test'
+  ...
+# Subtest: search results bounded; excerpts retain late literal matches
+ok 56 - search results bounded; excerpts retain late literal matches
+  ---
+  duration_ms: 1.9143
+  type: 'test'
+  ...
+# Subtest: collect bounded pages; terminal complete requires all pages
+ok 57 - collect bounded pages; terminal complete requires all pages
+  ---
+  duration_ms: 0.821
+  type: 'test'
+  ...
+# Subtest: reject repeated cursor, duplicate entry, off-scope and false complete
+ok 58 - reject repeated cursor, duplicate entry, off-scope and false complete
+  ---
+  duration_ms: 0.8077
+  type: 'test'
+  ...
+# Subtest: directory change never yields an accumulated complete result
+ok 59 - directory change never yields an accumulated complete result
+  ---
+  duration_ms: 0.3749
+  type: 'test'
+  ...
+1..59
+# tests 59
+# suites 0
+# pass 59
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 650.9679

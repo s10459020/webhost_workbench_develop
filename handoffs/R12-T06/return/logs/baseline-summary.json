@@ -1,0 +1,42 @@
+{
+  "base": "0069946be278a380915a5d31f429f9bc80fb856b",
+  "node": {
+    "source_cases": 57,
+    "tests_run": 57,
+    "passed": 34,
+    "failed": 23,
+    "failure_ids": [
+      "two live HTTP simulated instances with distinct identities",
+      "same frontend, client, ledger and specs served byte-for-byte",
+      "explicit simulated mode and neutral relative endpoint",
+      "both instances return typed environment observations, different values",
+      "operation catalog reflects registration difference",
+      "common operation executes with different completeness",
+      "available text vs missing adapter in same client flow",
+      "partial listing remains available; unrelated absent read does not disable list",
+      "multi-resource evidence and missing resource isolation",
+      "same resource identity across two synthetic systems does not share evidence",
+      "real mode refuses simulated bootstrap (no automatic fallback)",
+      "simulated evidence cannot enter active real ledger",
+      "context from other simulated system rejected by HTTP handler",
+      "restart new context rejects previous session",
+      "ordinary missing resource and invalid scope are explicit",
+      "no arbitrary file route and no actual workspace access",
+      "same workbench workflow concurrently handles both live synthetic profiles",
+      "shared diff snapshot distinguishes complete and partial live mock profiles",
+      "fingerprint capability and bounded per-resource errors differ across mock profiles",
+      "write contracts are not registered by either read-only mock; list remains usable",
+      "both synthetic profiles explicitly lack resumable transfer operations",
+      "shared transfer workbench supports both mock profiles without mutation",
+      "live mock A supplies continuation while B remains terminal partial"
+    ],
+    "failure_cause": "Windows URL.pathname produced E:\\E:\\Desktop\\... when spawning the mock server"
+  },
+  "python": {
+    "source_cases": 94,
+    "tests_observed": 54,
+    "passed": 9,
+    "errors": 45,
+    "error_cause": "php executable unavailable; HTTP/PHP setUp and preflight cases could not start"
+  }
+}

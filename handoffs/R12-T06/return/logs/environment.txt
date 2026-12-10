@@ -1,0 +1,14 @@
+date=2026-12-10
+timezone=Asia/Taipei
+workspace=E:\Desktop\whw-codex
+branch=handoff/whw-r12-t06
+node=v24.15.0
+python=3.10.7
+git=2.37.2.windows.2
+php=NOT_AVAILABLE; Get-Command php returned no executable
+wsl=NOT_RUNNABLE; no installed distribution was available
+jsonschema=available; Python contract tests executed
+browser_acceptance=NOT_RUN; no authorized/available browser acceptance evidence in this run
+library_v02_binary_research=INACCESSIBLE; Page index search returned no item and content_failed
+library_v02_efficiency=INACCESSIBLE; no accessible Page/file reference
+library_t06_transfer_cost=INACCESSIBLE; no accessible Page/file reference

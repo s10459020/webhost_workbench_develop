@@ -1,0 +1,7 @@
+status=NOT_RUN
+reason=Exact Library fixtures/evidence were inaccessible and local PHP CLI/server was unavailable.
+alternate_harness=tests/t06_transfer_cost.mjs
+alternate_fixture_set=small-alternate,quarter-alternate,full-alternate,unchanged-alternate; not executed and not historical evidence
+required_trials=4 fixtures x 3 trials
+historical_forward_wire_bytes=small 36964/22; quarter 225918/34; full 821022/88; unchanged 22484/12; supplied by REQUEST and not independently revalidated
+substitution_policy=mock or chunk-only measurements are not used as whole-workflow T06 results
