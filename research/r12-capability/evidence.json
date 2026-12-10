@@ -1,0 +1,318 @@
+{
+  "schema": "whw.capability.evidence",
+  "version": "1.0",
+  "status": "PARTIAL",
+  "sourceCommit": "71a8df90e4a6219d22cc6465cdc02578c85e6644",
+  "sourceTree": "fc13a436300e9acd0fcc2ce52efac1e738168c13",
+  "environment": {
+    "node": "v24.15.0",
+    "platform": "win32",
+    "arch": "x64",
+    "osRelease": "node"
+  },
+  "commands": [
+    "node --test --test-reporter=tap research/r12-capability/tests/ablation.test.mjs research/r12-capability/tests/adversarial.test.mjs research/r12-capability/tests/consumer.test.mjs research/r12-capability/tests/solver.test.mjs research/r12-capability/tests/work-state.test.mjs",
+    "node research/r12-capability/run.mjs"
+  ],
+  "checks": {
+    "testSuite": {
+      "status": "PASS",
+      "declared": 46,
+      "passed": 46,
+      "failed": 0,
+      "exitCode": 0
+    },
+    "semanticCases": {
+      "status": "PASS",
+      "total": 16,
+      "passed": 16,
+      "failed": []
+    },
+    "validation": {
+      "status": "PASS",
+      "total": 6,
+      "passed": 6,
+      "failed": []
+    },
+    "consumerPackage": {
+      "status": "PASS",
+      "catalog": "consumer/catalog.json",
+      "answerKeyIncluded": false
+    }
+  },
+  "perCaseResults": [
+    {
+      "id": "ready-manifest",
+      "category": "solver",
+      "expected": "ready",
+      "actual": "ready",
+      "pass": true,
+      "alternatives": 1,
+      "unresolved": [],
+      "excluded": 0
+    },
+    {
+      "id": "conditional-fingerprint-provider",
+      "category": "solver",
+      "expected": "conditional",
+      "actual": "conditional",
+      "pass": true,
+      "alternatives": 1,
+      "unresolved": [
+        "PROVIDER_AVAILABILITY_UNKNOWN"
+      ],
+      "excluded": 0
+    },
+    {
+      "id": "blocked-permission",
+      "category": "solver",
+      "expected": "blocked",
+      "actual": "blocked",
+      "pass": true,
+      "alternatives": 0,
+      "unresolved": [],
+      "excluded": 1
+    },
+    {
+      "id": "unsupported-result",
+      "category": "solver",
+      "expected": "unsupported-in-catalog",
+      "actual": "unsupported-in-catalog",
+      "pass": true,
+      "alternatives": 0,
+      "unresolved": [],
+      "excluded": 1
+    },
+    {
+      "id": "bounded-cycle-without-base",
+      "category": "solver",
+      "expected": "blocked",
+      "actual": "blocked",
+      "pass": true,
+      "alternatives": 0,
+      "unresolved": [],
+      "excluded": 2
+    },
+    {
+      "id": "productive-cycle-alternative",
+      "category": "solver",
+      "expected": "ready",
+      "actual": "ready",
+      "pass": true,
+      "alternatives": 1,
+      "unresolved": [],
+      "excluded": 1
+    },
+    {
+      "id": "multiple-goals-shared-identity",
+      "category": "solver",
+      "expected": "ready",
+      "actual": "ready",
+      "pass": true,
+      "alternatives": 1,
+      "unresolved": [],
+      "excluded": 1
+    },
+    {
+      "id": "unknown-postcondition",
+      "category": "solver",
+      "expected": "conditional",
+      "actual": "conditional",
+      "pass": true,
+      "alternatives": 1,
+      "unresolved": [
+        "PROVIDER_AVAILABILITY_UNKNOWN",
+        "POSTCONDITION_UNKNOWN"
+      ],
+      "excluded": 0
+    },
+    {
+      "id": "missing-receipt-input",
+      "category": "solver",
+      "expected": "blocked",
+      "actual": "blocked",
+      "pass": true,
+      "alternatives": 0,
+      "unresolved": [],
+      "excluded": 1
+    },
+    {
+      "id": "search-limit",
+      "category": "solver",
+      "expected": "search-limit/unknown",
+      "actual": "search-limit/unknown",
+      "pass": true,
+      "alternatives": 0,
+      "unresolved": [],
+      "excluded": 2
+    },
+    {
+      "id": "partial-result-not-complete",
+      "category": "solver",
+      "expected": "blocked",
+      "actual": "blocked",
+      "pass": true,
+      "alternatives": 0,
+      "unresolved": [],
+      "excluded": 1
+    },
+    {
+      "id": "conflicting-target",
+      "category": "solver",
+      "expected": "blocked",
+      "actual": "blocked",
+      "pass": true,
+      "alternatives": 0,
+      "unresolved": [],
+      "excluded": 1
+    },
+    {
+      "id": "stale-observation-plan",
+      "category": "solver",
+      "expected": "ready",
+      "actual": "ready",
+      "pass": true,
+      "alternatives": 0,
+      "unresolved": [],
+      "excluded": 0
+    },
+    {
+      "id": "no-authorization",
+      "category": "solver",
+      "expected": "ready",
+      "actual": "ready",
+      "pass": true,
+      "alternatives": 1,
+      "unresolved": [],
+      "excluded": 0
+    },
+    {
+      "id": "unknown-mutation-outcome",
+      "category": "work-state",
+      "expected": "reconcile",
+      "actual": "reconcile",
+      "pass": true,
+      "alternatives": 0,
+      "unresolved": [],
+      "excluded": 0
+    },
+    {
+      "id": "postcondition-failure-after-execution",
+      "category": "work-state",
+      "expected": "failed",
+      "actual": "failed",
+      "pass": true,
+      "alternatives": 0,
+      "unresolved": [],
+      "excluded": 0
+    }
+  ],
+  "validationResults": [
+    {
+      "id": "duplicate-id",
+      "ok": true,
+      "expectedCode": "DUPLICATE_ID",
+      "errorCodes": [
+        "DUPLICATE_ID"
+      ]
+    },
+    {
+      "id": "unknown-provider",
+      "ok": true,
+      "expectedCode": "UNKNOWN_PROVIDER",
+      "errorCodes": [
+        "UNKNOWN_PROVIDER"
+      ]
+    },
+    {
+      "id": "unsupported-predicate",
+      "ok": true,
+      "expectedCode": "UNSUPPORTED_PREDICATE",
+      "errorCodes": [
+        "UNSUPPORTED_PREDICATE"
+      ]
+    },
+    {
+      "id": "unbounded-composition",
+      "ok": true,
+      "expectedCode": "UNBOUNDED_COMPOSITION",
+      "errorCodes": [
+        "UNBOUNDED_COMPOSITION"
+      ]
+    },
+    {
+      "id": "invalid-effect",
+      "ok": true,
+      "expectedCode": "INVALID_EFFECT",
+      "errorCodes": [
+        "INVALID_EFFECT"
+      ]
+    },
+    {
+      "id": "invalid-demand-binding",
+      "ok": true,
+      "expectedCode": "BINDING_VALUE",
+      "errorCodes": [
+        "BINDING_VALUE"
+      ]
+    }
+  ],
+  "ablationResults": [
+    {
+      "id": "method-version",
+      "omitted": [
+        "method",
+        "version"
+      ],
+      "collisionCount": 1
+    },
+    {
+      "id": "resource-scope",
+      "omitted": [
+        "inputs"
+      ],
+      "collisionCount": 1
+    },
+    {
+      "id": "instance",
+      "omitted": [
+        "instance"
+      ],
+      "collisionCount": 1
+    },
+    {
+      "id": "observation",
+      "omitted": [
+        "observationEpoch",
+        "observationRevision"
+      ],
+      "collisionCount": 1
+    }
+  ],
+  "independentConsumer": {
+    "status": "NOT_RUN",
+    "reason": "No isolated independent AI/session executor was available in this workspace; self-test is not presented as independent evaluation.",
+    "readyPackage": [
+      "consumer/catalog.json",
+      "consumer/schema.json",
+      "consumer/challenges.json",
+      "consumer/README.md"
+    ]
+  },
+  "independentNegativeCases": {
+    "status": "NOT_RUN",
+    "reason": "Adversarial cases were authored and executed locally; no external case author was available."
+  },
+  "rawLogs": [
+    {
+      "path": "research/r12-capability/logs/test.tap",
+      "sha256": "f4cdd14f20dd5b6586b0ef77c13f41622707e2884b3a31b4af09489ed2946503"
+    }
+  ],
+  "limitations": [
+    "Synthetic catalog and fixtures only; no product code, live host, PHP adapter, browser, Library evidence, or deployment was used.",
+    "A plan is not execution, authorization, evidence, or proof of provider availability.",
+    "The consumer challenge was prepared but not answered by an independent AI/session.",
+    "Mutation work-state is a model with synthetic events; it is not a live generic executor."
+  ]
+}
