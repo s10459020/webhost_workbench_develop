@@ -1,0 +1,92 @@
+{
+  "baseline": "0069946be278a380915a5d31f429f9bc80fb856b",
+  "kind": "synthetic lifecycle policy experiment",
+  "policy": {
+    "runtime": {
+      "mode": "context"
+    },
+    "catalog": {
+      "mode": "context"
+    },
+    "freeBytes": {
+      "mode": "fresh"
+    },
+    "quota": {
+      "mode": "fresh"
+    },
+    "revision": {
+      "mode": "epoch"
+    },
+    "receipt": {
+      "mode": "reconcile"
+    }
+  },
+  "results": [
+    {
+      "id": "runtime stable",
+      "expected": "REUSE",
+      "actual": "REUSE"
+    },
+    {
+      "id": "changed endpoint",
+      "expected": "REATTACH",
+      "actual": "REATTACH"
+    },
+    {
+      "id": "changed build",
+      "expected": "REATTACH",
+      "actual": "REATTACH"
+    },
+    {
+      "id": "mock mismatch",
+      "expected": "REATTACH",
+      "actual": "REATTACH"
+    },
+    {
+      "id": "unknown quota",
+      "expected": "UNRESOLVED",
+      "actual": "UNRESOLVED"
+    },
+    {
+      "id": "inferred capacity",
+      "expected": "OBSERVE",
+      "actual": "OBSERVE"
+    },
+    {
+      "id": "fresh capacity",
+      "expected": "REUSE",
+      "actual": "REUSE"
+    },
+    {
+      "id": "capacity next phase",
+      "expected": "OBSERVE",
+      "actual": "OBSERVE"
+    },
+    {
+      "id": "same resource epoch",
+      "expected": "REUSE",
+      "actual": "REUSE"
+    },
+    {
+      "id": "changed epoch",
+      "expected": "OBSERVE",
+      "actual": "OBSERVE"
+    },
+    {
+      "id": "other resource",
+      "expected": "OBSERVE",
+      "actual": "OBSERVE"
+    },
+    {
+      "id": "receipt state",
+      "expected": "RECONCILE",
+      "actual": "RECONCILE"
+    }
+  ],
+  "passed": 12,
+  "limitations": [
+    "phase labels and epochs are illustrative, not real mutation detection or timestamps",
+    "unknown requires explicit follow-up policy; never assume supported",
+    "no runtime calls, browser or product changes"
+  ]
+}
