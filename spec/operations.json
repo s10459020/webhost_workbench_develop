@@ -91,6 +91,14 @@
       "verification": "isolatedFixture"
     },
     {
+      "id": "transfers.chunkBatch",
+      "version": "1",
+      "effect": "write",
+      "input": "transferBatchInput",
+      "output": "transferResult",
+      "verification": "isolatedFixture"
+    },
+    {
       "id": "transfers.status",
       "version": "1",
       "effect": "write",
@@ -121,6 +129,28 @@
       "input": "transferRef",
       "output": "transferResult",
       "verification": "isolatedFixture"
+    }
+  ],
+  "transports": [
+    {
+      "operation": "transfers.chunk",
+      "version": "1",
+      "media": "application/json",
+      "framing": "json-base64",
+      "metadataBytes": 16384,
+      "rawBytes": 8192,
+      "batchBytes": 8192,
+      "partBytes": 8192
+    },
+    {
+      "operation": "transfers.chunkBatch",
+      "version": "1",
+      "media": "application/vnd.whw.transfer-batch",
+      "framing": "be32-json-raw",
+      "metadataBytes": 2048,
+      "rawBytes": 131072,
+      "batchBytes": 65536,
+      "partBytes": 8192
     }
   ]
 }

@@ -13,6 +13,7 @@ const port=Number(process.argv[3]??0);
 if(!Object.hasOwn(profiles,profileName)||!Number.isInteger(port)||port<0||port>65535)throw Error('Expected alpha|beta and loopback port');
 const identity={instance:'mock-'+profileName,context:randomUUID(),build:'mock-v01-'+profileName,contract:catalog.generation,provenance:'simulated'};
 const registered=catalog.operations.filter(x=>x.effect!=='write'&&(x.id!=='resources.readText'||profile.textMode!=='absent')&&(x.id!=='resources.fingerprint'||profileName==='alpha'));
+const transports=(catalog.transports??[]).filter(x=>registered.some(o=>o.id===x.operation));
 const fail=(code,status)=>{throw Object.assign(Error(code),{code,status});};
 const now=()=>new Date().toISOString();
 const hash=t=>createHash('sha256').update(t).digest('hex');
@@ -61,7 +62,7 @@ function dispatch(op,input){
  if(!registered.some(x=>x.id===op))fail('OPERATION_NOT_IMPLEMENTED',501);
  switch(op){
  case 'instance.describe':return identity;
- case 'operations.describe':return {registered};
+ case 'operations.describe':return {registered,transports};
  case 'environment.observe':return {observations:input.items.map(item=>{const constants={'product.textBytes':profile.textLimit,'product.listEntries':profile.listLimit,'workspace.source':'workspace'};const known=Object.hasOwn(profile.observations,item),configured=Object.hasOwn(constants,item);return {item,kind:known?'observed':configured?'configured':'unknown',source:'synthetic-fixture:'+profileName,context:identity.context,observedAt:now(),value:known?profile.observations[item]:configured?constants[item]:null,reason:known?'Simulated observation; not measured on a real host':configured?'Simulated configured limit':'Synthetic profile has no observation'};})};
  case 'operations.verify':return verify(input);
  case 'resources.enumerate':return list(input);

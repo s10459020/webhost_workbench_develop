@@ -3,6 +3,7 @@ import {test, before, after} from 'node:test';
 import {spawn} from 'node:child_process';
 import {once} from 'node:events';
 import {readFileSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
 import {Client} from '../app/client.mjs';
 import {exerciseWorkspace} from './workspace_cases.mjs';
 import {EvidenceLedger} from '../core/evidence.mjs';
@@ -10,7 +11,7 @@ const defs=JSON.parse(readFileSync(new URL('../spec/schemas.json',import.meta.ur
 const catalog=JSON.parse(readFileSync(new URL('../spec/operations.json',import.meta.url)));
 const processes=[];let urls, clients, identities;
 async function start(profile){
- const p=spawn(process.execPath,[new URL('../development/mock/server.mjs',import.meta.url).pathname,profile,'0'],{stdio:['ignore','pipe','inherit']});processes.push(p);
+ const p=spawn(process.execPath,[fileURLToPath(new URL('../development/mock/server.mjs',import.meta.url)),profile,'0'],{stdio:['ignore','pipe','inherit']});processes.push(p);
  let timer;try{return await Promise.race([new Promise((resolve,reject)=>{let out='';p.stdout.on('data',chunk=>{out+=chunk;if(out.includes('\n')){try{resolve(JSON.parse(out.split('\n')[0]).url);}catch(e){reject(e);}}});p.once('error',reject);p.once('exit',code=>reject(Error('Mock exited '+code)));}),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Mock startup timeout')),5000);})]);}finally{clearTimeout(timer);}
 }
 const res=relativeId=>({source:'workspace',relativeId});
