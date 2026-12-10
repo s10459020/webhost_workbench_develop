@@ -1,0 +1,361 @@
+{
+  "sourceCommit": "0a0d2439f58ca7fd6b461795a315a45150b79c67",
+  "execution": "Equivalent inline JavaScript in tool runtime; saved module not independently executed",
+  "synthetic": true,
+  "results": [
+    {
+      "name": "shared text route",
+      "pass": true
+    },
+    {
+      "name": "binary cannot use text",
+      "pass": true
+    },
+    {
+      "name": "hard capacity excludes backup",
+      "pass": true
+    },
+    {
+      "name": "unknown capacity not credited",
+      "pass": true
+    },
+    {
+      "name": "archive dependency enforced",
+      "pass": true
+    },
+    {
+      "name": "shared report supports two demands",
+      "pass": true
+    },
+    {
+      "name": "budget respected",
+      "pass": true
+    },
+    {
+      "name": "new demand changes optimum",
+      "pass": true
+    },
+    {
+      "name": "unknown is not zero feasibility",
+      "pass": true
+    }
+  ],
+  "scenarios": {
+    "a": {
+      "selected": [
+        "report",
+        "history",
+        "textDigest"
+      ],
+      "cost": 4,
+      "value": 12,
+      "rows": [
+        {
+          "id": "inventory",
+          "state": "T",
+          "paths": [
+            {
+              "condition": "T",
+              "missing": []
+            }
+          ]
+        },
+        {
+          "id": "drift",
+          "state": "T",
+          "paths": [
+            {
+              "condition": "T",
+              "missing": [
+                "nativeHash"
+              ]
+            },
+            {
+              "condition": "T",
+              "missing": []
+            }
+          ]
+        },
+        {
+          "id": "compare",
+          "state": "T",
+          "paths": [
+            {
+              "condition": "T",
+              "missing": [
+                "nativeHash"
+              ]
+            },
+            {
+              "condition": "T",
+              "missing": []
+            }
+          ]
+        },
+        {
+          "id": "backup",
+          "state": "F",
+          "paths": [
+            {
+              "condition": "F",
+              "missing": [
+                "rawRead",
+                "archive"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "otherRuntime",
+          "state": "GAP",
+          "paths": [
+            {
+              "condition": "T",
+              "missing": [
+                "adapter"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "b": {
+      "selected": [
+        "nativeHash"
+      ],
+      "cost": 4,
+      "value": 5,
+      "rows": [
+        {
+          "id": "inventory",
+          "state": "GAP",
+          "paths": [
+            {
+              "condition": "T",
+              "missing": [
+                "report"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "drift",
+          "state": "GAP",
+          "paths": [
+            {
+              "condition": "T",
+              "missing": [
+                "history"
+              ]
+            },
+            {
+              "condition": "F",
+              "missing": [
+                "history",
+                "textDigest"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "compare",
+          "state": "T",
+          "paths": [
+            {
+              "condition": "T",
+              "missing": []
+            },
+            {
+              "condition": "F",
+              "missing": [
+                "textDigest"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "backup",
+          "state": "F",
+          "paths": [
+            {
+              "condition": "F",
+              "missing": [
+                "rawRead",
+                "archive"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "otherRuntime",
+          "state": "GAP",
+          "paths": [
+            {
+              "condition": "T",
+              "missing": [
+                "adapter",
+                "report"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "c": {
+      "selected": [
+        "report",
+        "history",
+        "textDigest"
+      ],
+      "cost": 4,
+      "value": 12,
+      "rows": [
+        {
+          "id": "inventory",
+          "state": "T",
+          "paths": [
+            {
+              "condition": "T",
+              "missing": []
+            }
+          ]
+        },
+        {
+          "id": "drift",
+          "state": "T",
+          "paths": [
+            {
+              "condition": "T",
+              "missing": [
+                "nativeHash"
+              ]
+            },
+            {
+              "condition": "T",
+              "missing": []
+            }
+          ]
+        },
+        {
+          "id": "compare",
+          "state": "T",
+          "paths": [
+            {
+              "condition": "T",
+              "missing": [
+                "nativeHash"
+              ]
+            },
+            {
+              "condition": "T",
+              "missing": []
+            }
+          ]
+        },
+        {
+          "id": "backup",
+          "state": "GAP",
+          "paths": [
+            {
+              "condition": "T",
+              "missing": [
+                "rawRead",
+                "archive"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "otherRuntime",
+          "state": "GAP",
+          "paths": [
+            {
+              "condition": "T",
+              "missing": [
+                "adapter"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "d": {
+      "selected": [
+        "report",
+        "history",
+        "textDigest"
+      ],
+      "cost": 4,
+      "value": 12,
+      "rows": [
+        {
+          "id": "inventory",
+          "state": "T",
+          "paths": [
+            {
+              "condition": "T",
+              "missing": []
+            }
+          ]
+        },
+        {
+          "id": "drift",
+          "state": "T",
+          "paths": [
+            {
+              "condition": "T",
+              "missing": [
+                "nativeHash"
+              ]
+            },
+            {
+              "condition": "T",
+              "missing": []
+            }
+          ]
+        },
+        {
+          "id": "compare",
+          "state": "T",
+          "paths": [
+            {
+              "condition": "T",
+              "missing": [
+                "nativeHash"
+              ]
+            },
+            {
+              "condition": "T",
+              "missing": []
+            }
+          ]
+        },
+        {
+          "id": "backup",
+          "state": "GAP",
+          "paths": [
+            {
+              "condition": "U",
+              "missing": [
+                "rawRead",
+                "archive"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "otherRuntime",
+          "state": "GAP",
+          "paths": [
+            {
+              "condition": "T",
+              "missing": [
+                "adapter"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
