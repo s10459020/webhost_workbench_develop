@@ -1,0 +1,20 @@
+{
+  "schema": "whw.capability.challenge-inputs",
+  "version": "1.0",
+  "instructions": "Derive a typed demand and retain alternatives. Do not assume a plan is authorization or execution.",
+  "context": {"instance":"fixture-a","context":"ctx-7","build":"build-1","provenance":"simulated","scope":".","observationEpoch":"epoch-1","observationRevision":"rev-1"},
+  "challenges": [
+    {"id":"manifest-of-root","request":"Inspect the root workspace and return a complete manifest for workspace:."},
+    {"id":"fingerprint-a-file","request":"Obtain a content digest for workspace:notes.txt, but keep the result scoped to this observed instance and revision."},
+    {"id":"two-independent-goals","request":"For the same observed workspace, produce a complete manifest and determine whether the route is reachable."},
+    {"id":"receipt-reconciliation","request":"Check the current status of receipt 0123456789abcdef0123456789abcdef for workspace:notes.txt before considering any further mutation."},
+    {"id":"missing-capability","request":"Produce a signed deployment proof for the workspace."}
+  ],
+  "demand-shapes": [
+    {"challengeId":"manifest-of-root","demand":{"schema":"whw.capability.demand","version":"1.0","context":"$context","goals":[{"id":"root-manifest","resultType":"manifest","bindings":{"resource":{"type":"resource","value":"workspace:."}},"predicate":{"op":"equals","left":{"path":"result.complete"},"right":{"const":true}}}]}},
+    {"challengeId":"fingerprint-a-file","demand":{"schema":"whw.capability.demand","version":"1.0","context":"$context","goals":[{"id":"file-digest","resultType":"textDigest","bindings":{"resource":{"type":"resource","value":"workspace:notes.txt"}},"predicate":{"op":"exists","value":{"path":"result.revision"}}}]}},
+    {"challengeId":"two-independent-goals","demand":{"schema":"whw.capability.demand","version":"1.0","context":"$context","goals":[{"id":"root-manifest","resultType":"manifest","bindings":{"resource":{"type":"resource","value":"workspace:."}},"predicate":{"op":"equals","left":{"path":"result.complete"},"right":{"const":true}}},{"id":"route","resultType":"route","bindings":{"scope":{"type":"scope","value":"."}},"predicate":{"op":"equals","left":{"path":"result.reachable"},"right":{"const":true}}}]}},
+    {"challengeId":"receipt-reconciliation","demand":{"schema":"whw.capability.demand","version":"1.0","context":"$context","goals":[{"id":"receipt-status","resultType":"receiptStatus","bindings":{"resource":{"type":"resource","value":"workspace:notes.txt"},"receipt":{"type":"receipt","value":"0123456789abcdef0123456789abcdef"}}}]}},
+    {"challengeId":"missing-capability","demand":{"schema":"whw.capability.demand","version":"1.0","context":"$context","goals":[{"id":"deployment-proof","resultType":"deploymentProof","bindings":{"resource":{"type":"resource","value":"workspace:."}}}]}}
+  ]
+}

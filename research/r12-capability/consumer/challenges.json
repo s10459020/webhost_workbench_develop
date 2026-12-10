@@ -1,0 +1,11 @@
+{
+  "schema":"whw.capability.challenge-inputs","version":"1.0",
+  "context":{"instance":"fixture-a","context":"ctx-7","build":"build-1","provenance":"simulated","scope":".","observationEpoch":"epoch-1","observationRevision":"rev-1"},
+  "challenges":[
+    {"id":"manifest-of-root","request":"Inspect the root workspace and return a complete manifest for workspace:."},
+    {"id":"fingerprint-a-file","request":"Obtain a content digest for workspace:notes.txt, but keep the result scoped to this observed instance and revision."},
+    {"id":"two-independent-goals","request":"For the same observed workspace, produce a complete manifest and determine whether the route is reachable."},
+    {"id":"receipt-reconciliation","request":"Check the current status of receipt 0123456789abcdef0123456789abcdef for workspace:notes.txt before considering any further mutation."},
+    {"id":"missing-capability","request":"Produce a signed deployment proof for the workspace."}
+  ]
+}

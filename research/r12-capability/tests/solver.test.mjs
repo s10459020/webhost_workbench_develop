@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {runCases,validationCases,catalog,demand,manifestGoal,routeGoal,receiptGoal,baseContext} from './cases.mjs';
+import {solve} from '../solver/solver.mjs';
+
+for(const result of runCases())test(`case ${result.id}`,()=>{assert.equal(result.pass,true,JSON.stringify(result));});
+for(const [name,result,code] of validationCases())test(`validation ${name}`,()=>{assert.equal(result.ok,false);assert.equal(result.errors.some(x=>x.code===code),true,JSON.stringify(result.errors));});
+
+test('multiple goals retain alternatives and share only exact pure observations',()=>{const plan=solve({catalog,demand:demand([manifestGoal(),routeGoal()]),facts:{manifestAvailable:true,routeBaseAvailable:true}});assert.equal(plan.status,'ready');assert.equal(plan.alternatives.length,1);assert.equal(plan.alternatives[0].nodes.filter(x=>x.methodId==='instance.describe').length,1);assert.equal(plan.executionClaim,false);assert.equal(plan.executionAuthorized,false);});
+test('same path in two instances has different invocation identity',()=>{const a=solve({catalog,demand:demand([manifestGoal()],baseContext),facts:{manifestAvailable:true}});const b=solve({catalog,demand:demand([manifestGoal()],{...baseContext,instance:'fixture-b'}),facts:{manifestAvailable:true}});assert.notEqual(a.alternatives[0].nodes.at(-1).invocationKey,b.alternatives[0].nodes.at(-1).invocationKey);});
+test('two directories using same method are not deduplicated',()=>{const goals=[manifestGoal('workspace:one'),manifestGoal('workspace:two')];const plan=solve({catalog,demand:demand(goals),facts:{manifestAvailable:true}});assert.equal(plan.status,'ready');assert.equal(plan.alternatives[0].nodes.filter(x=>x.methodId==='resources.enumerate').length,2);});
+test('same resource before and after observation is not reused',()=>{const a=solve({catalog,demand:demand([manifestGoal()],baseContext),facts:{manifestAvailable:true}});const b=solve({catalog,demand:demand([manifestGoal()],{...baseContext,observationEpoch:'epoch-2',observationRevision:'rev-2'}),facts:{manifestAvailable:true}});assert.notEqual(a.alternatives[0].planIdentity,b.alternatives[0].planIdentity);});
+test('receipt methods are never blindly deduplicated',()=>{const plan=solve({catalog,demand:demand([receiptGoal(),{...receiptGoal(),id:'receipt-status-2'}]),facts:{receiptKnown:true}});assert.equal(plan.status,'conditional');assert.equal(plan.alternatives[0].nodes.filter(x=>x.methodId==='transfers.status').length,2);});
+test('conflicting targets and incomplete output do not become success',()=>{const plan=solve({catalog,demand:demand([manifestGoal('workspace:.',{op:'equals',left:{path:'result.complete'},right:{const:false}})]),facts:{manifestAvailable:true}});assert.equal(plan.status,'blocked');});

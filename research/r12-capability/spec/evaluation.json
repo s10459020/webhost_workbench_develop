@@ -1,0 +1,13 @@
+{
+  "schema":"whw.capability.evaluation-fixtures",
+  "version":"1.0",
+  "note":"Source-derived expected outcomes are kept outside the independent consumer package.",
+  "cases":[
+    {"id":"ready-manifest","expectedStatus":"ready","facts":{"manifestAvailable":true,"manifestRevision":"a"},"assertions":["identity dependency is present","executionClaim is false"]},
+    {"id":"conditional-fingerprint-provider","expectedStatus":"conditional","facts":{"fingerprintRegistered":true,"textRevision":"b"},"assertions":["provider availability uncertainty is retained"]},
+    {"id":"blocked-permission","expectedStatus":"blocked","facts":{"manifestAvailable":true},"providerPatch":{"id":"manifest-api","permission":"denied"},"assertions":["permission is not inferred from capability"]},
+    {"id":"unsupported-result","expectedStatus":"unsupported-in-catalog","facts":{},"goalType":"deploymentProof","assertions":["missing provider is not universal impossibility"]},
+    {"id":"bounded-cycle-without-base","expectedStatus":"blocked","facts":{"routeBaseAvailable":false},"goalType":"route","assertions":["cycle is reported without recursion overflow"]},
+    {"id":"multiple-goals-shared-identity","expectedStatus":"ready","facts":{"manifestAvailable":true,"routeBaseAvailable":true},"multiple":true,"assertions":["shared pure identity observation may be reused"]}
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"whw-cap-r1-consumer-schema-1.0",
+  "version":"1.0",
+  "demand":{"schema":"whw.capability.demand","version":"1.0","context":["instance","context","build","provenance","scope","observationEpoch","observationRevision"],"goal":{"resultType":"catalog type id","bindings":"map of {type,value}","predicate":"declarative predicate only"}},
+  "predicate":{"ops":["and","or","not","equals","notEquals","in","exists","known","lt","lte","gt","gte"],"noEval":true},
+  "plan":{"statuses":["ready","conditional","blocked","unsupported-in-catalog","search-limit/unknown"],"executionClaim":false,"executionAuthorized":false},
+  "identity":{"required":["method","version","typed arguments","instance","context","build","scope","observationEpoch","observationRevision"]},
+  "factClasses":{"externalFacts":"observed/provider facts","inferredFacts":"derived hints; never silently upgraded to external evidence"}
+}

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://whw.invalid/r12-capability/schema-1.0.json",
+  "title": "WHW CAP-R1 minimal capability language",
+  "type": "object",
+  "required": ["catalog", "demand", "plan", "workState"],
+  "$defs": {
+    "typedValue": {"type":"object","required":["type","value"],"additionalProperties":false,"properties":{"type":{"type":"string","minLength":1},"value":{}}},
+    "term": {"type":"object","minProperties":1,"maxProperties":1,"properties":{"const":{},"path":{"type":"string","pattern":"^[a-z]+(\\.[A-Za-z0-9_-]+)*$"}},"additionalProperties":false},
+    "predicate": {"type":"object","required":["op"],"properties":{"op":{"enum":["and","or","not","equals","notEquals","in","exists","known","lt","lte","gt","gte"]},"args":{"type":"array","maxItems":16,"items":{"$ref":"#/$defs/predicate"}},"arg":{"$ref":"#/$defs/predicate"},"value":{"$ref":"#/$defs/term"},"left":{"$ref":"#/$defs/term"},"right":{"$ref":"#/$defs/term"},"set":{"type":"array","maxItems":64}},"additionalProperties":false},
+    "context": {"type":"object","required":["instance","context","build","provenance","scope","observationEpoch","observationRevision"],"additionalProperties":false,"properties":{"instance":{"type":"string"},"context":{"type":"string"},"build":{"type":"string"},"provenance":{"enum":["real","simulated"]},"scope":{"type":"string"},"observationEpoch":{"type":"string"},"observationRevision":{"type":"string"}}},
+    "catalog": {"type":"object","required":["schema","version","catalogId","types","providers","methods"],"additionalProperties":false,"properties":{"schema":{"const":"whw.capability.catalog"},"version":{"const":"1.0"},"catalogId":{"type":"string"},"types":{"type":"array","items":{"type":"object","required":["id","fields"]}},"providers":{"type":"array","items":{"type":"object","required":["id","availability","permission","evidenceRefs"]}},"methods":{"type":"array","items":{"type":"object","required":["id","version","provider","effect","pure","inputs","requires","provides","effects","composition"],"properties":{"preconditions":{"type":"array"},"effects":{"type":"array"},"invariants":{"type":"array"},"postconditions":{"type":"array"},"verification":{"type":"array"}}}}}},
+    "demand": {"type":"object","required":["schema","version","context","goals"],"additionalProperties":false,"properties":{"schema":{"const":"whw.capability.demand"},"version":{"const":"1.0"},"context":{"$ref":"#/$defs/context"},"goals":{"type":"array","minItems":1,"maxItems":8,"items":{"type":"object","required":["resultType","bindings"],"properties":{"id":{"type":"string"},"resultType":{"type":"string"},"bindings":{"type":"object","additionalProperties":{"$ref":"#/$defs/typedValue"}},"predicate":{"$ref":"#/$defs/predicate"}}}},"limits":{"type":"object"}}},
+    "plan": {"type":"object","required":["schema","version","status","demand","goals","alternatives","executionClaim","executionAuthorized"],"properties":{"schema":{"const":"whw.capability.plan"},"version":{"const":"1.0"},"status":{"enum":["ready","conditional","blocked","unsupported-in-catalog","search-limit/unknown"]},"demand":{"$ref":"#/$defs/demand"},"goals":{"type":"array"},"alternatives":{"type":"array"},"executionClaim":{"const":false},"executionAuthorized":{"const":false}}},
+    "workState": {"type":"object","required":["schema","version","workId","planIdentity","state","steps","events","authorization"],"properties":{"schema":{"const":"whw.capability.work-state"},"version":{"const":"1.0"},"workId":{"type":"string"},"planIdentity":{"type":"string"},"state":{"enum":["planned","running","unknown_outcome","verifying","reconciling","resumable","stopped","completed","failed"]},"steps":{"type":"array"},"events":{"type":"array"},"authorization":{"const":false}}}
+  },
+  "properties": {
+    "catalog": {"$ref":"#/$defs/catalog"},
+    "demand": {"$ref":"#/$defs/demand"},
+    "plan": {"$ref":"#/$defs/plan"},
+    "workState": {"$ref":"#/$defs/workState"}
+  }
+}
