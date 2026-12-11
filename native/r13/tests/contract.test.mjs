@@ -11,6 +11,8 @@ const manager = fs.readFileSync(path.join(root, 'tools/manage.php'), 'utf8');
 const app = fs.readFileSync(path.join(root, 'public/app.mjs'), 'utf8');
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'release-manifest.json'), 'utf8'));
 const registry = JSON.parse(fs.readFileSync(path.join(root, 'releases/registry.json'), 'utf8'));
+const v1Adapter = fs.readFileSync(path.join(root, 'releases/v1/adapter.php'), 'utf8');
+const v2Adapter = fs.readFileSync(path.join(root, 'releases/v2/adapter.php'), 'utf8');
 
 test('native runtime has bounded fixed resources and explicit operation catalog', () => {
   for (const id of ['index', 'config', 'notes', 'new_note']) assert.match(php, new RegExp(`'${id}'`));
@@ -33,6 +35,22 @@ test('release contract separates publication from verification and auth', () => 
   assert.deepEqual(Object.keys(registry.releases).sort(), ['r13-native-release-1', 'r13-native-release-2']);
   assert.notEqual(registry.releases['r13-native-release-1'].manifestSha256, registry.releases['r13-native-release-2'].manifestSha256);
   assert.match(php, /sodium_crypto_sign_verify_detached/);
+});
+test('C02 bundles are distinct actual adapters with recovery and invalidation coverage', () => {
+  assert.match(v1Adapter, /sha256-direct/);
+  assert.match(v1Adapter, /recoverOracle.*\$after/);
+  assert.match(v2Adapter, /hash_init/);
+  assert.match(v2Adapter, /str_split\(\$after/);
+  assert.notEqual(v1Adapter, v2Adapter);
+  assert.match(php, /release-switch/);
+  assert.match(php, /release-reverify/);
+  assert.match(php, /runtimeFingerprint/);
+  assert.match(php, /verifiedOperations/);
+  for (const release of Object.values(registry.releases)) {
+    assert.match(release.manifest, /^releases\/v[12]\/manifest\.json$/);
+    assert.match(release.adapter, /^releases\/v[12]\/adapter\.php$/);
+    assert.equal(typeof release.signature, 'string');
+  }
 });
 test('C01 durable work and payload binding are explicit', () => {
   for (const phrase of ['intent-persisted', 'target-effect-written', 'pending-recovered', 'PARTIAL_OUTCOME', 'CONFLICTING_WORK', 'PLAN_DIGEST_INVALID', 'BEFORE_CONTENT_CHANGED', 'versionToken', 'before_content_b64']) assert.match(php, new RegExp(phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));

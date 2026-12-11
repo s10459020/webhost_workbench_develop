@@ -11,15 +11,15 @@
     "private/native.php": "9493793cf85d1ca7259abff3272c804fced82ba46090646df7fd02a76822ae42",
     "tools/manage.php": "5c3c98f2c3b18275ce00f41aded84b79492749eae5049b69556fef35a8760801",
     "release-manifest.json": "19b39194230a0e79cf3dc08e11c0e43b51f0a2c4ae6847c01cd735846398902a",
-    "releases/registry.json": "091a05108ecd9bc1494c72b2d7ed684719aad96e1c096654ce4d2946e1352d89",
-    "releases/v1/manifest.json": "f129362478eca74b24cf65e19e6b12a23f0a886e9aad1cabba12e03517635d59",
-    "releases/v1/adapter.php": "a61a3ef690e0c64fe246cb98f5fe77a92daeea2bf2204d81434f92be9da56b04",
-    "releases/v2/manifest.json": "5649c31b16a1125af70ed3c6e258f51dc8df7a88e153ec5ea1db72e95940adae",
-    "releases/v2/adapter.php": "99d3c3be06143fcfee1cc7cdbe0c00185c890780b757b61cbfb36b16c2214dc5"
+    "releases/registry.json": "147ffbe82c5425786c61a6ba1b67e069b45b72c950ebf034c4ff75fac3c58017",
+    "releases/v1/manifest.json": "f943527846be35a56cf2d98a8c44891341bbf985cce7a69e02f6106e6dcdb2fe",
+    "releases/v1/adapter.php": "a9a9238d0dd333651a787a491cc80e1b5a42b9124109852fdfb3c596169b512a",
+    "releases/v2/manifest.json": "26754b47dc886e27a10e4424b4ae611a28a5d5f44a861c33d7ea2b14187fdac1",
+    "releases/v2/adapter.php": "62c19d1bbbc113f765a107c96a85b7a48eb56f12b7727565439a185df234c3cd"
   },
   "dataClass": "true-local-only",
   "externalNetwork": false,
   "arbitraryExecution": false,
   "generatedBy": "native/r13/build.mjs",
-  "buildIdentity": "d0810961ec243be2ad202759df7dcacf367675e957bef38902e6ee626376a368"
+  "buildIdentity": "9cd4030f50ecc095a97799c5eb6d9ff540307b791e54561a6189b9cdc3f91445"
 }

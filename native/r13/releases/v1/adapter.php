@@ -6,5 +6,5 @@ return [
     'implementation' => 'sha256-direct',
     'fingerprint' => static fn(string $bytes): string => hash('sha256', $bytes),
     'applyOracle' => static fn(string $before, string $after): string => $after,
-    'recoverOracle' => static fn(string $before, string $after): string => $before,
+    'recoverOracle' => static fn(string $before, string $after): string => $after,
 ];

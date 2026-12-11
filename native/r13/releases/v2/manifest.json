@@ -6,6 +6,6 @@
   "adapterId": "r13-adapter-v2",
   "operations": ["fingerprint", "update", "recover"],
   "source": "R6 adapter-v2 adapted into a bounded R13 bundle",
-  "files": {"adapter.php": "99d3c3be06143fcfee1cc7cdbe0c00185c890780b757b61cbfb36b16c2214dc5"},
+  "files": {"adapter.php": "62c19d1bbbc113f765a107c96a85b7a48eb56f12b7727565439a185df234c3cd"},
   "dependencies": {"php_extensions": ["hash", "json"]}
 }
