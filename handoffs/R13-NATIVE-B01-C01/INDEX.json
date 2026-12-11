@@ -31,7 +31,32 @@
       }
     }
   },
-  "research_acceptance": null,
+  "research_acceptance": {
+    "status": "CHANGES_REQUIRED",
+    "scope": "C01 fixed implementation only; no product or later stage acceptance",
+    "stage": "C01",
+    "implementation_commit": "968ebb883c50ed134b60eacd82887247929e236a",
+    "evidence_ref": "950b3b0cc033ad7ed506cbd5531d6e05dce5e413:handoffs/R13-NATIVE-B01-C01/evidence/C01-RESULT.json",
+    "findings": [
+      {
+        "id": "F00-C01",
+        "path": "native/r13/private/native.php and native/r13/dist/private/native.php",
+        "blob": "e8e3b0bf6a42de5d0ae4c79a0c8830397cca917b",
+        "lines": [
+          99,
+          132
+        ],
+        "observation": "Two unconditional definitions of whw_operation_status. PHP 8.4.24 lint on a minimal fixture containing the two exact declarations fails with Cannot redeclare function whw_operation_status(), exit 255. Both source and dist share same blob.",
+        "verdict": "STARTUP_BLOCKER"
+      }
+    ],
+    "limits": [
+      "Full fixed PHP file not yet executed locally; declaration-extraction lint only, not full product lint or HTTP/Apache acceptance.",
+      "C01 supplied test runner and evidence were read; no runtime acceptance claimed.",
+      "Current engineering state and later stage commits may advance independently."
+    ],
+    "next_action": "Continue existing C02/C03, remove duplicate definition in subsequent candidate, rebuild, return fixed source and rerun PHP lint and runtime regression. No new attempt or redispatch."
+  },
   "stages": {
     "C01": {
       "status": "IMPLEMENTED_WITH_BLOCKER",
