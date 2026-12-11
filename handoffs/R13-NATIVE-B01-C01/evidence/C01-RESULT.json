@@ -1,0 +1,65 @@
+{
+  "schema": "whw.r13.native-b01-c01.evidence",
+  "version": "1",
+  "stage": "C01",
+  "delivery_id": "WHW-R13-NATIVE-B01-C01",
+  "source_commit": "47c1044",
+  "observed_at": "2026-12-11",
+  "workspace": ".whw-work/r13-native-b01-c01-run-20261211-01",
+  "implementation": {
+    "status": "IMPLEMENTED",
+    "scope": [
+      "native/r13/private/native.php",
+      "native/r13/public/api.php",
+      "native/r13/releases",
+      "native/r13/dist",
+      "handoffs/R13-NATIVE-B01-C01/test_runtime.py"
+    ],
+    "claims": [
+      "intent is persisted before the first local resource effect",
+      "per-target partial and unknown receipts are durable and discoverable",
+      "same plan identity replays the stored receipt without a second effect",
+      "recovery creates a new generation and plan with original bytes and fresh preconditions",
+      "same-content ABA is guarded by a version token",
+      "release installation, switching, rollback and reverify are signed fixed bundles",
+      "plan/change schema and digest binding are validated before execution"
+    ]
+  },
+  "tests": [
+    {
+      "command": "node --test native/r13/tests/contract.test.mjs",
+      "status": "PASS",
+      "summary": "7 passed, 0 failed"
+    },
+    {
+      "command": "node --check native/r13/public/app.mjs",
+      "status": "PASS"
+    },
+    {
+      "command": "python handoffs/R13-NATIVE-B01-C01/test_runtime.py",
+      "status": "NOT_RUN",
+      "reason": "PHP CLI/SAPI unavailable",
+      "summary": "runner emitted NOT_RUN and did not use external temporary storage"
+    },
+    {
+      "command": "node native/r13/build.mjs; node native/r13/build.mjs",
+      "status": "PASS",
+      "summary": "same build identity on consecutive builds",
+      "build_identity": "d0810961ec243be2ad202759df7dcacf367675e957bef38902e6ee626376a368",
+      "asset_count": 12
+    },
+    {
+      "command": "node -e manifest asset hash verification",
+      "status": "PASS",
+      "summary": "all 12 dist asset hashes match manifest"
+    }
+  ],
+  "runtime_status": "NOT_RUN",
+  "blockers": [
+    "PHP executable and PHP SAPI/Apache are not installed in this workspace; PHP lint and HTTP/CLI/Apache acceptance remain pending for an environment with those runtimes."
+  ],
+  "limits": [
+    "No production, Pages, repository visibility, or external site operation was performed.",
+    "No browser acceptance was claimed because Chromium/Chrome/Edge are unavailable."
+  ]
+}

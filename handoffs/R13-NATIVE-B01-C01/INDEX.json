@@ -21,11 +21,11 @@
   "research_acceptance": null,
   "stages": {
     "C01": {
-      "status": "PENDING",
+      "status": "IMPLEMENTED_WITH_BLOCKER",
       "runtime_status": "NOT_RUN",
-      "implementation_commit": null,
-      "evidence": [],
-      "blockers": []
+      "implementation_commit": "47c1044",
+      "evidence": ["evidence/C01-RESULT.json"],
+      "blockers": ["PHP CLI/SAPI unavailable; PHP lint and native HTTP acceptance are pending."]
     },
     "C02": {
       "status": "PENDING",
