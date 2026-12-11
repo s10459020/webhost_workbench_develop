@@ -19,10 +19,10 @@
       "blockers": ["PHP runtime and fixed browser host profile unavailable; native runtime execution and HTTP acceptance remain NOT_RUN."]
     },
     "E03": {
-      "status": "PENDING",
-      "implementation_commit": null,
-      "evidence": [],
-      "blockers": []
+      "status": "PARTIAL",
+      "implementation_commit": "e97c7ad167cad6835e69929ed3e2166f60006995",
+      "evidence": ["handoffs/R13-NATIVE-B01/evidence/E03-native-ui.json", "native/r13/dist/manifest.json"],
+      "blockers": ["Desktop/mobile browser workflow is NOT_RUN because no PHP SAPI/API host is available; UI/static checks pass."]
     },
     "E04": {
       "status": "PENDING",
