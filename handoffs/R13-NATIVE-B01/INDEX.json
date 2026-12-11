@@ -7,16 +7,16 @@
   "start_ack": "START_ACK.json",
   "stages": {
     "E01": {
-      "status": "PENDING",
-      "implementation_commit": null,
-      "evidence": [],
-      "blockers": []
+      "status": "PARTIAL",
+      "implementation_commit": "30f3ad7d17e4c9c63d25394b8486b3b77a64716f",
+      "evidence": ["handoffs/R13-NATIVE-B01/evidence/E01-carrier-and-preview.json"],
+      "blockers": ["PHP CLI/SAPI unavailable; attached R6 34 HTTP tests cannot execute on this host."]
     },
     "E02": {
-      "status": "PENDING",
-      "implementation_commit": null,
-      "evidence": [],
-      "blockers": []
+      "status": "PARTIAL",
+      "implementation_commit": "98f78bd9a06933d56ff03ee31f0f0c71762d4e5c",
+      "evidence": ["handoffs/R13-NATIVE-B01/evidence/E02-native-contract.json", "native/r13/dist/manifest.json"],
+      "blockers": ["PHP runtime and fixed browser host profile unavailable; native runtime execution and HTTP acceptance remain NOT_RUN."]
     },
     "E03": {
       "status": "PENDING",
