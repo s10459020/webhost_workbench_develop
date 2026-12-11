@@ -4,12 +4,15 @@ const STORAGE='whw-r13-preview-draft-v1';
 const fixtures=makeFixtures();
 const stored=readStored();
 const state={
-  mode:stored?.mode==='standalone'?'standalone':'native',view:location.hash.replace('#','')||stored?.view||'overview',envId:stored?.envId||'alpha',theme:stored?.theme||localStorage.getItem('whw-r13-theme')||'light',
+  mode:stored?.mode==='standalone'?'standalone':'native',view:location.hash.replace('#','')||stored?.view||'overview',envId:stored?.envId||'alpha',theme:stored?.theme||readTheme()||'light',
   envs:fixtures.environments, growth:fixtures.growth, remote:null, local:null, rows:[], selected:new Set(stored?.selected||[]),plan:stored?.plan||null,receipt:stored?.receipt||null,toast:null,
   standalone:{baseline:null,current:null,previewPath:null},importMessage:null
 };
 
 function readStored(){try{const raw=globalThis.localStorage?.getItem(STORAGE);return raw?JSON.parse(raw):null;}catch{return null;}}
+function readTheme(){try{return globalThis.localStorage?.getItem('whw-r13-theme')||null;}catch{return null;}}
+function writeTheme(theme){try{globalThis.localStorage?.setItem('whw-r13-theme',theme);return true;}catch{return false;}}
+function clearStored(){try{globalThis.localStorage?.removeItem(STORAGE);return true;}catch{return false;}}
 function persist(){
   const draft={mode:state.mode,view:state.view,envId:state.envId,theme:state.theme,selected:[...state.selected],plan:state.plan?redactPlan(state.plan):null,receipt:state.receipt?redactReceipt(state.receipt):null};
   try{globalThis.localStorage?.setItem(STORAGE,JSON.stringify(draft));}catch{state.toast={kind:'warning',text:'瀏覽器儲存空間不足；目前工作仍在記憶體中。'};}
@@ -124,7 +127,7 @@ function wire(){
   document.querySelectorAll('[data-theme]').forEach(el=>el.addEventListener('click',()=>{}));
 }
 function action(name){
-  if(name==='theme'){state.theme=state.theme==='dark'?'light':'dark';globalThis.localStorage?.setItem('whw-r13-theme',state.theme);render();return;}
+  if(name==='theme'){state.theme=state.theme==='dark'?'light':'dark';if(!writeTheme(state.theme))state.toast={kind:'warning',text:'瀏覽器儲存不可用；目前主題只在本次工作階段生效。'};render();return;}
   if(name==='refresh-native'){state.remote=null;state.local=null;state.rows=[];state.plan=null;state.receipt=null;state.selected.clear();state.toast={kind:'info',text:'已重新觀測 synthetic identity。'};persist();render();return;}
   if(name==='pick-current'){document.querySelector('#current-input')?.click();return;}
   if(name==='pick-baseline'){document.querySelector('#baseline-input')?.click();return;}
@@ -138,7 +141,7 @@ function action(name){
   if(name==='clear-local'){state.standalone={baseline:null,current:null,previewPath:null};state.toast={kind:'info',text:'已清除本機選取。'};render();return;}
   if(name==='export-work'){download('whw-r13-work.json',{schema:'whw.r13.work',version:'1',mode:state.mode,identity:state.plan?.identity||null,plan:state.plan?redactPlan(state.plan):null,receipt:state.receipt?redactReceipt(state.receipt):null,authorization:false});state.toast={kind:'success',text:'工作 metadata 已匯出。'};render();return;}
   if(name==='import'){document.querySelector('#import-input')?.click();return;}
-  if(name==='clear-draft'){globalThis.localStorage?.removeItem(STORAGE);state.plan=null;state.receipt=null;state.selected.clear();state.toast={kind:'info',text:'已清除本機草稿；沒有影響任何端點。'};render();return;}
+  if(name==='clear-draft'){const cleared=clearStored();state.plan=null;state.receipt=null;state.selected.clear();state.toast={kind:cleared?'info':'warning',text:cleared?'已清除本機草稿；沒有影響任何端點。':'無法清除瀏覽器儲存；目前畫面已清空，但既有儲存可能仍在。'};render();return;}
   if(name==='publish-synthetic'){state.growth.operations=state.growth.operations.map(x=>({...x,state:'registered'}));state.growth.adapter={...state.growth.adapter,state:'verified'};state.growth.release={...state.growth.release,state:'verified'};state.growth.consumer={...state.growth.consumer,state:'ready'};state.toast={kind:'success',text:'僅完成 synthetic fixture 的發布與重驗演示，未改變產品或端點。'};render();return;}
   if(name==='reverify-growth'){state.growth.test={...state.growth.test,state:'ready'};state.toast={kind:'success',text:'synthetic fixture 已重新驗證。'};render();return;}
   if(name==='copy-diagnostics'){navigator.clipboard?.writeText('WHW R13 Preview · synthetic/local-only · no upload · no arbitrary execution');state.toast={kind:'success',text:'診斷摘要已複製（若瀏覽器允許）。'};render();return;}
