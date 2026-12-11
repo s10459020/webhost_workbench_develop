@@ -23,7 +23,7 @@
     "C01": {
       "status": "IMPLEMENTED_WITH_BLOCKER",
       "runtime_status": "NOT_RUN",
-      "implementation_commit": "47c1044",
+      "implementation_commit": "968ebb8",
       "evidence": ["evidence/C01-RESULT.json"],
       "blockers": ["PHP CLI/SAPI unavailable; PHP lint and native HTTP acceptance are pending."]
     },
