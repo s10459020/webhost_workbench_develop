@@ -1,0 +1,31 @@
+{
+  "delivery_id": "WHW-R13-NATIVE-B01-C01",
+  "request_commit": "0d051e75f7ced6aba3852a7a75d2f0512df22bc1",
+  "branch": "handoff/whw-r13-native-b01-c01",
+  "execution_state": "READY_NOT_STARTED",
+  "run_id": null,
+  "start_ack": null,
+  "stages": {
+    "C01": {
+      "status": "PENDING",
+      "runtime_status": "NOT_RUN",
+      "implementation_commit": null,
+      "evidence": [],
+      "blockers": []
+    },
+    "C02": {
+      "status": "PENDING",
+      "runtime_status": "NOT_RUN",
+      "implementation_commit": null,
+      "evidence": [],
+      "blockers": []
+    },
+    "C03": {
+      "status": "PENDING",
+      "runtime_status": "NOT_RUN",
+      "implementation_commit": null,
+      "evidence": [],
+      "blockers": []
+    }
+  }
+}
