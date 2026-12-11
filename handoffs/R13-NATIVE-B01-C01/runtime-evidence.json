@@ -1,0 +1,174 @@
+[
+  {
+    "name": "cli-server exact F00 exact runtime blocked",
+    "observed": true,
+    "http": 500,
+    "body": {
+      "non_json": true,
+      "length": 0,
+      "body": ""
+    }
+  },
+  {
+    "name": "cli-server diagnostic baseline catalog",
+    "observed": true,
+    "http": 200
+  },
+  {
+    "name": "cli-server diagnostic F03 reverify without operation evidence",
+    "observed": true,
+    "release": "r13-native-release-1",
+    "fields": [
+      "id",
+      "generation",
+      "source",
+      "artifactSha256",
+      "manifestSha256",
+      "dependencies",
+      "state",
+      "active",
+      "verified",
+      "verificationId"
+    ]
+  },
+  {
+    "name": "cli-server diagnostic F04 same artifact for V1/V2",
+    "observed": true,
+    "same_digest": true
+  },
+  {
+    "name": "cli-server diagnostic F05 CLI evidence used by web",
+    "observed": true,
+    "installed_sapi": "cli",
+    "http_sapi": "cli-server"
+  },
+  {
+    "name": "cli-server diagnostic baseline real update",
+    "observed": true
+  },
+  {
+    "name": "cli-server diagnostic F06 changed content accepted",
+    "observed": true,
+    "http": 200
+  },
+  {
+    "name": "cli-server diagnostic F01 no durable pending intent",
+    "observed": true,
+    "http": 500
+  },
+  {
+    "name": "cli-server diagnostic F02 partial effect without receipt",
+    "observed": true,
+    "http": 500,
+    "receipt_count_before": 2,
+    "receipt_count_after": 2,
+    "error": "WRITE_COMMIT_FAILED"
+  },
+  {
+    "name": "cli-server diagnostic F07 fingerprint missing from catalog but callable",
+    "observed": true,
+    "operation_ids": [
+      "resources.enumerate",
+      "resources.read",
+      "resources.preview",
+      "work.plan",
+      "work.execute",
+      "work.reconcile",
+      "release.install",
+      "release.switch",
+      "release.rollback",
+      "release.reverify"
+    ]
+  },
+  {
+    "name": "cli-server diagnostic F08 nonidentical origin accepted with fixture token",
+    "observed": true,
+    "http": 200
+  },
+  {
+    "name": "apache2handler exact F00 exact runtime blocked",
+    "observed": true,
+    "http": 500,
+    "body": {
+      "non_json": true,
+      "length": 0,
+      "body": ""
+    }
+  },
+  {
+    "name": "apache2handler diagnostic baseline catalog",
+    "observed": true,
+    "http": 200
+  },
+  {
+    "name": "apache2handler diagnostic F03 reverify without operation evidence",
+    "observed": true,
+    "release": "r13-native-release-1",
+    "fields": [
+      "id",
+      "generation",
+      "source",
+      "artifactSha256",
+      "manifestSha256",
+      "dependencies",
+      "state",
+      "active",
+      "verified",
+      "verificationId"
+    ]
+  },
+  {
+    "name": "apache2handler diagnostic F04 same artifact for V1/V2",
+    "observed": true,
+    "same_digest": true
+  },
+  {
+    "name": "apache2handler diagnostic F05 CLI evidence used by web",
+    "observed": true,
+    "installed_sapi": "cli",
+    "http_sapi": "apache2handler"
+  },
+  {
+    "name": "apache2handler diagnostic baseline real update",
+    "observed": true
+  },
+  {
+    "name": "apache2handler diagnostic F06 changed content accepted",
+    "observed": true,
+    "http": 200
+  },
+  {
+    "name": "apache2handler diagnostic F01 no durable pending intent",
+    "observed": true,
+    "http": 500
+  },
+  {
+    "name": "apache2handler diagnostic F02 partial effect without receipt",
+    "observed": true,
+    "http": 500,
+    "receipt_count_before": 2,
+    "receipt_count_after": 2,
+    "error": "WRITE_COMMIT_FAILED"
+  },
+  {
+    "name": "apache2handler diagnostic F07 fingerprint missing from catalog but callable",
+    "observed": true,
+    "operation_ids": [
+      "resources.enumerate",
+      "resources.read",
+      "resources.preview",
+      "work.plan",
+      "work.execute",
+      "work.reconcile",
+      "release.install",
+      "release.switch",
+      "release.rollback",
+      "release.reverify"
+    ]
+  },
+  {
+    "name": "apache2handler diagnostic F08 nonidentical origin accepted with fixture token",
+    "observed": true,
+    "http": 200
+  }
+]
