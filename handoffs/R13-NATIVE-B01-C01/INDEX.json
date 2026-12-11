@@ -7,7 +7,7 @@
   "start_ack": "START_ACK.json",
   "research_readback": {
     "status": "CONFIRMED",
-    "scope": "START_ACK only; no stage acceptance",
+    "scope": "START_ACK and final C01/C02/C03 return evidence and targeted source readback; not all product raw assets",
     "observed_ref": "890ecf2b7959daa6458d700f488ed23bd6e7e9f8",
     "ack_blob": "38dbdaed35903dcaf139519fc1d82fff7d43fced",
     "run_id": "r13-native-b01-c01-run-20261211-01",
@@ -16,7 +16,7 @@
       "STARTED confirms observed acceptance, not continuous process liveness.",
       "PHP, Apache and browser executables reported NOT_FOUND; stage runtime acceptance not performed."
     ],
-    "next_action": "Codex continues without waiting; ChatGPT continues independent V01 work and accepts fixed stage returns at substantive work nodes.",
+    "next_action": "Independent final runtime acceptance continues; no repeat dispatch.",
     "support_assets": {
       "build_guard": {
         "status": "REFERENCE_VERIFIED",
@@ -29,33 +29,78 @@
         "next_action": "Consume or adapt candidate.mjs and test_build.py for C03; rerun applicable cases on actual fixed product, preserve existing scope. No direct change to ongoing product source.",
         "limitations": "Synthetic seven-asset fixtures; not full current product, Windows reparse points or concurrent filesystem races. Codex consumption unconfirmed."
       }
-    }
+    },
+    "final_return_ref": "b4fa1cea04f445ef5947dc29b7bea02382ee5f0c",
+    "final_implementation_commit": "38a985e7dd840e6149184e683cb8e902a6ffd4f8"
   },
   "research_acceptance": {
     "status": "CHANGES_REQUIRED",
-    "scope": "C01 fixed implementation only; no product or later stage acceptance",
-    "stage": "C01",
-    "implementation_commit": "968ebb883c50ed134b60eacd82887247929e236a",
-    "evidence_ref": "950b3b0cc033ad7ed506cbd5531d6e05dce5e413:handoffs/R13-NATIVE-B01-C01/evidence/C01-RESULT.json",
+    "scope": "Final C01–C03 return; targeted independent acceptance, not full product runtime or deployment",
+    "implementation_commit": "38a985e7dd840e6149184e683cb8e902a6ffd4f8",
+    "observed_return_ref": "b4fa1cea04f445ef5947dc29b7bea02382ee5f0c",
+    "previous": {
+      "status": "CHANGES_REQUIRED",
+      "scope": "C01 fixed implementation only; no product or later stage acceptance",
+      "stage": "C01",
+      "implementation_commit": "968ebb883c50ed134b60eacd82887247929e236a",
+      "evidence_ref": "950b3b0cc033ad7ed506cbd5531d6e05dce5e413:handoffs/R13-NATIVE-B01-C01/evidence/C01-RESULT.json",
+      "findings": [
+        {
+          "id": "F00-C01",
+          "path": "native/r13/private/native.php and native/r13/dist/private/native.php",
+          "blob": "e8e3b0bf6a42de5d0ae4c79a0c8830397cca917b",
+          "lines": [
+            99,
+            132
+          ],
+          "observation": "Two unconditional definitions of whw_operation_status. PHP 8.4.24 lint on a minimal fixture containing the two exact declarations fails with Cannot redeclare function whw_operation_status(), exit 255. Both source and dist share same blob.",
+          "verdict": "STARTUP_BLOCKER"
+        }
+      ],
+      "limits": [
+        "Full fixed PHP file not yet executed locally; declaration-extraction lint only, not full product lint or HTTP/Apache acceptance.",
+        "C01 supplied test runner and evidence were read; no runtime acceptance claimed.",
+        "Current engineering state and later stage commits may advance independently."
+      ],
+      "next_action": "Continue existing C02/C03, remove duplicate definition in subsequent candidate, rebuild, return fixed source and rerun PHP lint and runtime regression. No new attempt or redispatch."
+    },
     "findings": [
       {
         "id": "F00-C01",
-        "path": "native/r13/private/native.php and native/r13/dist/private/native.php",
-        "blob": "e8e3b0bf6a42de5d0ae4c79a0c8830397cca917b",
-        "lines": [
-          99,
-          132
-        ],
-        "observation": "Two unconditional definitions of whw_operation_status. PHP 8.4.24 lint on a minimal fixture containing the two exact declarations fails with Cannot redeclare function whw_operation_status(), exit 255. Both source and dist share same blob.",
-        "verdict": "STARTUP_BLOCKER"
+        "status": "SOURCE_CORRECTION_CONFIRMED",
+        "detail": "One whw_operation_status declaration remains in source and dist, both Git blob afc35e91f47d43ce8da3c29e840e756e38134194. Full lint/runtime NOT_RUN."
+      },
+      {
+        "id": "C03-BUILD-GUARD",
+        "status": "FAIL",
+        "blob": "46ee28ca5fc7f71100b987b7a021017f0d8f92fe",
+        "detail": "Exact final build.mjs on 12 synthetic asset files: 3/8 pass, 5/8 fail (ancestor symlink, child dir symlink, file symlink, stale public asset, manifest symlink); four cases changed other disposable fixture. Normal rebuild, direct outside path rejection, and output symlink rejection pass. See verified support_assets reference and adapt to expanded 12-asset output. No user files involved."
+      },
+      {
+        "id": "C03-HARNESS-HEADERS",
+        "status": "FAIL",
+        "blob": "59a0a9a197631f6f738f348cce58a06e0a24da9a",
+        "detail": "At runner lines 297–298, missing auth and CSRF cases omit valid Origin, so exact final API returns 403 origin in both. With valid Origin, 401 authentication and 403 csrf observed. Exact API blob 8a3cf85fe58bbd75efadc886b7230a93983ae976 plus isolated stub, not full product."
+      },
+      {
+        "id": "C03-HARNESS-APACHE",
+        "status": "FAIL",
+        "detail": "Apache 2.4.68 config-only reproduction of provided launch settings: exit 1 AH00534 No MPM loaded. Use actual environment module config in an isolated work directory; no system edits."
       }
     ],
-    "limits": [
-      "Full fixed PHP file not yet executed locally; declaration-extraction lint only, not full product lint or HTTP/Apache acceptance.",
-      "C01 supplied test runner and evidence were read; no runtime acceptance claimed.",
-      "Current engineering state and later stage commits may advance independently."
+    "evidence": {
+      "library_path": "/WHW/v01-c01-final-review/",
+      "library_url": "https://chatgpt.com/library/d/6b1bf01c47788191813a696af1fb1383",
+      "manifest": "7 SHA256 entries, eight raw files all exact readback; both evidence JSON byte-identical on replay",
+      "build_evidence_sha256": "ea36a3892f2ed55a335cc0efec79376bd207cec5b056aa388ef0bcda77ceca73",
+      "http_evidence_sha256": "f705b9c6055a55346be433c762d159f5b6667a107bd3a7e1fcaf09da570d6564"
+    },
+    "limitations": [
+      "Full PHP core/adapter source transfer and full lint, actual CLI/Apache product operations, browser, recovery, release verification and full product build not yet independently executed.",
+      "Codex reports 71 Node tests PASS; not independent acceptance.",
+      "No new product credit, deployment, or dispatch."
     ],
-    "next_action": "Continue existing C02/C03, remove duplicate definition in subsequent candidate, rebuild, return fixed source and rerun PHP lint and runtime regression. No new attempt or redispatch."
+    "next_action": "Obtain exact final runtime assets and run independent product HTTP/CLI/Apache acceptance; consolidate remaining confirmed fixes before any new correction attempt. Existing engineering completion stays unchanged."
   },
   "stages": {
     "C01": {
@@ -73,15 +118,23 @@
       "status": "IMPLEMENTED_WITH_BLOCKER",
       "runtime_status": "NOT_RUN",
       "implementation_commit": "38a985e",
-      "evidence": ["evidence/C02-RESULT.json"],
-      "blockers": ["PHP CLI/SAPI unavailable; actual release loading and profile-bound HTTP acceptance are pending."]
+      "evidence": [
+        "evidence/C02-RESULT.json"
+      ],
+      "blockers": [
+        "PHP CLI/SAPI unavailable; actual release loading and profile-bound HTTP acceptance are pending."
+      ]
     },
     "C03": {
       "status": "IMPLEMENTED_WITH_BLOCKER",
       "runtime_status": "NOT_RUN",
       "implementation_commit": "38a985e",
-      "evidence": ["evidence/C03-RESULT.json"],
-      "blockers": ["PHP/Apache/browser runtimes unavailable; independent runtime and browser acceptance pending."]
+      "evidence": [
+        "evidence/C03-RESULT.json"
+      ],
+      "blockers": [
+        "PHP/Apache/browser runtimes unavailable; independent runtime and browser acceptance pending."
+      ]
     }
   }
 }
