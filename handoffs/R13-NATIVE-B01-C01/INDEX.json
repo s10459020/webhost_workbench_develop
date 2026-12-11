@@ -16,7 +16,20 @@
       "STARTED confirms observed acceptance, not continuous process liveness.",
       "PHP, Apache and browser executables reported NOT_FOUND; stage runtime acceptance not performed."
     ],
-    "next_action": "Codex continues without waiting; ChatGPT continues independent V01 work and accepts fixed stage returns at substantive work nodes."
+    "next_action": "Codex continues without waiting; ChatGPT continues independent V01 work and accepts fixed stage returns at substantive work nodes.",
+    "support_assets": {
+      "build_guard": {
+        "status": "REFERENCE_VERIFIED",
+        "scope": "Existing C03 / T16 CK29 build output guard; optional equivalent implementation, no new request or gate",
+        "branch": "research/whw-v01-build-guard",
+        "commit": "82db9e20f11c409ee6e0d7508422f6aa22c92c88",
+        "path": "research/v01-build-guard/",
+        "evidence": "evidence.json",
+        "results": "B01 baseline 2/8; isolated candidate 8/8; replay identical; six source blobs verified",
+        "next_action": "Consume or adapt candidate.mjs and test_build.py for C03; rerun applicable cases on actual fixed product, preserve existing scope. No direct change to ongoing product source.",
+        "limitations": "Synthetic seven-asset fixtures; not full current product, Windows reparse points or concurrent filesystem races. Codex consumption unconfirmed."
+      }
+    }
   },
   "research_acceptance": null,
   "stages": {
@@ -24,8 +37,12 @@
       "status": "IMPLEMENTED_WITH_BLOCKER",
       "runtime_status": "NOT_RUN",
       "implementation_commit": "968ebb8",
-      "evidence": ["evidence/C01-RESULT.json"],
-      "blockers": ["PHP CLI/SAPI unavailable; PHP lint and native HTTP acceptance are pending."]
+      "evidence": [
+        "evidence/C01-RESULT.json"
+      ],
+      "blockers": [
+        "PHP CLI/SAPI unavailable; PHP lint and native HTTP acceptance are pending."
+      ]
     },
     "C02": {
       "status": "PENDING",
