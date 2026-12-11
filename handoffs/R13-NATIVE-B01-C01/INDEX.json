@@ -70,11 +70,11 @@
       ]
     },
     "C02": {
-      "status": "PENDING",
+      "status": "IMPLEMENTED_WITH_BLOCKER",
       "runtime_status": "NOT_RUN",
-      "implementation_commit": null,
-      "evidence": [],
-      "blockers": []
+      "implementation_commit": "83340ab",
+      "evidence": ["evidence/C02-RESULT.json"],
+      "blockers": ["PHP CLI/SAPI unavailable; actual release loading and profile-bound HTTP acceptance are pending."]
     },
     "C03": {
       "status": "PENDING",

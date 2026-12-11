@@ -1,0 +1,59 @@
+{
+  "schema": "whw.r13.native-b01-c01.evidence",
+  "version": "1",
+  "stage": "C02",
+  "delivery_id": "WHW-R13-NATIVE-B01-C01",
+  "source_commit": "83340ab",
+  "observed_at": "2026-12-11",
+  "workspace": ".whw-work/r13-native-b01-c01-run-20261211-01",
+  "implementation": {
+    "status": "IMPLEMENTED",
+    "scope": [
+      "native/r13/releases/v1",
+      "native/r13/releases/v2",
+      "native/r13/releases/registry.json",
+      "native/r13/private/native.php",
+      "native/r13/tests/contract.test.mjs",
+      "native/r13/dist"
+    ],
+    "claims": [
+      "v1 and v2 are distinct tracked adapter implementations",
+      "both recovery oracles return the reviewed recovery target bytes",
+      "release install, switch, rollback and reverify carry generation and runtime identity",
+      "Ed25519 signatures cover normalized manifests and adapter hashes are bound by each manifest",
+      "CLI verification is profile-bound and does not authorize a different HTTP SAPI"
+    ]
+  },
+  "tests": [
+    {
+      "command": "node --test native/r13/tests/contract.test.mjs",
+      "status": "PASS",
+      "summary": "8 passed, 0 failed"
+    },
+    {
+      "command": "node --test preview/r13/tests/model.test.mjs preview/r13/tests/build.test.mjs",
+      "status": "PASS",
+      "summary": "29 passed, 0 failed; workspace-local TEMP/TMP"
+    },
+    {
+      "command": "Node normalized registry hash and Ed25519 verification",
+      "status": "PASS",
+      "summary": "both manifests, adapter hashes, dist copies and signatures consistent"
+    },
+    {
+      "command": "node native/r13/build.mjs; node native/r13/build.mjs",
+      "status": "PASS",
+      "summary": "reproducible dist build",
+      "build_identity": "9cd4030f50ecc095a97799c5eb6d9ff540307b791e54561a6189b9cdc3f91445",
+      "asset_count": 12
+    }
+  ],
+  "runtime_status": "NOT_RUN",
+  "blockers": [
+    "PHP CLI/SAPI unavailable; actual PHP lint, adapter loading, CLI verification and HTTP profile separation remain pending for the independent runtime environment."
+  ],
+  "limits": [
+    "No generic installer, proxy, arbitrary command, arbitrary network or arbitrary path capability was added.",
+    "No production or Pages publication was performed."
+  ]
+}
