@@ -1,25 +1,40 @@
 TAP version 13
 # command: node --test --test-reporter=tap preview/r13/tests/*.test.mjs
 # node: v24.15.0
-# tests: 14
+# tests: 29
 ok 1 - build creates a relative, self-contained static artifact
 ok 2 - source has no arbitrary network or code execution entry point
 ok 3 - storage failures are handled without claiming persistence
-ok 4 - synthetic identities and services are explicit
-ok 5 - same-size different-content and binary/empty entries remain distinct by digest
-ok 6 - incomplete target listing never proves absence
-ok 7 - complete selection plans only selected new and modified files
-ok 8 - unselected and target-only entries are not planned
-ok 9 - stale identity rejects execution
-ok 10 - lost response becomes unknown and reconciliation avoids resend
-ok 11 - recovery requires matching current digest and receipt identity
-ok 12 - import rejects identity mismatch and never grants authorization
-ok 13 - stable plan identity is deterministic for same inputs
-ok 14 - unsupported capability remains visible without execution
-1..14
-# tests 14
+ok 4 - all five distributed assets and manifest hashes stay identical
+ok 5 - rebuild is deterministic, supports a subpath, and rejects unsafe output paths
+ok 6 - synthetic identities and services are explicit
+ok 7 - same-size different-content and binary/empty entries remain distinct by digest
+ok 8 - incomplete target listing never proves absence
+ok 9 - complete selection plans only selected new and modified files
+ok 10 - unselected and target-only entries are not planned
+ok 11 - stale identity rejects execution
+ok 12 - lost response becomes unknown and reconciliation avoids resend
+ok 13 - recovery requires matching current digest and receipt identity
+ok 14 - import rejects identity mismatch and never grants authorization
+ok 15 - stable plan identity is deterministic for same inputs
+ok 16 - unsupported capability remains visible without execution
+ok 17 - F01 refresh preserves synthetic lineage and unknown work metadata
+ok 18 - F02 work export round-trips and malformed payload is rejected
+ok 19 - F02 rejected import does not become authorization or executable content
+ok 20 - F03 generation rejects an old plan after content reappears
+ok 21 - F03 old receipt cannot reconcile a new work and unknown can close explicitly
+ok 22 - F03 recovery is a new plan and does not mutate by planning
+ok 23 - F03 model rejects missing capability and illegal plan actions
+ok 24 - F04 partial selection is not a complete directory and duplicate paths remain visible
+ok 25 - F04 digest algorithms never compare as equivalent
+ok 26 - F05 local plan contains only selected changes and text draft
+ok 27 - F06 service plan records per-target partial and unknown results
+ok 28 - F06 limited synthetic service cannot be planned
+ok 29 - F07 release requires verification and invalidation blocks consumer
+1..29
+# tests 29
 # suites 0
-# pass 14
+# pass 29
 # fail 0
 # cancelled 0
 # skipped 0

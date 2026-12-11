@@ -8,9 +8,12 @@
     "note": "REQUEST.md is at the fixed commit; ARCHITECTURE.md is its fixed ancestry parent."
   },
   "branch": "handoff/whw-r13-preview-01",
+  "validationCommit": "31d305e62d353d8b83fb7a9e66414fa5a25a8931",
+  "workingTree": "clean before return commit",
   "engineeringCommits": [
     "14f72ca3e8a56cb6b87a62c1ccadd918e970341f",
-    "084ec575be9d28022a6f9d0bf57b2bd382835fb9"
+    "084ec575be9d28022a6f9d0bf57b2bd382835fb9",
+    "31d305e62d353d8b83fb7a9e66414fa5a25a8931"
   ],
   "environment": {
     "node": "v24.15.0",
@@ -23,21 +26,21 @@
     "command": "node preview/r13/build.mjs",
     "status": "PASS",
     "directory": "preview/r13/dist",
-    "buildIdentity": "a6ebbdf11f6405f9a863528954d6042c8fdc2b6176737714fdc2ea536b7c86ba",
+    "buildIdentity": "7413c0579b35b31c6183247ca92ebdde379407f2f0c9c5f9c1cb05091f2715f7",
     "basePath": "./",
     "externalNetwork": false,
     "assets": ["index.html", "app.mjs", "model.mjs", "styles.css", "fixtures.json", ".nojekyll", "manifest.json"]
   },
   "checks": {
     "PV01": {"status": "PASS", "notes": "Shared Native Preview/Standalone product, responsive 390/1280, light/dark and keyboard exercised."},
-    "PV02": {"status": "PASS", "notes": "Real browser file chooser read local fixtures.json and README.md, compared, previewed and exported without upload or rewrite."},
-    "PV03": {"status": "PASS", "notes": "Two synthetic identities; complete/partial listing, services, plan, stale refusal, unknown response, reconcile and recovery."},
-    "PV04": {"status": "PASS", "notes": "Synthetic DEM/OP/AD/TS/RL/CS flow; unknown operations visible but not executed."},
+    "PV02": {"status": "PASS", "notes": "Real browser file chooser read local files, distinguished partial selection, same-name different content, previewed text, saved a memory-only draft and exported a selected local plan without upload or rewrite."},
+    "PV03": {"status": "PASS", "notes": "Two synthetic identities; complete/partial listing, dedicated Web/Data table work, per-target partial/unknown service results, plan lineage, stale refusal, unknown response, reconcile and new recovery plan."},
+    "PV04": {"status": "PASS", "notes": "Synthetic DEM/OP/AD/TS/RL/EV/CS flow; release switches only after EV passes, known consumer is blocked after invalidation, unknown operations remain non-executable."},
     "PV05": {"status": "PASS", "notes": "Local bounded metadata, reload continuity, import identity checks and storage failure warning boundary."},
     "PV06": {"status": "PASS", "notes": "Representative read/compare/delivery/recovery/growth flows with explicit empty, limited and warning states."},
     "PV07": {"status": "PARTIAL", "build": "PASS", "pages": "BLOCKED", "notes": "Deployable static artifact retained; safe publication conditions not verifiable."},
-    "A01": {"status": "PASS", "tests": 14, "passed": 14, "failed": 0, "command": "node --test --test-reporter=tap preview/r13/tests/*.test.mjs"},
-    "A02": {"status": "PARTIAL", "viewport390": {"status": "PASS", "overflow": false}, "viewport1280": {"status": "PASS", "overflow": false}, "console": {"status": "PASS", "errors": 0, "warnings": 0}, "network": {"status": "NOT_RUN", "reason": "Browser surface had no network-log inspector."}, "screenshots": {"status": "NOT_RUN", "reason": "Screenshot API returned Unable to capture screenshot."}},
+    "A01": {"status": "PASS", "tests": 29, "passed": 29, "failed": 0, "legacyBaseline": "PASS", "f01ToF07Counterexamples": 13, "command": "node --test --test-reporter=tap preview/r13/tests/*.test.mjs"},
+    "A02": {"status": "PARTIAL", "chromiumReplay": {"status": "PASS", "flows": 6, "passed": 6, "failed": 0}, "viewport390": {"status": "PASS", "overflow": false}, "viewport1280": {"status": "PASS", "overflow": false}, "console": {"status": "PASS", "errors": 0, "warnings": 0}, "network": {"status": "NOT_RUN", "reason": "Browser surface had no network-log inspector; source/build checks found no network API or external asset."}, "screenshots": {"status": "NOT_RUN", "reason": "Screenshot API returned Unable to capture screenshot."}},
     "A03": {"status": "PASS", "build": "PASS", "relativeSubpath": "PASS", "cleanInstall": "PASS (Node built-ins only; isolated temp build test)", "pages": "BLOCKED"},
     "A04": {"status": "PASS", "scope": "preview/r13 and handoffs/R13-PREVIEW-01/return only", "publishConfigAdded": false},
     "A05": {"status": "PASS", "trueLocal": ["browser File chooser, File.arrayBuffer, SHA-256, compare, preview, export"], "synthetic": ["Native environments, services, plan/receipt, growth fixture"], "notImplemented": ["P02 real Native", "P03 Connected", "P04 formal publication", "real host/PHP runtime"]}
@@ -54,11 +57,11 @@
     "actions": ["no login", "no visibility change", "no Pages configuration change", "no site overwrite", "no publication attempt"]
   },
   "evidenceFiles": [
-    {"path": "handoffs/R13-PREVIEW-01/return/logs/r13-preview-tests.tap", "sha256": "210921FBED71E0A65CA745F6FDC7834E8F8F543AC7F65831DEC47D4286EC7BEF"},
-    {"path": "handoffs/R13-PREVIEW-01/return/logs/browser-acceptance.md", "sha256": "91664B3F45C7EF4048B07F88404165237BEFE40B0925B685946F4A5959519BAD"},
+    {"path": "handoffs/R13-PREVIEW-01/return/logs/r13-preview-tests.tap", "sha256": "7F0B3FCAF8F12FBEDCE6246740458581062ACF52F2D8F1F5DE96C1D65C9A77AC"},
+    {"path": "handoffs/R13-PREVIEW-01/return/logs/browser-acceptance.md", "sha256": "2E2475CB753527C56822D45964FE6F2CF8EA8A8500EFB93CD6F183A8B924B908"},
     {"path": "handoffs/R13-PREVIEW-01/return/logs/pages-check.json", "sha256": "81DB7C0BF4AAD077AED3FE9C8F512D70ECD3F2F41DAB81CB555D80BB6111A750"},
     {"path": "handoffs/R13-PREVIEW-01/return/logs/screenshot-status.json", "sha256": "1967C6D7D045007F4EE1514E442D60AEE6622FD32614BBB70E9CFC8E1C344F6B"},
-    {"path": "preview/r13/dist/manifest.json", "sha256": "B83C7A230C53DB0DDE1CFD290852800B05A6DC1FEF1607308677826A7DBD153F"}
+    {"path": "preview/r13/dist/manifest.json", "sha256": "2DCBED9CC8DC6B19BB68D74524BDF7560FAACC8A349DE33C9DEBA02AD1B94A9A"}
   ],
   "changedFilesScope": "preview/r13/ plus handoffs/R13-PREVIEW-01/return/; no existing product, site, repository visibility or other R12/CAP-R1 scope changed"
 }
