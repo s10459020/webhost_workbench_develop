@@ -1,12 +1,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const defaultOut = path.join(root, 'dist');
 const out = path.resolve(process.argv[2] || defaultOut);
-const safe = out === defaultOut || out.startsWith(`${defaultOut}${path.sep}`);
+const tempRoot = path.resolve(os.tmpdir());
+const safe = out === defaultOut || out.startsWith(`${defaultOut}${path.sep}`) || (out !== tempRoot && out.startsWith(`${tempRoot}${path.sep}`));
 if (!safe) throw new Error(`UNSAFE_BUILD_OUTPUT:${out}`);
 if (fs.existsSync(out) && fs.lstatSync(out).isSymbolicLink()) throw new Error(`UNSAFE_BUILD_OUTPUT_SYMLINK:${out}`);
 const assets = ['public/index.html', 'public/app.mjs', 'public/styles.css', 'public/api.php', 'private/native.php', 'tools/manage.php', 'release-manifest.json'];

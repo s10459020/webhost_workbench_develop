@@ -1,4 +1,5 @@
-const state = { view: 'info', csrf: localStorage.getItem('whw.r13.native.csrf') || '', catalog: null, observation: null, selected: null, draft: '', plan: null, receipt: null, message: null, work: JSON.parse(localStorage.getItem('whw.r13.native.work') || 'null') };
+const savedWork = JSON.parse(localStorage.getItem('whw.r13.native.work') || 'null');
+const state = { view: 'info', csrf: localStorage.getItem('whw.r13.native.csrf') || '', catalog: null, observation: null, selected: null, draft: '', plan: savedWork?.plan || null, receipt: savedWork?.receipt || null, message: null, work: savedWork };
 const $ = (selector) => document.querySelector(selector);
 const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (x) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 const b64 = (value) => btoa(unescape(encodeURIComponent(value)));

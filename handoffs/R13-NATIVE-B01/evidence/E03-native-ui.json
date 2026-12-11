@@ -17,7 +17,7 @@
     "selective plan/review",
     "actual runtime execute",
     "receipt/reconcile/discover/recovery/close",
-    "localStorage work continuity across reload"
+    "localStorage work continuity across reload (restores plan/receipt metadata)"
   ],
   "checks": [
     {"command": "node --check native/r13/public/app.mjs", "status": "PASS"},

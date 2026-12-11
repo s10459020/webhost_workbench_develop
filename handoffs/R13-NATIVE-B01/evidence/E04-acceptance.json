@@ -1,0 +1,24 @@
+{
+  "schema": "whw.r13.native-b01.evidence",
+  "stage": "E04",
+  "status": "PARTIAL",
+  "command": "node native/r13/tests/e04-acceptance.mjs",
+  "checks": {
+    "clean_build": "PASS",
+    "rebuild_identity": "PASS",
+    "subpath_build": "PASS",
+    "dist_inventory_and_sha256": "PASS",
+    "public_private_boundary_static": "PASS",
+    "output_path_guard": "PASS",
+    "native_contract_tests": "PASS",
+    "PHP_syntax_HTTP_resource_mutation": "NOT_RUN",
+    "release_lifecycle_runtime": "NOT_RUN",
+    "real_local_remove_recovery": "NOT_RUN",
+    "desktop_mobile_browser_workflow": "NOT_RUN"
+  },
+  "inventory": "native/r13/dist/manifest.json",
+  "deployable_artifact": "native/r13/dist",
+  "pages": {"status": "NOT_ATTEMPTED", "reason": "Pages eligibility, existing site and repository visibility were not confirmed; no publication or visibility change made."},
+  "blockers": ["PHP CLI/SAPI unavailable", "No disposable same-origin Native server/browser host available"],
+  "non_claims": ["No production site operation", "No repo merge", "No repo visibility change", "No Pages overwrite"]
+}
