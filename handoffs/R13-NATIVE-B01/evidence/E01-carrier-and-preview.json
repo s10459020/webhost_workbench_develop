@@ -1,0 +1,37 @@
+{
+  "schema": "whw.r13.native-b01.evidence",
+  "stage": "E01",
+  "status": "PARTIAL",
+  "request_commit": "d3cc06a2c7e59ea38e024c2be2309868ba2a62af",
+  "checks": [
+    {
+      "id": "R6-CARRIER",
+      "command": "node native/r13/tests/carrier-check.mjs",
+      "source_bytes": "git object bytes at HEAD",
+      "status": "PASS",
+      "note": "Working-tree CRLF normalization is excluded; the six attached R6 blobs match carrier.sha256."
+    },
+    {
+      "id": "R6-HTTP-34",
+      "command": "python handoffs/R13-NATIVE-B01/research-r6/test_http.py",
+      "status": "BLOCKED",
+      "reason": "PHP CLI/SAPI is not installed on the execution host; the harness fails before starting its disposable loopback server."
+    },
+    {
+      "id": "PREVIEW-RECHECK-8",
+      "command": "node handoffs/R13-NATIVE-B01/preview-recheck.mjs",
+      "status": "PASS",
+      "passed": 8,
+      "failed": 0,
+      "scope": "synthetic Preview model only"
+    }
+  ],
+  "preserved": [
+    "handoffs/R13-NATIVE-B01/research-r6",
+    "handoffs/R13-NATIVE-B01/preview-evidence.json",
+    "handoffs/R13-NATIVE-B01/preview-recheck.mjs"
+  ],
+  "blockers": [
+    "PHP runtime unavailable; E02 native runtime tests remain NOT_RUN until a compatible SAPI is supplied."
+  ]
+}
