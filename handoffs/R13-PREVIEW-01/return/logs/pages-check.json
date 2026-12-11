@@ -1,0 +1,23 @@
+{
+  "repo": "s10459020/webhost_workbench_develop",
+  "visibility": "private",
+  "permissions": ["admin", "maintain", "pull", "push"],
+  "settingsUrl": "https://github.com/s10459020/webhost_workbench_develop/settings/pages",
+  "settingsResult": "BLOCKED_SIGN_IN_OR_NOT_VISIBLE",
+  "settingsObserved": "GitHub UI displayed Page not found and Sign in; no login was attempted.",
+  "connectorResult": "NOT_VERIFIED",
+  "connectorReason": "GitHub Pages endpoints were rejected by the connector because this private repository is not an allowed public repository/search endpoint.",
+  "expectedUrl": "https://s10459020.github.io/webhost_workbench_develop/",
+  "expectedUrlResult": "NOT_FOUND",
+  "expectedUrlObserved": "GitHub Pages 404: There isn't a GitHub Pages site here.",
+  "deploymentSource": "NOT_VERIFIED",
+  "decision": "BLOCKED",
+  "reason": "No authorized and verified Pages eligibility, existing site scope, or deployment source was available. Publishing would require an unresolved visibility/authorization/site-scope decision.",
+  "actions": [
+    "no login",
+    "no repository visibility change",
+    "no Pages setting or deployment-source change",
+    "no existing site overwrite",
+    "no publication attempt"
+  ]
+}

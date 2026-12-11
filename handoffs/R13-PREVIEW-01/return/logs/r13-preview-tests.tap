@@ -1,0 +1,26 @@
+TAP version 13
+# command: node --test --test-reporter=tap preview/r13/tests/*.test.mjs
+# node: v24.15.0
+# tests: 14
+ok 1 - build creates a relative, self-contained static artifact
+ok 2 - source has no arbitrary network or code execution entry point
+ok 3 - storage failures are handled without claiming persistence
+ok 4 - synthetic identities and services are explicit
+ok 5 - same-size different-content and binary/empty entries remain distinct by digest
+ok 6 - incomplete target listing never proves absence
+ok 7 - complete selection plans only selected new and modified files
+ok 8 - unselected and target-only entries are not planned
+ok 9 - stale identity rejects execution
+ok 10 - lost response becomes unknown and reconciliation avoids resend
+ok 11 - recovery requires matching current digest and receipt identity
+ok 12 - import rejects identity mismatch and never grants authorization
+ok 13 - stable plan identity is deterministic for same inputs
+ok 14 - unsupported capability remains visible without execution
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0

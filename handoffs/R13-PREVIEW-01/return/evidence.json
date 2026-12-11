@@ -1,0 +1,64 @@
+{
+  "schema": "whw.r13.preview.evidence",
+  "version": "1",
+  "status": "PARTIAL",
+  "fixedDelivery": {
+    "requestCommit": "107bfc62a8a0589423480ae5e0166e022c57aa59",
+    "architectureCommit": "622d357",
+    "note": "REQUEST.md is at the fixed commit; ARCHITECTURE.md is its fixed ancestry parent."
+  },
+  "branch": "handoff/whw-r13-preview-01",
+  "engineeringCommits": [
+    "14f72ca3e8a56cb6b87a62c1ccadd918e970341f",
+    "084ec575be9d28022a6f9d0bf57b2bd382835fb9"
+  ],
+  "environment": {
+    "node": "v24.15.0",
+    "python": "3.10.7",
+    "browser": "ChatGPT in-app browser",
+    "date": "2026-12-11",
+    "timezone": "Asia/Taipei"
+  },
+  "build": {
+    "command": "node preview/r13/build.mjs",
+    "status": "PASS",
+    "directory": "preview/r13/dist",
+    "buildIdentity": "a6ebbdf11f6405f9a863528954d6042c8fdc2b6176737714fdc2ea536b7c86ba",
+    "basePath": "./",
+    "externalNetwork": false,
+    "assets": ["index.html", "app.mjs", "model.mjs", "styles.css", "fixtures.json", ".nojekyll", "manifest.json"]
+  },
+  "checks": {
+    "PV01": {"status": "PASS", "notes": "Shared Native Preview/Standalone product, responsive 390/1280, light/dark and keyboard exercised."},
+    "PV02": {"status": "PASS", "notes": "Real browser file chooser read local fixtures.json and README.md, compared, previewed and exported without upload or rewrite."},
+    "PV03": {"status": "PASS", "notes": "Two synthetic identities; complete/partial listing, services, plan, stale refusal, unknown response, reconcile and recovery."},
+    "PV04": {"status": "PASS", "notes": "Synthetic DEM/OP/AD/TS/RL/CS flow; unknown operations visible but not executed."},
+    "PV05": {"status": "PASS", "notes": "Local bounded metadata, reload continuity, import identity checks and storage failure warning boundary."},
+    "PV06": {"status": "PASS", "notes": "Representative read/compare/delivery/recovery/growth flows with explicit empty, limited and warning states."},
+    "PV07": {"status": "PARTIAL", "build": "PASS", "pages": "BLOCKED", "notes": "Deployable static artifact retained; safe publication conditions not verifiable."},
+    "A01": {"status": "PASS", "tests": 14, "passed": 14, "failed": 0, "command": "node --test --test-reporter=tap preview/r13/tests/*.test.mjs"},
+    "A02": {"status": "PARTIAL", "viewport390": {"status": "PASS", "overflow": false}, "viewport1280": {"status": "PASS", "overflow": false}, "console": {"status": "PASS", "errors": 0, "warnings": 0}, "network": {"status": "NOT_RUN", "reason": "Browser surface had no network-log inspector."}, "screenshots": {"status": "NOT_RUN", "reason": "Screenshot API returned Unable to capture screenshot."}},
+    "A03": {"status": "PASS", "build": "PASS", "relativeSubpath": "PASS", "cleanInstall": "PASS (Node built-ins only; isolated temp build test)", "pages": "BLOCKED"},
+    "A04": {"status": "PASS", "scope": "preview/r13 and handoffs/R13-PREVIEW-01/return only", "publishConfigAdded": false},
+    "A05": {"status": "PASS", "trueLocal": ["browser File chooser, File.arrayBuffer, SHA-256, compare, preview, export"], "synthetic": ["Native environments, services, plan/receipt, growth fixture"], "notImplemented": ["P02 real Native", "P03 Connected", "P04 formal publication", "real host/PHP runtime"]}
+  },
+  "pages": {
+    "repoVisibility": "private",
+    "repoPermissions": ["admin", "maintain", "pull", "push"],
+    "settings": "BLOCKED_SIGN_IN_OR_NOT_VISIBLE",
+    "deploymentSource": "NOT_VERIFIED",
+    "expectedUrl": "https://s10459020.github.io/webhost_workbench_develop/",
+    "existingSite": "NOT_FOUND_GITHUB_PAGES_404",
+    "publishDecision": "BLOCKED",
+    "reason": "Pages eligibility, existing site scope and deployment source were not verifiable for the private repository; publication could require an unresolved visibility, permission or site-overwrite decision.",
+    "actions": ["no login", "no visibility change", "no Pages configuration change", "no site overwrite", "no publication attempt"]
+  },
+  "evidenceFiles": [
+    {"path": "handoffs/R13-PREVIEW-01/return/logs/r13-preview-tests.tap", "sha256": "210921FBED71E0A65CA745F6FDC7834E8F8F543AC7F65831DEC47D4286EC7BEF"},
+    {"path": "handoffs/R13-PREVIEW-01/return/logs/browser-acceptance.md", "sha256": "91664B3F45C7EF4048B07F88404165237BEFE40B0925B685946F4A5959519BAD"},
+    {"path": "handoffs/R13-PREVIEW-01/return/logs/pages-check.json", "sha256": "81DB7C0BF4AAD077AED3FE9C8F512D70ECD3F2F41DAB81CB555D80BB6111A750"},
+    {"path": "handoffs/R13-PREVIEW-01/return/logs/screenshot-status.json", "sha256": "1967C6D7D045007F4EE1514E442D60AEE6622FD32614BBB70E9CFC8E1C344F6B"},
+    {"path": "preview/r13/dist/manifest.json", "sha256": "B83C7A230C53DB0DDE1CFD290852800B05A6DC1FEF1607308677826A7DBD153F"}
+  ],
+  "changedFilesScope": "preview/r13/ plus handoffs/R13-PREVIEW-01/return/; no existing product, site, repository visibility or other R12/CAP-R1 scope changed"
+}

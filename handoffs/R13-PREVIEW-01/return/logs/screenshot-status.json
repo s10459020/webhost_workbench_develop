@@ -1,0 +1,6 @@
+{
+  "status": "NOT_RUN",
+  "reason": "The browser screenshot API returned 'Unable to capture screenshot' for both viewport capture attempts.",
+  "claimedScreenshots": 0,
+  "rawBrowserLog": "handoffs/R13-PREVIEW-01/return/logs/browser-acceptance.md"
+}
