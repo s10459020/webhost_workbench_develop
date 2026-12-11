@@ -5,7 +5,19 @@
   "execution_state": "STARTED",
   "run_id": "r13-native-b01-c01-run-20261211-01",
   "start_ack": "START_ACK.json",
-  "research_readback": null,
+  "research_readback": {
+    "status": "CONFIRMED",
+    "scope": "START_ACK only; no stage acceptance",
+    "observed_ref": "890ecf2b7959daa6458d700f488ed23bd6e7e9f8",
+    "ack_blob": "38dbdaed35903dcaf139519fc1d82fff7d43fced",
+    "run_id": "r13-native-b01-c01-run-20261211-01",
+    "limitations": [
+      "Workspace containment is Codex-reported, not independently inspected.",
+      "STARTED confirms observed acceptance, not continuous process liveness.",
+      "PHP, Apache and browser executables reported NOT_FOUND; stage runtime acceptance not performed."
+    ],
+    "next_action": "Codex continues without waiting; ChatGPT continues independent V01 work and accepts fixed stage returns at substantive work nodes."
+  },
   "research_acceptance": null,
   "stages": {
     "C01": {
