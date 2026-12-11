@@ -1,0 +1,17 @@
+{
+  "schema": "whw.r13.preview-build",
+  "version": "1",
+  "appVersion": "r13-preview-01",
+  "buildIdentity": "b3fb6423a5cb39074e4bcacdd61cea3d12f8b092d545c390ccf3211cfbbc9894",
+  "basePath": "./",
+  "assets": {
+    "index.html": "91e1d899d99ca2e31709121a22075a98b0312e0f7ebde77c63ee4dbc7b54c447",
+    "app.mjs": "eeaa85896186f7c3fb050bfc41ee4808956c198303c6e6f9198edb78e02ca821",
+    "model.mjs": "a9dcea09bd10e3750c788b4c7799128512541c5076aeb4f500fae4912a9efe1a",
+    "styles.css": "dcd784a31012a9f0463ed34c84eb519bfce553f1f049effdc97e03edfb8a31e3",
+    "fixtures.json": "478268ba817f7ffbe120b476254df7ead74fd495601415a707d153fd837e20ba"
+  },
+  "dataClass": "synthetic-only-or-user-device-only",
+  "externalNetwork": false,
+  "generatedBy": "preview/r13/build.mjs"
+}

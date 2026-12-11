@@ -1,0 +1,8 @@
+{
+  "schema":"whw.r13.preview-fixtures",
+  "version":"1",
+  "dataClass":"synthetic-only",
+  "environments":["alpha","beta"],
+  "notes":["No real host, secret, URL, SQL, command or telemetry is included.","This fixture is safe for static publication."],
+  "buildPolicy":{"basePath":"./","assets":"relative","offline":true}
+}
