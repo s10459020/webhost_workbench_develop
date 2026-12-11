@@ -1,0 +1,21 @@
+{
+  "schema": "whw.r13.native-b01.start-ack",
+  "version": "1",
+  "delivery_id": "WHW-R13-NATIVE-B01",
+  "request_commit": "d3cc06a2c7e59ea38e024c2be2309868ba2a62af",
+  "branch": "handoff/whw-r13-native-b01",
+  "run_id": "r13-native-b01-run-20261211-01",
+  "started_at": "unknown",
+  "timezone": "Asia/Taipei",
+  "execution_state": "STARTED",
+  "scope": ["native/r13", "preview/r13 necessary correction", "handoffs/R13-NATIVE-B01"],
+  "next": ["E01", "E02", "E03", "E04"],
+  "constraints_acknowledged": [
+    "no reset",
+    "no reassignment",
+    "no merge",
+    "no Pages or production host operation",
+    "no repository visibility change",
+    "continue independent stages without waiting for per-stage approval"
+  ]
+}
