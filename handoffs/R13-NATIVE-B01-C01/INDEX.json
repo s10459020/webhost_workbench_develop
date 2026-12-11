@@ -7,7 +7,7 @@
   "start_ack": "START_ACK.json",
   "research_readback": {
     "status": "CONFIRMED",
-    "scope": "START_ACK and final C01/C02/C03 return evidence and targeted source readback; not all product raw assets",
+    "scope": "START_ACK, final stage returns, exact 9 runtime source blobs, targeted build and actual two-SAPI runtime acceptance; full product build/browser not yet accepted",
     "observed_ref": "890ecf2b7959daa6458d700f488ed23bd6e7e9f8",
     "ack_blob": "38dbdaed35903dcaf139519fc1d82fff7d43fced",
     "run_id": "r13-native-b01-c01-run-20261211-01",
@@ -100,7 +100,54 @@
       "Codex reports 71 Node tests PASS; not independent acceptance.",
       "No new product credit, deployment, or dispatch."
     ],
-    "next_action": "Obtain exact final runtime assets and run independent product HTTP/CLI/Apache acceptance; consolidate remaining confirmed fixes before any new correction attempt. Existing engineering completion stays unchanged."
+    "next_action": "Obtain exact final runtime assets and run independent product HTTP/CLI/Apache acceptance; consolidate remaining confirmed fixes before any new correction attempt. Existing engineering completion stays unchanged.",
+    "runtime_followup": {
+      "status": "PARTIAL_CHANGES_REQUIRED",
+      "implementation_commit": "38a985e7dd840e6149184e683cb8e902a6ffd4f8",
+      "source_core_blob": "afc35e91f47d43ce8da3c29e840e756e38134194",
+      "environment": "PHP 8.4.24, CLI Server and Apache 2.4.68 mod_php; disposable fixtures, no production",
+      "source_verification": "9 exact Git blobs, 8 of 12 dist manifest assets, PHP lint 5/5 PASS; remaining non-runtime assets not transferred",
+      "observed": {
+        "total": 56,
+        "pass": 52,
+        "fail": 4,
+        "cli_server": "26/28",
+        "apache2handler": "26/28",
+        "replay": "byte-identical"
+      },
+      "findings": [
+        {
+          "id": "F00-C01",
+          "status": "RUNTIME_CORRECTION_CONFIRMED",
+          "detail": "Exact full core lint PASS; both SAPIs catalog HTTP 200."
+        },
+        {
+          "id": "F06-C02-UNREGISTERED",
+          "status": "FAIL",
+          "detail": "In both isolated SAPIs a structurally valid but never server-reviewed plan was accepted HTTP 200 and modified the fixture. Old-digest tamper and recomputed digest with the original registered identity were rejected. Require server-authoritative reviewed plan presence and exact bound content before any new effect, preserve valid historical replay."
+        },
+        {
+          "id": "H03-C02-PROFILE",
+          "status": "EVIDENCE_GAP",
+          "detail": "Effective memory_limit changed from 128M to 64M, independently observed with a local-only diagnostic endpoint; fingerprint operation still HTTP 200 in both SAPIs. Relevant runtime limits are not bound. Not proof that fingerprint result was incorrect; define relevant conditions and invalidate only affected evidence."
+        }
+      ],
+      "confirmed": [
+        "startup; exact Origin/auth/CSRF/media; management-only operations; actual signed v1/v2 bundle verification; CLI evidence rejected by Web; actual web reverify/fingerprint; reviewed update and idempotent replay; two registered plan tamper cases; intent persistence failure leaves target unchanged; unknown receipt discovery/reconcile and recovery removes created file; restart history; switch invalidates verification; history after switch"
+      ],
+      "remaining": [
+        "Controlled real process interruption, multi-resource partial and result persistence failure, bounded history obligations, full H02 OPcache and actual loaded build, all operation variants, full product build and actual browser acceptance NOT_RUN. Prior final C03 build guard 5 failures and harness defects remain."
+      ],
+      "evidence": {
+        "library_path": "/WHW/v01-final-runtime/",
+        "url": "https://chatgpt.com/library/d/6b1bf5589ed0819186a268147c6cb39c",
+        "source_carrier_sha256": "42dbcb19bc7222b462c5475cc3b079cf8f5e21943f791d2acd8997425c9523d8",
+        "runner_sha256": "a53b310406aedfeea76a2b1354f18971a86519c90e1b4a5b7787e2ad73a0a50e",
+        "runtime_evidence_sha256": "07b6b9e75a2438ecfec58deb1607a7aae59aea1e3a460339a8689dd24d8489db",
+        "readback": "4/4 files exact, 3/3 manifest, 9/9 carrier payload identities"
+      },
+      "next_action": "Retain engineering completion and all existing findings. Consolidate necessary correction scope for a new attempt only after remaining targeted acceptance; no product adoption or repeated dispatch."
+    }
   },
   "stages": {
     "C01": {
