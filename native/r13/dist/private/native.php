@@ -1,20 +1,27 @@
 <?php
 declare(strict_types=1);
 
-/* WHW R13 Native: bounded local filesystem runtime. No shell, URL proxy, SQL, or arbitrary path input. */
+/* WHW R13 Native C01. Fixed local scope; no shell, URL proxy, SQL, or arbitrary path input. */
 const WHW_NATIVE_SCHEMA = 'whw.r13.native';
 const WHW_NATIVE_VERSION = '1';
 const WHW_NATIVE_MAX_BODY = 65536;
 const WHW_NATIVE_MAX_FILE = 262144;
+const WHW_NATIVE_MAX_JOURNAL = 200;
+const WHW_NATIVE_MAX_RECEIPTS = 100;
 
 function whw_fail(string $code, int $status = 400, array $details = []): never {
-    throw new RuntimeException($code . ($details ? ':' . json_encode($details, JSON_UNESCAPED_SLASHES) : ''), $status);
+    $suffix = $details ? ':' . json_encode($details, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) : '';
+    throw new RuntimeException($code . $suffix, $status);
 }
+function whw_now(): string { return gmdate('c'); }
+function whw_sha(string $bytes): string { return hash('sha256', $bytes); }
+function whw_json(array $value): string { return json_encode($value, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR); }
+function whw_normalized_bytes(string $bytes): string { return str_replace("\r\n", "\n", $bytes); }
 function whw_root(): string {
     $root = getenv('WHW_NATIVE_ROOT');
     if (!is_string($root) || $root === '' || !is_dir($root) || is_link($root)) whw_fail('ROOT_NOT_CONFIGURED', 503);
     $real = realpath($root);
-    if ($real === false) whw_fail('ROOT_NOT_CONFIGURED', 503);
+    if ($real === false || is_link($real)) whw_fail('ROOT_NOT_CONFIGURED', 503);
     return $real;
 }
 function whw_fixed_resources(): array {
@@ -26,190 +33,141 @@ function whw_fixed_resources(): array {
     ];
 }
 function whw_state_path(string $root): string { return $root . DIRECTORY_SEPARATOR . '.whw-r13-state.json'; }
-function whw_sha(string $bytes): string { return hash('sha256', $bytes); }
-function whw_atomic(string $path, string $bytes): void {
-    if (strlen($bytes) > WHW_NATIVE_MAX_FILE) whw_fail('FILE_TOO_LARGE', 413);
-    $tmp = $path . '.tmp-' . bin2hex(random_bytes(8));
-    $fh = fopen($tmp, 'xb');
-    if ($fh === false) whw_fail('WRITE_OPEN_FAILED', 500);
-    try {
-        if (fwrite($fh, $bytes) !== strlen($bytes) || !fflush($fh)) whw_fail('WRITE_FAILED', 500);
-        if (function_exists('fsync')) @fsync($fh);
-    } finally { fclose($fh); }
-    if (!rename($tmp, $path)) { @unlink($tmp); whw_fail('WRITE_COMMIT_FAILED', 500); }
+function whw_scope_prefix(string $root): string { return rtrim($root, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR; }
+function whw_safe_path(string $root, string $relative, bool $allowMissing = true): string {
+    if ($relative === '' || str_contains($relative, "\0") || str_contains(str_replace('\\', '/', $relative), '..')) whw_fail('PATH_REJECTED', 400);
+    $normalized = str_replace(['/', '\\'], DIRECTORY_SEPARATOR, $relative);
+    $full = $root . DIRECTORY_SEPARATOR . $normalized; $prefix = whw_scope_prefix($root); $parent = dirname($full);
+    if (is_link($parent)) whw_fail('SYMLINK_PARENT_REJECTED', 409);
+    if (!is_dir($parent) && !$allowMissing) whw_fail('PARENT_ABSENT', 409);
+    $parentReal = is_dir($parent) ? realpath($parent) : false;
+    if ($parentReal !== false && !str_starts_with($parentReal . DIRECTORY_SEPARATOR, $prefix)) whw_fail('PATH_OUTSIDE_ROOT', 409);
+    if (is_link($full)) whw_fail('SYMLINK_RESOURCE_REJECTED', 409);
+    if (file_exists($full)) { $resolved = realpath($full); if ($resolved === false || !str_starts_with($resolved, $prefix)) whw_fail('PATH_OUTSIDE_ROOT', 409); }
+    return $full;
 }
-function whw_identity(string $root, array $state): array {
-    $scope = 'local-root/workspace';
-    $instance = 'native-' . substr(hash('sha256', $root . '|' . $scope), 0, 24);
-    return [
-        'instance' => $instance,
-        'context' => 'whw-r13-native-local',
-        'build' => 'r13-native-1',
-        'provenance' => 'true-local',
-        'scope' => $scope,
-        'lineageId' => $state['lineageId'],
-        'workId' => $state['workId'],
-        'generation' => $state['generation'],
-        'stateRevision' => $state['stateRevision'],
-        'observationRevision' => $state['observationRevision'],
-    ];
+function whw_make_runtime_profile(): array {
+    $ini = function_exists('php_ini_loaded_file') ? (php_ini_loaded_file() ?: 'none') : 'none';
+    $config = ['php' => PHP_VERSION, 'sapi' => PHP_SAPI, 'ini' => $ini, 'opcache' => function_exists('opcache_get_status') ? (bool)@opcache_get_status(false) : false, 'extensions' => get_loaded_extensions()];
+    return ['php' => PHP_VERSION, 'sapi' => PHP_SAPI, 'ini' => $ini, 'opcache' => $config['opcache'], 'fingerprint' => whw_sha(whw_json($config))];
+}
+function whw_build_identity(): string {
+    $path = __DIR__ . DIRECTORY_SEPARATOR . '..' . DIRECTORY_SEPARATOR . 'manifest.json';
+    if (is_file($path)) { $manifest = json_decode((string)file_get_contents($path), true, 32); if (is_array($manifest) && is_string($manifest['buildIdentity'] ?? null)) return $manifest['buildIdentity']; }
+    return 'r13-native-source-c01';
 }
 function whw_new_state(): array {
     $lineage = 'lineage-' . bin2hex(random_bytes(12));
-    return [
-        'schema' => WHW_NATIVE_SCHEMA . '.state', 'version' => WHW_NATIVE_VERSION,
-        'lineageId' => $lineage, 'workId' => 'work-' . bin2hex(random_bytes(12)), 'generation' => 1,
-        'observationRevision' => 'obs-1', 'stateRevision' => 'state-1', 'observationCount' => 0,
-        'pending' => null, 'receipts' => [], 'history' => [], 'installedReleases' => [], 'previousReleaseId' => null,
-        'release' => [
-            'id' => 'r13-native-release-1', 'generation' => 1, 'source' => 'bundled trusted native profile',
-            'artifactSha256' => 'recorded-by-build-manifest', 'dependencies' => ['php' => 'profile-selected'],
-            'state' => 'available', 'active' => true, 'verified' => false, 'verificationId' => null,
-        ],
-    ];
+    return ['schema' => WHW_NATIVE_SCHEMA . '.state', 'version' => WHW_NATIVE_VERSION, 'lineageId' => $lineage, 'workId' => 'work-' . bin2hex(random_bytes(12)), 'generation' => 1, 'observationRevision' => 'obs-0', 'stateRevision' => 'state-0', 'observationCount' => 0, 'works' => [], 'pending' => null, 'receipts' => [], 'history' => [], 'journal' => [], 'installedReleases' => [], 'previousReleaseId' => null, 'release' => ['id' => null, 'generation' => 0, 'state' => 'uninstalled', 'active' => false, 'verified' => false, 'verifiedOperations' => []]];
+}
+function whw_normalize_state(array $state): array {
+    foreach (whw_new_state() as $key => $value) if (!array_key_exists($key, $state)) $state[$key] = $value;
+    foreach (['works','receipts','journal','installedReleases','history'] as $key) if (!is_array($state[$key])) $state[$key] = [];
+    return $state;
 }
 function whw_load_state(string $root): array {
-    $path = whw_state_path($root);
-    if (!is_file($path)) return whw_new_state();
-    $decoded = json_decode((string)file_get_contents($path), true, 32, JSON_THROW_ON_ERROR);
+    $path = whw_state_path($root); if (!is_file($path)) return whw_new_state();
+    try { $decoded = json_decode((string)file_get_contents($path), true, 32, JSON_THROW_ON_ERROR); } catch (Throwable) { whw_fail('STATE_INVALID', 500); }
     if (!is_array($decoded) || ($decoded['schema'] ?? null) !== WHW_NATIVE_SCHEMA . '.state') whw_fail('STATE_INVALID', 500);
-    return $decoded;
+    return whw_normalize_state($decoded);
+}
+function whw_atomic(string $path, string $bytes): void {
+    if (strlen($bytes) > WHW_NATIVE_MAX_FILE * 8) whw_fail('STATE_TOO_LARGE', 413);
+    $dir = dirname($path); if (!is_dir($dir) && !mkdir($dir, 0700, true)) whw_fail('DIRECTORY_CREATE_FAILED', 500);
+    $tmp = $path . '.tmp-' . bin2hex(random_bytes(8)); $fh = fopen($tmp, 'xb'); if ($fh === false) whw_fail('WRITE_OPEN_FAILED', 500);
+    try { $length = strlen($bytes); $written = 0; while ($written < $length) { $n = fwrite($fh, substr($bytes, $written)); if ($n === false || $n === 0) whw_fail('WRITE_FAILED', 500); $written += $n; } if (!fflush($fh)) whw_fail('WRITE_FLUSH_FAILED', 500); if (function_exists('fsync') && !@fsync($fh)) whw_fail('WRITE_SYNC_FAILED', 500); } finally { fclose($fh); }
+    if (!rename($tmp, $path)) { @unlink($tmp); whw_fail('WRITE_COMMIT_FAILED', 500); }
 }
 function whw_save_state(string $root, array $state): void {
-    whw_atomic(whw_state_path($root), json_encode($state, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES));
+    $state['journal'] = array_slice($state['journal'], -WHW_NATIVE_MAX_JOURNAL); $state['history'] = array_slice($state['history'], -WHW_NATIVE_MAX_JOURNAL);
+    if (count($state['receipts']) > WHW_NATIVE_MAX_RECEIPTS) $state['receipts'] = array_slice($state['receipts'], -WHW_NATIVE_MAX_RECEIPTS, null, true);
+    whw_atomic(whw_state_path($root), whw_json($state));
 }
-function whw_with_lock(string $root, callable $fn): mixed {
-    $lock = fopen($root . DIRECTORY_SEPARATOR . '.whw-r13-lock', 'c');
-    if ($lock === false || !flock($lock, LOCK_EX)) whw_fail('LOCK_FAILED', 500);
-    try { return $fn(); } finally { flock($lock, LOCK_UN); fclose($lock); }
+function whw_with_lock(string $root, callable $fn): mixed { $lock = fopen($root . DIRECTORY_SEPARATOR . '.whw-r13-lock', 'c'); if ($lock === false || !flock($lock, LOCK_EX)) whw_fail('LOCK_FAILED', 500); try { return $fn(); } finally { flock($lock, LOCK_UN); fclose($lock); } }
+function whw_journal(array &$state, string $event, array $data = []): void { $state['journal'][] = ['at' => whw_now(), 'event' => $event, 'data' => $data]; $state['journal'] = array_slice($state['journal'], -WHW_NATIVE_MAX_JOURNAL); }
+function whw_identity(string $root, array $state): array {
+    $scope = 'local-root/workspace'; return ['instance' => 'native-' . substr(whw_sha($root . '|' . $scope), 0, 24), 'context' => 'whw-r13-native-local', 'build' => whw_build_identity(), 'provenance' => 'true-local', 'scope' => $scope, 'lineageId' => $state['lineageId'], 'workId' => $state['workId'], 'generation' => (int)$state['generation'], 'stateRevision' => $state['stateRevision'], 'observationRevision' => $state['observationRevision'], 'runtimeFingerprint' => whw_make_runtime_profile()['fingerprint'], 'releaseId' => $state['release']['id'], 'releaseGeneration' => (int)$state['release']['generation']];
 }
+function whw_same_identity(array $a, array $b): bool { foreach (['instance','context','build','provenance','scope','lineageId','workId','generation','stateRevision','observationRevision','runtimeFingerprint','releaseId','releaseGeneration'] as $key) if (($a[$key] ?? null) !== ($b[$key] ?? null)) return false; return true; }
 function whw_resource_entry(string $root, string $id, bool $content = false): array {
-    $resources = whw_fixed_resources();
-    if (!isset($resources[$id])) whw_fail('RESOURCE_NOT_FOUND', 404, ['resource_id' => $id]);
-    $meta = $resources[$id]; $path = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $meta['path']);
-    $exists = is_file($path) && !is_link($path);
-    if (!$exists) return ['resource_id' => $id, 'path' => $meta['path'], 'kind' => $meta['kind'], 'present' => false, 'size' => null, 'digest' => null, 'digestAlgorithm' => 'sha-256', 'source' => 'true-local', 'scope' => 'local-root/workspace'];
-    $bytes = file_get_contents($path); if (!is_string($bytes) || strlen($bytes) > WHW_NATIVE_MAX_FILE) whw_fail('RESOURCE_READ_FAILED', 500);
-    $entry = ['resource_id' => $id, 'path' => $meta['path'], 'kind' => $meta['kind'], 'present' => true, 'size' => strlen($bytes), 'digest' => whw_sha($bytes), 'digestAlgorithm' => 'sha-256', 'source' => 'true-local', 'scope' => 'local-root/workspace'];
-    if ($content) $entry['content_b64'] = base64_encode($bytes);
-    return $entry;
+    $resources = whw_fixed_resources(); if (!isset($resources[$id])) whw_fail('RESOURCE_NOT_FOUND', 404, ['resource_id' => $id]); $meta = $resources[$id]; $path = whw_safe_path($root, $meta['path']);
+    if (is_dir($path) || (file_exists($path) && !is_file($path))) whw_fail('RESOURCE_TYPE_UNSAFE', 409, ['resource_id' => $id]);
+    if (!is_file($path)) return ['resource_id' => $id, 'path' => $meta['path'], 'kind' => $meta['kind'], 'present' => false, 'size' => null, 'digest' => null, 'versionToken' => null, 'digestAlgorithm' => 'sha-256', 'source' => 'true-local', 'scope' => 'local-root/workspace'];
+    $bytes = file_get_contents($path); if (!is_string($bytes) || strlen($bytes) > WHW_NATIVE_MAX_FILE) whw_fail('RESOURCE_READ_FAILED', 500); $stat = stat($path); if (!is_array($stat)) whw_fail('RESOURCE_STAT_FAILED', 500); $digest = whw_sha($bytes); $token = whw_sha(whw_json(['size' => strlen($bytes), 'mtime' => $stat['mtime'], 'ctime' => $stat['ctime'], 'inode' => $stat['ino'], 'digest' => $digest]));
+    $entry = ['resource_id' => $id, 'path' => $meta['path'], 'kind' => $meta['kind'], 'present' => true, 'size' => strlen($bytes), 'digest' => $digest, 'versionToken' => $token, 'digestAlgorithm' => 'sha-256', 'source' => 'true-local', 'scope' => 'local-root/workspace']; if ($content) $entry['content_b64'] = base64_encode($bytes); return $entry;
 }
+function whw_operation_status(array $state, string $operation): string { $release = $state['release']; if (($release['state'] ?? null) !== 'verified' || !$release['active'] || ($release['runtimeFingerprint'] ?? null) !== whw_make_runtime_profile()['fingerprint']) return 'release_required'; return isset($release['verifiedOperations'][$operation]) ? 'available' : 'unverified'; }
+function whw_advance_state_revision(array &$state, string $reason): void { $state['stateRevision'] = 'state-' . $reason . '-' . bin2hex(random_bytes(6)); }
 function whw_observe(string $root, array &$state): array {
-    $state['observationCount'] = (int)$state['observationCount'] + 1;
-    $state['observationRevision'] = 'obs-' . $state['observationCount'] . '-' . substr(hash('sha256', json_encode(array_keys(whw_fixed_resources()))), 0, 12);
-    $entries = []; $complete = true;
-    foreach (array_keys(whw_fixed_resources()) as $id) { $entry = whw_resource_entry($root, $id); $complete = $complete && $entry['present']; $entries[] = $entry; }
-    $state['stateRevision'] = 'state-' . $state['observationCount'] . '-' . substr(hash('sha256', json_encode($entries)), 0, 12);
-    return ['schema' => WHW_NATIVE_SCHEMA . '.observation', 'version' => WHW_NATIVE_VERSION, 'source' => 'true-local', 'scope' => 'local-root/workspace', 'complete' => $complete, 'completeness' => $complete ? 'complete-fixed-scope' : 'known-fixed-scope-with-absence', 'identity' => whw_identity($root, $state), 'entries' => $entries, 'capabilities' => ['enumerate' => 'supported', 'read' => 'supported', 'preview' => 'supported', 'fingerprint' => 'supported', 'plan' => $state['release']['verified'] ? 'supported' : 'release_required', 'execute' => $state['release']['verified'] ? 'supported' : 'release_required', 'recover' => 'supported']];
+    $state['observationCount'] = (int)$state['observationCount'] + 1; $entries = []; foreach (array_keys(whw_fixed_resources()) as $id) $entries[] = whw_resource_entry($root, $id); $digest = substr(whw_sha(whw_json($entries)), 0, 12); $state['observationRevision'] = 'obs-' . $state['observationCount'] . '-' . $digest; $state['stateRevision'] = 'state-observe-' . $state['observationCount'] . '-' . $digest; whw_journal($state, 'observation', ['count' => $state['observationCount']]);
+    return ['schema' => WHW_NATIVE_SCHEMA . '.observation', 'version' => WHW_NATIVE_VERSION, 'source' => 'true-local', 'scope' => 'local-root/workspace', 'complete' => true, 'completeness' => 'complete-fixed-scope', 'identity' => whw_identity($root, $state), 'entries' => $entries, 'capabilities' => ['enumerate' => 'supported', 'read' => 'supported', 'preview' => 'supported', 'fingerprint' => whw_operation_status($state, 'fingerprint'), 'plan' => whw_operation_status($state, 'update'), 'execute' => whw_operation_status($state, 'update'), 'recover' => whw_operation_status($state, 'recover')]];
 }
-function whw_same_identity(array $a, array $b): bool {
-    foreach (['instance','context','build','provenance','scope','lineageId','workId','generation','stateRevision','observationRevision'] as $key) if (($a[$key] ?? null) !== ($b[$key] ?? null)) return false;
-    return true;
+function whw_decode_content(mixed $value): string { if (!is_string($value) || strlen($value) > WHW_NATIVE_MAX_FILE * 2) whw_fail('CONTENT_INVALID', 400); $bytes = base64_decode($value, true); if ($bytes === false || strlen($bytes) > WHW_NATIVE_MAX_FILE) whw_fail('CONTENT_INVALID', 400); return $bytes; }
+function whw_registry(): array {
+    $path = __DIR__ . DIRECTORY_SEPARATOR . '..' . DIRECTORY_SEPARATOR . 'releases' . DIRECTORY_SEPARATOR . 'registry.json'; if (!is_file($path)) whw_fail('TRUSTED_REGISTRY_MISSING', 503); $registry = json_decode((string)file_get_contents($path), true, 32, JSON_THROW_ON_ERROR); if (!is_array($registry) || ($registry['schema'] ?? null) !== 'whw.r13.adapter-registry' || !is_array($registry['releases'] ?? null)) whw_fail('TRUSTED_REGISTRY_INVALID', 500); return $registry;
 }
-function whw_decode_content(mixed $value): string {
-    if (!is_string($value) || strlen($value) > WHW_NATIVE_MAX_FILE * 2) whw_fail('CONTENT_INVALID', 400);
-    $bytes = base64_decode($value, true); if ($bytes === false || strlen($bytes) > WHW_NATIVE_MAX_FILE) whw_fail('CONTENT_INVALID', 400);
-    return $bytes;
+function whw_bundle(string $releaseId): array {
+    $registry = whw_registry(); $record = $registry['releases'][$releaseId] ?? null; if (!is_array($record)) whw_fail('RELEASE_NOT_ALLOWED', 400); $base = realpath(__DIR__ . DIRECTORY_SEPARATOR . '..'); if ($base === false) whw_fail('TRUSTED_SOURCE_MISSING', 503);
+    foreach (['manifest','adapter'] as $key) if (!is_string($record[$key] ?? null) || !str_starts_with($record[$key], 'releases/')) whw_fail('TRUSTED_PATH_INVALID', 500);
+    $manifestPath = $base . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $record['manifest']); $adapterPath = $base . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $record['adapter']); if (!is_file($manifestPath) || !is_file($adapterPath) || is_link($manifestPath) || is_link($adapterPath)) whw_fail('TRUSTED_BUNDLE_MISSING', 503);
+    $manifestBytes = whw_normalized_bytes((string)file_get_contents($manifestPath)); if (whw_sha($manifestBytes) !== ($record['manifestSha256'] ?? null)) whw_fail('TRUSTED_MANIFEST_CHANGED', 409); $public = base64_decode((string)($registry['publicKey'] ?? ''), true); $signature = base64_decode((string)($record['signature'] ?? ''), true); if (!is_string($public) || strlen($public) !== 32 || !is_string($signature) || strlen($signature) !== 64 || !sodium_crypto_sign_verify_detached($signature, $manifestBytes, $public)) whw_fail('TRUSTED_SIGNATURE_INVALID', 409);
+    $manifest = json_decode($manifestBytes, true, 32, JSON_THROW_ON_ERROR); $adapterBytes = whw_normalized_bytes((string)file_get_contents($adapterPath)); if (!is_array($manifest) || ($manifest['releaseId'] ?? null) !== $releaseId || ($manifest['files']['adapter.php'] ?? null) !== whw_sha($adapterBytes)) whw_fail('RELEASE_ARTIFACT_CHANGED', 409);
+    return ['registry' => $registry, 'record' => $record, 'manifest' => $manifest, 'adapterPath' => $adapterPath, 'adapterDigest' => whw_sha($adapterBytes), 'manifestDigest' => whw_sha($manifestBytes)];
 }
-function whw_validate_release(array $state, array $release): void {
-    if (!is_array($release) || ($release['generation'] ?? null) !== $state['release']['generation'] || ($release['id'] ?? null) !== $state['release']['id'] || !$state['release']['verified']) whw_fail('RELEASE_NOT_VERIFIED', 409);
+function whw_adapter(array $bundle): array { $adapter = require $bundle['adapterPath']; if (!is_array($adapter) || ($adapter['adapterId'] ?? null) !== ($bundle['manifest']['adapterId'] ?? null) || !is_callable($adapter['fingerprint']) || !is_callable($adapter['applyOracle']) || !is_callable($adapter['recoverOracle'])) whw_fail('ADAPTER_CONTRACT_INVALID', 409); return $adapter; }
+function whw_release_install(array &$state, ?string $releaseId): array {
+    $registry = whw_registry(); $releaseId ??= array_key_first($registry['releases']); if (!is_string($releaseId)) whw_fail('RELEASE_ID_REQUIRED'); $bundle = whw_bundle($releaseId); $profile = whw_make_runtime_profile();
+    $release = ['id' => $releaseId, 'generation' => (int)$bundle['manifest']['generation'], 'source' => $registry['trustedSource'], 'adapterId' => $bundle['manifest']['adapterId'], 'adapterDigest' => $bundle['adapterDigest'], 'manifestDigest' => $bundle['manifestDigest'], 'signatureVerified' => true, 'dependencies' => $bundle['manifest']['dependencies'], 'runtimeAtInstall' => $profile, 'runtimeFingerprint' => null, 'build' => whw_build_identity(), 'state' => 'installed', 'active' => false, 'verified' => false, 'verifiedOperations' => [], 'verificationId' => null];
+    if (isset($state['installedReleases'][$releaseId]) && $state['installedReleases'][$releaseId]['adapterDigest'] === $release['adapterDigest']) return $state['installedReleases'][$releaseId]; $state['installedReleases'][$releaseId] = $release; if (($state['release']['id'] ?? null) === null) { $release['active'] = true; $release['state'] = 'active-unverified'; $state['release'] = $release; } whw_advance_state_revision($state, 'release-install'); whw_journal($state, 'release-install', ['releaseId' => $releaseId, 'adapterDigest' => $release['adapterDigest']]); return $release;
 }
-function whw_release_install(array &$state): array {
-    $manifestPath = __DIR__ . DIRECTORY_SEPARATOR . '..' . DIRECTORY_SEPARATOR . 'release-manifest.json';
-    $sourcePath = __DIR__ . DIRECTORY_SEPARATOR . 'native.php';
-    if (!is_file($manifestPath) || !is_file($sourcePath)) whw_fail('TRUSTED_RELEASE_SOURCE_MISSING', 503);
-    $manifest = json_decode((string)file_get_contents($manifestPath), true, 16, JSON_THROW_ON_ERROR);
-    if (($manifest['releaseId'] ?? null) !== 'r13-native-release-1' || ($manifest['trustedSource'] ?? null) !== 'repository-local tracked artifact') whw_fail('TRUSTED_RELEASE_SOURCE_INVALID', 500);
-    $requestedId = $state['release']['id'];
-    if (isset($GLOBALS['whw_management_release_id']) && is_string($GLOBALS['whw_management_release_id'])) $requestedId = $GLOBALS['whw_management_release_id'];
-    if (!in_array($requestedId, ['r13-native-release-1', 'r13-native-release-2'], true)) whw_fail('RELEASE_ID_NOT_ALLOWED', 400);
-    $release = ['id' => $requestedId, 'generation' => count($state['installedReleases']) + 1, 'source' => $manifest['trustedSource'], 'artifactSha256' => hash_file('sha256', $sourcePath), 'manifestSha256' => hash_file('sha256', $manifestPath), 'dependencies' => ['php' => PHP_VERSION, 'sapi' => PHP_SAPI, 'extensions' => $manifest['dependencies']['extensions']], 'state' => 'installed', 'active' => false, 'verified' => false, 'verificationId' => null];
-    $state['installedReleases'][$release['id']] = $release;
-    if (($state['release']['artifactSha256'] ?? null) === 'recorded-by-build-manifest' && $state['release']['id'] === $release['id']) { $release['active'] = true; $release['state'] = 'active-unverified'; $state['release'] = $release; $state['installedReleases'][$release['id']] = $release; }
-    return $release;
+function whw_release_switch(array &$state, string $releaseId): array { if (!isset($state['installedReleases'][$releaseId])) whw_fail('RELEASE_NOT_INSTALLED', 409); $state['previousReleaseId'] = $state['release']['id']; foreach ($state['installedReleases'] as $id => $release) { $state['installedReleases'][$id]['active'] = false; $state['installedReleases'][$id]['verified'] = false; $state['installedReleases'][$id]['verifiedOperations'] = []; } $release = $state['installedReleases'][$releaseId]; $release['active'] = true; $release['state'] = 'active-unverified'; $release['verified'] = false; $release['verifiedOperations'] = []; $release['verificationId'] = null; $release['runtimeFingerprint'] = null; $state['release'] = $release; $state['installedReleases'][$releaseId] = $release; whw_advance_state_revision($state, 'release-switch'); whw_journal($state, 'release-switch', ['releaseId' => $releaseId]); return $release; }
+function whw_release_rollback(array &$state): array { $previous = $state['previousReleaseId']; if (!is_string($previous)) whw_fail('ROLLBACK_NOT_AVAILABLE', 409); return whw_release_switch($state, $previous); }
+function whw_release_reverify(string $root, array &$state): array {
+    if (($state['release']['id'] ?? null) === null || !$state['release']['active']) whw_fail('RELEASE_NOT_ACTIVE', 409); $bundle = whw_bundle($state['release']['id']); $adapter = whw_adapter($bundle); $before = "before\0bytes"; $after = "after\0bytes";
+    if (($adapter['fingerprint'])('abc') !== whw_sha('abc') || ($adapter['fingerprint'])("a\0b") !== whw_sha("a\0b")) whw_fail('FINGERPRINT_ORACLE_FAILED', 409); $probeDir = whw_safe_path($root, '.whw-r13-probe'); if (file_exists($probeDir) && !is_dir($probeDir)) whw_fail('PROBE_PATH_UNSAFE', 409); if (!is_dir($probeDir) && !mkdir($probeDir, 0700, true)) whw_fail('PROBE_CREATE_FAILED', 500); $probe = $probeDir . DIRECTORY_SEPARATOR . 'resource.bin';
+    try { whw_atomic($probe, $before); $applied = ($adapter['applyOracle'])((string)file_get_contents($probe), $after); whw_atomic($probe, $applied); if ((string)file_get_contents($probe) !== $after) whw_fail('UPDATE_ORACLE_FAILED', 409); $restored = ($adapter['recoverOracle'])((string)file_get_contents($probe), $before); whw_atomic($probe, $restored); if ((string)file_get_contents($probe) !== $before) whw_fail('RECOVERY_ORACLE_FAILED', 409); } finally { if (is_file($probe)) @unlink($probe); if (is_dir($probeDir)) @rmdir($probeDir); }
+    $profile = whw_make_runtime_profile(); $evidence = []; foreach (['fingerprint','update','recover'] as $operation) $evidence[$operation] = ['operation' => $operation, 'releaseId' => $state['release']['id'], 'generation' => $state['release']['generation'], 'adapterDigest' => $bundle['adapterDigest'], 'build' => whw_build_identity(), 'runtimeFingerprint' => $profile['fingerprint'], 'scope' => 'isolated-local-probe', 'verification' => 'passed']; $state['release']['verified'] = true; $state['release']['state'] = 'verified'; $state['release']['runtimeFingerprint'] = $profile['fingerprint']; $state['release']['runtimeAtVerify'] = $profile; $state['release']['verifiedOperations'] = $evidence; $state['release']['verificationId'] = 'ev-' . bin2hex(random_bytes(8)); $state['installedReleases'][$state['release']['id']] = $state['release']; whw_advance_state_revision($state, 'release-reverify'); whw_journal($state, 'release-reverify', ['releaseId' => $state['release']['id'], 'verificationId' => $state['release']['verificationId']]); return $state['release'];
 }
-function whw_release_switch(array &$state, string $releaseId): array {
-    if (!isset($state['installedReleases'][$releaseId])) whw_fail('RELEASE_NOT_INSTALLED', 409);
-    $state['previousReleaseId'] = $state['release']['id']; $state['release'] = $state['installedReleases'][$releaseId]; $state['release']['active'] = true; $state['release']['state'] = 'active-unverified'; $state['release']['verified'] = false; $state['release']['verificationId'] = null; $state['installedReleases'][$releaseId] = $state['release']; return $state['release'];
+function whw_profile_matches(array $release): bool { return ($release['runtimeFingerprint'] ?? null) === whw_make_runtime_profile()['fingerprint']; }
+function whw_operation_status(array $state, string $operation): string { $release = $state['release']; if (($release['state'] ?? null) !== 'verified' || !$release['active'] || !whw_profile_matches($release)) return 'release_required'; return isset($release['verifiedOperations'][$operation]) ? 'available' : 'unverified'; }
+function whw_validate_release(array $state, array $release, string $operation): void { $current = $state['release']; foreach (['id','generation','adapterId','adapterDigest','manifestDigest','build','runtimeFingerprint'] as $key) { $expected = $key === 'build' ? whw_build_identity() : ($current[$key] ?? null); if (($release[$key] ?? null) !== $expected) whw_fail('STALE_RELEASE', 409); } if (!$current['active'] || !$current['verified'] || !isset($current['verifiedOperations'][$operation]) || !whw_profile_matches($current)) whw_fail('OPERATION_NOT_VERIFIED', 409); }
+function whw_plan_field_guard(array $plan): void {
+    if (!is_array($plan['identity'] ?? null) || !is_array($plan['release'] ?? null) || !is_array($plan['changes'] ?? null)) whw_fail('PLAN_SCHEMA_INVALID');
+    foreach ($plan['changes'] as $change) {
+        if (!is_array($change)) whw_fail('PLAN_CHANGE_SCHEMA_INVALID');
+        foreach (['resource_id', 'path', 'action', 'before_digest', 'before_version', 'before_content_b64', 'after_digest', 'content_b64', 'size', 'digestAlgorithm'] as $key) if (!array_key_exists($key, $change)) whw_fail('PLAN_CHANGE_FIELD_MISSING', 400, ['field' => $key]);
+        if (!is_string($change['resource_id']) || !is_string($change['path']) || !is_string($change['action']) || (!is_string($change['before_version']) && $change['before_version'] !== null) || (!is_string($change['before_content_b64']) && $change['before_content_b64'] !== null) || !is_string($change['content_b64']) || !is_int($change['size']) || $change['size'] < 0) whw_fail('PLAN_CHANGE_SCHEMA_INVALID');
+    }
 }
-function whw_release_rollback(array &$state): array {
-    $previous = $state['previousReleaseId']; if (!is_string($previous) || !isset($state['installedReleases'][$previous])) whw_fail('ROLLBACK_NOT_AVAILABLE', 409);
-    return whw_release_switch($state, $previous);
-}
-function whw_release_reverify(array &$state): array {
-    $sourcePath = __DIR__ . DIRECTORY_SEPARATOR . 'native.php'; $manifestPath = __DIR__ . DIRECTORY_SEPARATOR . '..' . DIRECTORY_SEPARATOR . 'release-manifest.json';
-    if (($state['release']['artifactSha256'] ?? null) !== hash_file('sha256', $sourcePath) || ($state['release']['manifestSha256'] ?? null) !== hash_file('sha256', $manifestPath)) whw_fail('RELEASE_ARTIFACT_CHANGED', 409);
-    $state['release']['verified'] = true; $state['release']['state'] = 'verified'; $state['release']['verificationId'] = 'ev-' . bin2hex(random_bytes(8)); return $state['release'];
+function whw_plan_digest(array $plan): string { whw_plan_field_guard($plan); unset($plan['planDigest']); return whw_sha(whw_json($plan)); }
+function whw_validate_plan_shape(array $plan, array $state, string $root): void {
+    foreach (['schema','version','kind','planId','scope','workId','lineageId','generation','identity','release','changes','authorization','executionClaim','planDigest'] as $key) if (!array_key_exists($key, $plan)) whw_fail('PLAN_FIELD_MISSING', 400, ['field' => $key]);
+    if ($plan['schema'] !== WHW_NATIVE_SCHEMA . '.plan' || $plan['version'] !== WHW_NATIVE_VERSION || !in_array($plan['kind'], ['update','recovery'], true)) whw_fail('PLAN_SCHEMA_INVALID'); if ($plan['scope'] !== 'local-root/workspace' || $plan['authorization'] !== false || $plan['executionClaim'] !== false || !is_string($plan['planId']) || $plan['planId'] === '') whw_fail('PLAN_SCOPE_OR_AUTH_INVALID'); if (!is_int($plan['generation']) || $plan['generation'] < 1 || $plan['workId'] !== ($plan['identity']['workId'] ?? null) || $plan['lineageId'] !== ($plan['identity']['lineageId'] ?? null) || $plan['generation'] !== ($plan['identity']['generation'] ?? null)) whw_fail('PLAN_IDENTITY_INVALID'); if (whw_plan_digest($plan) !== $plan['planDigest']) whw_fail('PLAN_DIGEST_INVALID', 409);
+    whw_validate_release($state, $plan['release'], $plan['kind'] === 'recovery' ? 'recover' : 'update'); if (!whw_same_identity(whw_identity($root, $state), $plan['identity'])) whw_fail('STALE_PLAN', 409); if (!is_array($plan['changes']) || count($plan['changes']) < 1 || count($plan['changes']) > count(whw_fixed_resources())) whw_fail('PLAN_CHANGES_INVALID'); $seen = [];
+    foreach ($plan['changes'] as $change) { $id = $change['resource_id'] ?? null; if (!is_string($id) || isset($seen[$id]) || !isset(whw_fixed_resources()[$id])) whw_fail('PLAN_RESOURCE_INVALID'); $seen[$id] = true; $meta = whw_fixed_resources()[$id]; $allowed = $plan['kind'] === 'recovery' ? ['replace','delete'] : ['create','replace']; if (($change['path'] ?? null) !== $meta['path'] || !in_array($change['action'] ?? null, $allowed, true)) whw_fail('PLAN_ACTION_INVALID'); if (!is_string($change['before_digest'] ?? null) && $change['before_digest'] !== null) whw_fail('PLAN_BEFORE_INVALID'); if (!is_string($change['after_digest'] ?? null) && $change['after_digest'] !== null) whw_fail('PLAN_AFTER_INVALID'); if (!is_string($change['content_b64'] ?? null)) whw_fail('PLAN_CONTENT_INVALID'); $bytes = whw_decode_content($change['content_b64']); if (($change['action'] ?? null) === 'delete' && $change['content_b64'] !== '') whw_fail('DELETE_CONTENT_INVALID'); if (($change['action'] ?? null) !== 'delete' && whw_sha($bytes) !== $change['after_digest']) whw_fail('PLAN_CONTENT_DIGEST_MISMATCH', 409); if (($change['size'] ?? null) !== strlen($bytes) || ($change['digestAlgorithm'] ?? null) !== 'sha-256') whw_fail('PLAN_CONTENT_METADATA_INVALID', 409); if ($change['before_content_b64'] !== null) { $beforeBytes = whw_decode_content($change['before_content_b64']); if (($change['before_digest'] ?? null) !== whw_sha($beforeBytes)) whw_fail('PLAN_BEFORE_CONTENT_MISMATCH', 409); } }
 }
 function whw_make_plan(string $root, array &$state, array $request): array {
-    if (($request['schema'] ?? null) !== WHW_NATIVE_SCHEMA . '.plan' || ($request['version'] ?? null) !== WHW_NATIVE_VERSION) whw_fail('PLAN_SCHEMA_INVALID');
-    if (!isset($request['changes']) || !is_array($request['changes']) || count($request['changes']) < 1 || count($request['changes']) > count(whw_fixed_resources())) whw_fail('PLAN_CHANGES_INVALID');
-    $identity = whw_identity($root, $state); if (!whw_same_identity($identity, $request['identity'] ?? [])) whw_fail('PLAN_IDENTITY_STALE', 409);
-    whw_validate_release($state, $request['release'] ?? []);
-    $seen = []; $changes = [];
-    foreach ($request['changes'] as $change) {
-        $id = $change['resource_id'] ?? null; if (!is_string($id) || isset($seen[$id]) || !isset(whw_fixed_resources()[$id])) whw_fail('PLAN_RESOURCE_INVALID'); $seen[$id] = true;
-        $meta = whw_fixed_resources()[$id]; if (!$meta['writable']) whw_fail('RESOURCE_READ_ONLY', 403);
-        $before = whw_resource_entry($root, $id, true); $action = $change['action'] ?? null; if (!in_array($action, ['create','replace'], true)) whw_fail('PLAN_ACTION_INVALID');
-        if ($action === 'create' && $before['present']) whw_fail('CREATE_TARGET_EXISTS', 409); if ($action === 'replace' && !$before['present']) whw_fail('REPLACE_TARGET_ABSENT', 409);
-        $bytes = whw_decode_content($change['content_b64'] ?? ''); $after = whw_sha($bytes); $providedBefore = $change['before_digest'] ?? null;
-        if ($providedBefore !== $before['digest']) whw_fail('PLAN_BEFORE_MISMATCH', 409);
-        $changes[] = ['resource_id' => $id, 'path' => $meta['path'], 'action' => $action, 'before_digest' => $before['digest'], 'before_content_b64' => $before['present'] ? $before['content_b64'] : null, 'after_digest' => $after, 'content_b64' => base64_encode($bytes), 'size' => strlen($bytes), 'digestAlgorithm' => 'sha-256'];
-    }
-    $plan = ['schema' => WHW_NATIVE_SCHEMA . '.plan', 'version' => WHW_NATIVE_VERSION, 'kind' => 'update', 'planId' => 'plan-' . bin2hex(random_bytes(12)), 'identity' => $identity, 'release' => $request['release'], 'changes' => $changes, 'authorization' => false, 'executionClaim' => false];
-    $plan['planDigest'] = whw_sha(json_encode($plan, JSON_THROW_ON_ERROR)); return $plan;
+    if (($request['schema'] ?? null) !== WHW_NATIVE_SCHEMA . '.plan' || ($request['version'] ?? null) !== WHW_NATIVE_VERSION) whw_fail('PLAN_SCHEMA_INVALID'); $identity = whw_identity($root, $state); if (!whw_same_identity($identity, $request['identity'] ?? [])) whw_fail('PLAN_IDENTITY_STALE', 409); whw_validate_release($state, $request['release'] ?? [], 'update'); if (!is_array($request['changes'] ?? null) || count($request['changes']) < 1) whw_fail('PLAN_CHANGES_INVALID'); $seen = []; $changes = [];
+    foreach ($request['changes'] as $change) { $id = $change['resource_id'] ?? null; if (!is_string($id) || isset($seen[$id]) || !isset(whw_fixed_resources()[$id])) whw_fail('PLAN_RESOURCE_INVALID'); $seen[$id] = true; $meta = whw_fixed_resources()[$id]; if (($meta['writable'] ?? false) !== true || !in_array($change['action'] ?? null, ['create','replace'], true)) whw_fail('PLAN_ACTION_INVALID'); $before = whw_resource_entry($root, $id, true); $action = $change['action']; if ($action === 'create' && $before['present']) whw_fail('CREATE_TARGET_EXISTS', 409); if ($action === 'replace' && !$before['present']) whw_fail('REPLACE_TARGET_ABSENT', 409); $bytes = whw_decode_content($change['content_b64'] ?? ''); $changes[] = ['resource_id' => $id, 'path' => $meta['path'], 'action' => $action, 'before_digest' => $before['digest'], 'before_version' => $before['versionToken'], 'before_content_b64' => $before['present'] ? $before['content_b64'] : null, 'after_digest' => whw_sha($bytes), 'content_b64' => base64_encode($bytes), 'size' => strlen($bytes), 'digestAlgorithm' => 'sha-256']; }
+    $plan = ['schema' => WHW_NATIVE_SCHEMA . '.plan', 'version' => WHW_NATIVE_VERSION, 'kind' => 'update', 'planId' => 'plan-' . bin2hex(random_bytes(12)), 'scope' => 'local-root/workspace', 'workId' => $identity['workId'], 'lineageId' => $identity['lineageId'], 'generation' => $identity['generation'], 'identity' => $identity, 'release' => $request['release'], 'changes' => $changes, 'authorization' => false, 'executionClaim' => false]; $plan['planDigest'] = whw_plan_digest($plan); $state['works'][$plan['planId']] = ['plan' => $plan, 'status' => 'reviewed', 'createdAt' => whw_now()]; whw_journal($state, 'work-reviewed', ['planId' => $plan['planId'], 'planDigest' => $plan['planDigest']]); whw_save_state($root, $state); return $plan;
 }
-function whw_execute(string $root, array &$state, array $plan): array {
-    if (($plan['schema'] ?? null) !== WHW_NATIVE_SCHEMA . '.plan' || ($plan['version'] ?? null) !== WHW_NATIVE_VERSION) whw_fail('PLAN_SCHEMA_INVALID');
-    $identity = whw_identity($root, $state); if (!whw_same_identity($identity, $plan['identity'] ?? [])) whw_fail('STALE_PLAN', 409); whw_validate_release($state, $plan['release'] ?? []);
-    $current = []; foreach ($plan['changes'] ?? [] as $change) { $entry = whw_resource_entry($root, (string)($change['resource_id'] ?? ''), true); $current[] = $entry; if (($change['before_digest'] ?? null) !== $entry['digest']) whw_fail('BEFORE_CONTENT_CHANGED', 409); }
-    foreach ($plan['changes'] as $change) { $meta = whw_fixed_resources()[$change['resource_id']]; $path = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $meta['path']); if (($change['action'] ?? null) === 'delete') { if (is_file($path) && !unlink($path)) whw_fail('DELETE_FAILED', 500); continue; } if (!in_array($change['action'] ?? null, ['create','replace'], true)) whw_fail('PLAN_ACTION_INVALID'); $bytes = whw_decode_content($change['content_b64'] ?? ''); if (!is_dir(dirname($path)) && !mkdir(dirname($path), 0700, true)) whw_fail('DIRECTORY_CREATE_FAILED', 500); whw_atomic($path, $bytes); }
-    $after = []; foreach ($plan['changes'] as $change) $after[] = whw_resource_entry($root, $change['resource_id']);
-    $state['stateRevision'] = 'state-' . ((int)$state['observationCount'] + 1) . '-' . substr(hash('sha256', json_encode($after)), 0, 12);
-    $receipt = ['schema' => WHW_NATIVE_SCHEMA . '.receipt', 'version' => WHW_NATIVE_VERSION, 'receiptId' => 'receipt-' . bin2hex(random_bytes(12)), 'planId' => $plan['planId'], 'identity' => $plan['identity'], 'resultIdentity' => whw_identity($root, $state), 'state' => ($plan['responseObserved'] ?? true) ? 'applied' : 'unknown_outcome', 'responseObserved' => (bool)($plan['responseObserved'] ?? true), 'obligation' => ($plan['responseObserved'] ?? true) ? 'none' : 'unknown', 'changes' => array_map(static fn(array $c, int $i): array => ['resource_id' => $c['resource_id'], 'action' => $c['action'], 'before_digest' => $c['before_digest'], 'before_content_b64' => $c['before_content_b64'], 'after_digest' => $after[$i]['digest']], $plan['changes'], array_keys($plan['changes']))];
-    $state['receipts'][$receipt['receiptId']] = $receipt; $state['history'][] = ['planId' => $plan['planId'], 'receiptId' => $receipt['receiptId'], 'state' => 'applied']; whw_save_state($root, $state); return $receipt;
+function whw_apply_bytes(string $root, array $change, array $adapter, bool $recovery): void { $meta = whw_fixed_resources()[$change['resource_id']]; $path = whw_safe_path($root, $meta['path']); if (($change['action'] ?? null) === 'delete') { if (is_file($path) && !unlink($path)) whw_fail('DELETE_FAILED', 500); return; } $bytes = whw_decode_content($change['content_b64']); $current = is_file($path) ? (string)file_get_contents($path) : ''; $result = $recovery ? ($adapter['recoverOracle'])($current, $bytes) : ($adapter['applyOracle'])($current, $bytes); if ($result !== $bytes) whw_fail('ADAPTER_EFFECT_MISMATCH', 409); if (!is_dir(dirname($path)) && !mkdir(dirname($path), 0700, true)) whw_fail('DIRECTORY_CREATE_FAILED', 500); whw_atomic($path, $result); }
+function whw_receipt_from_pending(string $root, array &$state, array $pending, string $stateName, bool $responseObserved, ?string $error = null): array { $targets = []; $allApplied = true; foreach ($pending['plan']['changes'] as $change) { try { $entry = whw_resource_entry($root, $change['resource_id']); $after = $entry['digest']; } catch (Throwable) { $after = null; } $status = $after === $change['after_digest'] ? 'applied' : ($after === $change['before_digest'] ? 'not_applied' : 'unknown'); if ($status !== 'applied') $allApplied = false; $targets[] = ['resource_id' => $change['resource_id'], 'action' => $change['action'], 'status' => $status, 'before_digest' => $change['before_digest'], 'before_version' => $change['before_version'], 'before_content_b64' => $change['before_content_b64'], 'after_digest' => $after, 'expected_after_digest' => $change['after_digest'], 'error' => $error]; } if ($stateName === 'applied' && !$allApplied) $stateName = 'partial'; return ['schema' => WHW_NATIVE_SCHEMA . '.receipt', 'version' => WHW_NATIVE_VERSION, 'receiptId' => 'receipt-' . bin2hex(random_bytes(12)), 'planId' => $pending['plan']['planId'], 'planDigest' => $pending['plan']['planDigest'], 'identity' => $pending['plan']['identity'], 'resultIdentity' => whw_identity($root, $state), 'kind' => $pending['plan']['kind'], 'state' => $stateName, 'responseObserved' => $responseObserved, 'obligation' => $responseObserved && $stateName === 'applied' ? 'none' : 'unknown', 'targetReceipts' => $targets, 'changes' => $pending['plan']['changes'], 'error' => $error]; }
+function whw_recover_pending(string $root, array &$state): void { if (!is_array($state['pending'])) return; $pending = $state['pending']; $receipt = whw_receipt_from_pending($root, $state, $pending, 'unknown_outcome', false, 'PROCESS_INTERRUPTION_OR_UNOBSERVED_RESULT'); $state['receipts'][$receipt['receiptId']] = $receipt; $state['history'][] = ['planId' => $receipt['planId'], 'receiptId' => $receipt['receiptId'], 'state' => $receipt['state']]; $state['pending'] = null; if (isset($state['works'][$receipt['planId']])) $state['works'][$receipt['planId']]['status'] = 'unknown_outcome'; whw_journal($state, 'pending-recovered', ['receiptId' => $receipt['receiptId']]); whw_save_state($root, $state); }
+function whw_execute(string $root, array &$state, array $plan, string $responseMode = 'observed'): array {
+    if (isset($state['works'][$plan['planId']]['plan']) && $state['works'][$plan['planId']]['plan']['planDigest'] !== ($plan['planDigest'] ?? null)) whw_fail('CONFLICTING_WORK', 409); foreach ($state['receipts'] as $existing) if (($existing['planId'] ?? null) === ($plan['planId'] ?? null)) { if (($existing['planDigest'] ?? null) !== ($plan['planDigest'] ?? null)) whw_fail('CONFLICTING_WORK', 409); return $existing; } if (is_array($state['pending'])) whw_fail('UNRESOLVED_WORK', 409); whw_validate_plan_shape($plan, $state, $root); foreach ($plan['changes'] as $change) { $entry = whw_resource_entry($root, $change['resource_id'], true); if (($entry['digest'] ?? null) !== $change['before_digest'] || ($entry['versionToken'] ?? null) !== $change['before_version']) whw_fail('BEFORE_CONTENT_CHANGED', 409); }
+    $pending = ['schema' => WHW_NATIVE_SCHEMA . '.pending', 'version' => WHW_NATIVE_VERSION, 'plan' => $plan, 'phase' => 'intent', 'targetReceipts' => [], 'createdAt' => whw_now()]; $state['pending'] = $pending; whw_journal($state, 'intent-persisted', ['planId' => $plan['planId'], 'planDigest' => $plan['planDigest']]); whw_save_state($root, $state); $bundle = whw_bundle($state['release']['id']); $adapter = whw_adapter($bundle);
+    try { foreach ($plan['changes'] as $change) { whw_apply_bytes($root, $change, $adapter, $plan['kind'] === 'recovery'); $state['pending']['targetReceipts'][] = ['resource_id' => $change['resource_id'], 'status' => 'effect_written']; $state['pending']['phase'] = 'effect'; whw_journal($state, 'target-effect-written', ['planId' => $plan['planId'], 'resource_id' => $change['resource_id']]); whw_save_state($root, $state); } } catch (Throwable $error) { $receipt = whw_receipt_from_pending($root, $state, $state['pending'], 'partial', false, $error->getMessage()); $state['receipts'][$receipt['receiptId']] = $receipt; $state['history'][] = ['planId' => $receipt['planId'], 'receiptId' => $receipt['receiptId'], 'state' => $receipt['state']]; $state['pending'] = null; if (isset($state['works'][$plan['planId']])) $state['works'][$plan['planId']]['status'] = 'partial'; whw_journal($state, 'partial-outcome', ['receiptId' => $receipt['receiptId'], 'error' => $error->getMessage()]); whw_save_state($root, $state); whw_fail('PARTIAL_OUTCOME', 409, ['receiptId' => $receipt['receiptId']]); }
+    $state['pending'] = null; $state['stateRevision'] = 'state-effect-' . bin2hex(random_bytes(6)); $receipt = whw_receipt_from_pending($root, $state, $pending, $responseMode === 'unknown' ? 'unknown_outcome' : 'applied', $responseMode !== 'unknown'); $state['receipts'][$receipt['receiptId']] = $receipt; $state['history'][] = ['planId' => $receipt['planId'], 'receiptId' => $receipt['receiptId'], 'state' => $receipt['state']]; if (isset($state['works'][$plan['planId']])) $state['works'][$plan['planId']]['status'] = $receipt['state']; whw_journal($state, 'receipt-persisted', ['receiptId' => $receipt['receiptId'], 'state' => $receipt['state']]); whw_save_state($root, $state); return $receipt;
 }
-function whw_recovery_plan(string $root, array $state, array $receipt): array {
-    if (($receipt['schema'] ?? null) !== WHW_NATIVE_SCHEMA . '.receipt' || ($receipt['state'] ?? null) !== 'unknown_outcome') whw_fail('RECOVERY_REQUIRES_UNKNOWN', 409);
-    $check = whw_reconcile($root, $state, $receipt); if (($check['state'] ?? null) !== 'already_applied') whw_fail('RECOVERY_NOT_SAFE', 409);
-    $changes = []; foreach ($receipt['changes'] as $change) { $restore = $change['before_content_b64'] !== null; $current = whw_resource_entry($root, $change['resource_id'], true); $changes[] = ['resource_id' => $change['resource_id'], 'path' => whw_fixed_resources()[$change['resource_id']]['path'], 'action' => $restore ? 'replace' : 'delete', 'before_digest' => $change['after_digest'], 'before_content_b64' => $current['present'] ? $current['content_b64'] : null, 'after_digest' => $restore ? whw_sha((string)base64_decode($change['before_content_b64'], true)) : null, 'content_b64' => $restore ? $change['before_content_b64'] : '', 'size' => $restore ? strlen((string)base64_decode($change['before_content_b64'], true)) : 0, 'digestAlgorithm' => 'sha-256']; }
-    $plan = ['schema' => WHW_NATIVE_SCHEMA . '.plan', 'version' => WHW_NATIVE_VERSION, 'kind' => 'recovery', 'sourceReceiptId' => $receipt['receiptId'], 'planId' => 'recovery-' . bin2hex(random_bytes(12)), 'identity' => whw_identity($root, $state), 'release' => $state['release'], 'changes' => $changes, 'authorization' => false, 'executionClaim' => false]; $plan['planDigest'] = whw_sha(json_encode($plan, JSON_THROW_ON_ERROR)); return $plan;
+function whw_receipt_stored(array $state, array $receipt): array { $id = $receipt['receiptId'] ?? null; if (!is_string($id) || !isset($state['receipts'][$id])) whw_fail('RECEIPT_NOT_FOUND', 404); $stored = $state['receipts'][$id]; if (($receipt['planDigest'] ?? null) !== ($stored['planDigest'] ?? null)) whw_fail('RECEIPT_CONFLICT', 409); return $stored; }
+function whw_reconcile(string $root, array $state, array $receipt): array { $stored = whw_receipt_stored($state, $receipt); if (!whw_same_identity(whw_identity($root, $state), $stored['resultIdentity'] ?? [])) return ['state' => 'blocked', 'reason' => 'WORK_IDENTITY_MISMATCH', 'receiptId' => $stored['receiptId']]; $targets = []; $all = true; foreach ($stored['changes'] as $change) { $entry = whw_resource_entry($root, $change['resource_id']); $ok = ($entry['digest'] ?? null) === ($change['after_digest'] ?? null); if (!$ok) $all = false; $targets[] = ['resource_id' => $change['resource_id'], 'state' => $ok ? 'already_applied' : 'not_applied_or_conflict', 'current_digest' => $entry['digest']]; } return ['state' => $all ? 'already_applied' : 'not_applied_or_conflict', 'reason' => $all ? 'CURRENT_DIGEST_MATCH' : 'CURRENT_DIGEST_MISMATCH', 'receiptId' => $stored['receiptId'], 'targets' => $targets]; }
+function whw_recovery_plan(string $root, array &$state, array $receipt): array {
+    $stored = whw_receipt_stored($state, $receipt); if (!in_array($stored['state'], ['unknown_outcome','applied'], true)) whw_fail('RECOVERY_NOT_SAFE', 409); $check = whw_reconcile($root, $state, $stored); if ($check['state'] !== 'already_applied') whw_fail('RECOVERY_NOT_SAFE', 409); $state['generation'] = (int)$state['generation'] + 1; $state['workId'] = 'work-recovery-' . bin2hex(random_bytes(10)); $state['observationRevision'] = 'obs-recovery-' . bin2hex(random_bytes(6)); $state['stateRevision'] = 'state-recovery-' . bin2hex(random_bytes(6)); $identity = whw_identity($root, $state); $changes = [];
+    foreach ($stored['changes'] as $change) { $current = whw_resource_entry($root, $change['resource_id'], true); $restore = $change['before_content_b64'] !== null; $original = $restore ? whw_decode_content($change['before_content_b64']) : ''; $changes[] = ['resource_id' => $change['resource_id'], 'path' => whw_fixed_resources()[$change['resource_id']]['path'], 'action' => $restore ? 'replace' : 'delete', 'before_digest' => $current['digest'], 'before_version' => $current['versionToken'], 'before_content_b64' => $current['present'] ? $current['content_b64'] : null, 'after_digest' => $restore ? whw_sha($original) : null, 'content_b64' => $restore ? base64_encode($original) : '', 'size' => strlen($original), 'digestAlgorithm' => 'sha-256']; }
+    $plan = ['schema' => WHW_NATIVE_SCHEMA . '.plan', 'version' => WHW_NATIVE_VERSION, 'kind' => 'recovery', 'sourceReceiptId' => $stored['receiptId'], 'planId' => 'recovery-' . bin2hex(random_bytes(12)), 'scope' => 'local-root/workspace', 'workId' => $identity['workId'], 'lineageId' => $identity['lineageId'], 'generation' => $identity['generation'], 'identity' => $identity, 'release' => $state['release'], 'changes' => $changes, 'authorization' => false, 'executionClaim' => false]; $plan['planDigest'] = whw_plan_digest($plan); $state['works'][$plan['planId']] = ['plan' => $plan, 'status' => 'reviewed-recovery', 'createdAt' => whw_now()]; whw_journal($state, 'recovery-reviewed', ['planId' => $plan['planId'], 'sourceReceiptId' => $stored['receiptId']]); whw_save_state($root, $state); return $plan;
 }
-function whw_reconcile(string $root, array $state, array $receipt): array {
-    if (($receipt['schema'] ?? null) !== WHW_NATIVE_SCHEMA . '.receipt') whw_fail('RECEIPT_SCHEMA_INVALID');
-    if (!whw_same_identity(whw_identity($root, $state), $receipt['resultIdentity'] ?? [])) return ['state' => 'blocked', 'reason' => 'WORK_IDENTITY_MISMATCH'];
-    foreach ($receipt['changes'] ?? [] as $change) if (whw_resource_entry($root, $change['resource_id'])['digest'] !== ($change['after_digest'] ?? null)) return ['state' => 'not_applied_or_conflict', 'reason' => 'CURRENT_DIGEST_MISMATCH'];
-    return ['state' => 'already_applied', 'reason' => 'CURRENT_DIGEST_MATCH'];
-}
+function whw_catalog(string $root, array $state): array { $release = $state['release']; $status = fn(string $op): string => whw_operation_status($state, $op); return ['schema' => WHW_NATIVE_SCHEMA . '.catalog', 'version' => WHW_NATIVE_VERSION, 'identity' => whw_identity($root, $state), 'runtime' => whw_make_runtime_profile(), 'release' => $release, 'components' => [['id' => 'local-observer', 'status' => 'available', 'applicability' => 'fixed local workspace', 'auth' => 'authenticated user'], ['id' => 'release-controller', 'status' => 'controlled', 'applicability' => 'local management only', 'auth' => 'management actor']], 'operations' => [['id' => 'resources.enumerate', 'status' => 'available', 'component' => 'local-observer', 'applicability' => 'fixed scope', 'auth' => 'authenticated user'], ['id' => 'resources.read', 'status' => 'available', 'component' => 'local-observer', 'applicability' => 'fixed resource id', 'auth' => 'authenticated user'], ['id' => 'resources.preview', 'status' => 'available', 'component' => 'local-observer', 'applicability' => 'fixed resource id', 'auth' => 'authenticated user'], ['id' => 'resources.fingerprint', 'status' => $status('fingerprint'), 'component' => 'local-observer', 'applicability' => 'actual active adapter', 'auth' => 'authenticated user'], ['id' => 'work.plan', 'status' => $status('update'), 'component' => 'local-observer', 'applicability' => 'selective create/replace', 'auth' => 'authenticated user + CSRF + verified release'], ['id' => 'work.execute', 'status' => $status('update'), 'component' => 'local-observer', 'applicability' => 'precondition-bound local write', 'auth' => 'authenticated user + CSRF + verified release'], ['id' => 'work.reconcile', 'status' => 'available', 'component' => 'local-observer', 'applicability' => 'persistent receipt', 'auth' => 'authenticated user + CSRF'], ['id' => 'work.recover', 'status' => $status('recover'), 'component' => 'local-observer', 'applicability' => 'new recovery work', 'auth' => 'authenticated user + CSRF + verified release'], ['id' => 'work.receipts', 'status' => 'available', 'component' => 'local-observer', 'applicability' => 'durable discovery', 'auth' => 'authenticated user'], ['id' => 'work.close_unknown', 'status' => 'available', 'component' => 'local-observer', 'applicability' => 'explicit scoped closure', 'auth' => 'authenticated user + CSRF'], ['id' => 'release.install', 'status' => 'controlled', 'component' => 'release-controller', 'applicability' => 'signed tracked bundle', 'auth' => 'management actor'], ['id' => 'release.switch', 'status' => 'controlled', 'component' => 'release-controller', 'applicability' => 'installed release identity', 'auth' => 'management actor'], ['id' => 'release.rollback', 'status' => 'controlled', 'component' => 'release-controller', 'applicability' => 'previous release identity', 'auth' => 'management actor'], ['id' => 'release.reverify', 'status' => 'controlled', 'component' => 'release-controller', 'applicability' => 'isolated actual operation oracle', 'auth' => 'management actor']]]; }
 function whw_native_handle(array $request, string $actor = 'http'): array {
-    $root = whw_root(); return whw_with_lock($root, function () use ($root, $request, $actor): array {
-        $state = whw_load_state($root); $op = $request['op'] ?? null;
-        if (!is_string($op)) whw_fail('OPERATION_REQUIRED');
-        $catalog = ['schema' => WHW_NATIVE_SCHEMA . '.catalog', 'version' => WHW_NATIVE_VERSION, 'identity' => whw_identity($root, $state), 'components' => [
-            ['id' => 'local-observer', 'status' => 'available', 'applicability' => 'fixed local workspace', 'auth' => 'none'],
-            ['id' => 'release-controller', 'status' => 'controlled', 'applicability' => 'local management only', 'auth' => 'management actor'],
-        ], 'operations' => [
-            ['id' => 'resources.enumerate', 'status' => 'available', 'component' => 'local-observer', 'applicability' => 'fixed scope', 'auth' => 'none'],
-            ['id' => 'resources.read', 'status' => 'available', 'component' => 'local-observer', 'applicability' => 'fixed resource id', 'auth' => 'none'],
-            ['id' => 'resources.preview', 'status' => 'available', 'component' => 'local-observer', 'applicability' => 'fixed resource id', 'auth' => 'none'],
-            ['id' => 'work.plan', 'status' => $state['release']['verified'] ? 'available' : 'release_required', 'component' => 'local-observer', 'applicability' => 'selective writable resource', 'auth' => 'csrf + release'],
-            ['id' => 'work.execute', 'status' => $state['release']['verified'] ? 'available' : 'release_required', 'component' => 'local-observer', 'applicability' => 'precondition-bound local write', 'auth' => 'csrf + release'],
-            ['id' => 'work.reconcile', 'status' => 'available', 'component' => 'local-observer', 'applicability' => 'persistent receipt', 'auth' => 'csrf'],
-            ['id' => 'release.install', 'status' => 'controlled', 'component' => 'release-controller', 'applicability' => 'bundled trusted source', 'auth' => 'management actor'],
-            ['id' => 'release.switch', 'status' => 'controlled', 'component' => 'release-controller', 'applicability' => 'installed release identity', 'auth' => 'management actor'],
-            ['id' => 'release.rollback', 'status' => 'controlled', 'component' => 'release-controller', 'applicability' => 'previous release identity', 'auth' => 'management actor'],
-            ['id' => 'release.reverify', 'status' => 'controlled', 'component' => 'release-controller', 'applicability' => 'management actor', 'auth' => 'management actor'],
-        ], 'release' => $state['release'],
-        if ($op === 'catalog') return $catalog;
-        if ($op === 'observe') { $result = whw_observe($root, $state); whw_save_state($root, $state); return $result; }
-        if ($op === 'read' || $op === 'preview' || $op === 'fingerprint') return whw_resource_entry($root, (string)($request['resource_id'] ?? ''), true);
-        if ($op === 'plan') { if ($actor !== 'http') whw_fail('ACTOR_INVALID'); return whw_make_plan($root, $state, $request); }
-        if ($op === 'execute') { if ($actor !== 'http') whw_fail('ACTOR_INVALID'); return whw_execute($root, $state, $request['plan'] ?? []); }
-        if ($op === 'reconcile') return whw_reconcile($root, $state, $request['receipt'] ?? []);
-        if ($op === 'recover') return whw_recovery_plan($root, $state, $request['receipt'] ?? []);
-        if ($op === 'receipts') return ['receipts' => array_values($state['receipts'])];
-        if ($op === 'close_unknown') { $id = (string)($request['receipt_id'] ?? ''); if (!isset($state['receipts'][$id])) whw_fail('RECEIPT_NOT_FOUND', 404); if (($state['receipts'][$id]['state'] ?? null) !== 'unknown_outcome') whw_fail('UNKNOWN_OBLIGATION_REQUIRED', 409); $state['receipts'][$id]['state'] = 'closed_unknown'; $state['receipts'][$id]['obligation'] = 'closed'; $state['receipts'][$id]['closure'] = ['reason' => 'operator-confirmed-unknown']; whw_save_state($root, $state); return $state['receipts'][$id]; }
-        if (in_array($op, ['release_install', 'release_switch', 'release_rollback', 'release_reverify'], true)) { if ($actor !== 'management') whw_fail('MANAGEMENT_ONLY', 403); if ($op === 'release_install') { $GLOBALS['whw_management_release_id'] = $request['release_id'] ?? null; $result = whw_release_install($state); unset($GLOBALS['whw_management_release_id']); } elseif ($op === 'release_switch') $result = whw_release_switch($state, (string)($request['release_id'] ?? '')); elseif ($op === 'release_rollback') $result = whw_release_rollback($state); else $result = whw_release_reverify($state); whw_save_state($root, $state); return $result; }
-        whw_fail('OPERATION_NOT_FOUND', 404);
-    });
+    $root = whw_root(); return whw_with_lock($root, function () use ($root, $request, $actor): array { $state = whw_load_state($root); whw_recover_pending($root, $state); $op = $request['op'] ?? null; if (!is_string($op)) whw_fail('OPERATION_REQUIRED'); if ($op === 'catalog') return whw_catalog($root, $state); if ($op === 'observe') { $result = whw_observe($root, $state); whw_save_state($root, $state); return $result; } if (in_array($op, ['read','preview','fingerprint'], true)) { $entry = whw_resource_entry($root, (string)($request['resource_id'] ?? ''), true); if ($op === 'fingerprint') { whw_validate_release($state, $state['release'], 'fingerprint'); $bundle = whw_bundle($state['release']['id']); $adapter = whw_adapter($bundle); $entry['adapterId'] = $state['release']['adapterId']; $entry['fingerprint'] = ($adapter['fingerprint'])(base64_decode($entry['content_b64'] ?? '', true) ?: ''); } return $entry; } if ($op === 'plan') { if ($actor !== 'http') whw_fail('ACTOR_INVALID'); return whw_make_plan($root, $state, $request); } if ($op === 'execute') { if ($actor !== 'http') whw_fail('ACTOR_INVALID'); return whw_execute($root, $state, $request['plan'] ?? [], ($request['response_mode'] ?? 'observed') === 'unknown' ? 'unknown' : 'observed'); } if ($op === 'reconcile') return whw_reconcile($root, $state, $request['receipt'] ?? []); if ($op === 'recover') return whw_recovery_plan($root, $state, $request['receipt'] ?? []); if ($op === 'receipts') return ['receipts' => array_values($state['receipts'])]; if ($op === 'close_unknown') { $id = $request['receipt_id'] ?? null; if (!is_string($id)) whw_fail('RECEIPT_NOT_FOUND', 404); $stored = whw_receipt_stored($state, ['receiptId' => $id, 'planDigest' => $request['planDigest'] ?? ($state['receipts'][$id]['planDigest'] ?? null)]); if (!in_array($stored['state'], ['unknown_outcome','partial'], true)) whw_fail('UNKNOWN_OBLIGATION_REQUIRED', 409); $state['receipts'][$id]['state'] = 'closed_unknown'; $state['receipts'][$id]['obligation'] = 'closed'; $state['receipts'][$id]['closure'] = ['reason' => 'operator-confirmed-unknown', 'at' => whw_now()]; whw_journal($state, 'unknown-closed', ['receiptId' => $id]); whw_save_state($root, $state); return $state['receipts'][$id]; } if (in_array($op, ['release_install','release_switch','release_rollback','release_reverify'], true)) { if (!in_array($actor, ['management','management-web'], true)) whw_fail('MANAGEMENT_ONLY', 403); if ($op === 'release_install') $result = whw_release_install($state, is_string($request['release_id'] ?? null) ? $request['release_id'] : null); elseif ($op === 'release_switch') $result = whw_release_switch($state, (string)($request['release_id'] ?? '')); elseif ($op === 'release_rollback') $result = whw_release_rollback($state); else $result = whw_release_reverify($root, $state); whw_save_state($root, $state); return $result; } whw_fail('OPERATION_NOT_FOUND', 404); });
 }

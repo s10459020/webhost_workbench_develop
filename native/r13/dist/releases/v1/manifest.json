@@ -1,0 +1,11 @@
+{
+  "schema": "whw.r13.adapter-bundle",
+  "version": "1",
+  "releaseId": "r13-native-release-1",
+  "generation": 1,
+  "adapterId": "r13-adapter-v1",
+  "operations": ["fingerprint", "update", "recover"],
+  "source": "R6 adapter-v1 adapted into a bounded R13 bundle",
+  "files": {"adapter.php": "a61a3ef690e0c64fe246cb98f5fe77a92daeea2bf2204d81434f92be9da56b04"},
+  "dependencies": {"php_extensions": ["hash", "json"]}
+}

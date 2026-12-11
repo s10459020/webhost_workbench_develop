@@ -5,16 +5,21 @@
   "basePath": "./public/",
   "assets": {
     "public/index.html": "cb9bdbd561ad8b238b87eff62f36277406c3a0eca2ab0aaed8c97fb691f0cae3",
-    "public/app.mjs": "e6d80db7e4d7d6fa0d27bbc96b27593a2718458b69da3acdc72c170d508a6f6a",
-    "public/styles.css": "1f86c51b06564c1634d214896a3eb43cea303f1dcd7aa75159924a3ef4c06186",
-    "public/api.php": "c5b3ecbeec97ccb0c20347352ab2fc307c1c68e0a2ff215976c9289d3d2e1e1c",
-    "private/native.php": "744a663818d8cf71bdb3ad8d7e14333522d573b0070c723bb45ee91ba298e861",
+    "public/app.mjs": "15ebea59460199c994ee6b56d89984d9269b0f79b19088d7b099d4875d41916f",
+    "public/styles.css": "b437f798ecaf9373a409a9031f9fef23b9034cb155910fe0ccb6f3c85e178f46",
+    "public/api.php": "9ac3fccc3e8f518ff5104e9b6eddc426d16b3031085d4c0b287926917877c80a",
+    "private/native.php": "9493793cf85d1ca7259abff3272c804fced82ba46090646df7fd02a76822ae42",
     "tools/manage.php": "5c3c98f2c3b18275ce00f41aded84b79492749eae5049b69556fef35a8760801",
-    "release-manifest.json": "0678d5a21175efdc5413b616bc56b8711d5a4574a85ad5c98f21b034a58ce407"
+    "release-manifest.json": "19b39194230a0e79cf3dc08e11c0e43b51f0a2c4ae6847c01cd735846398902a",
+    "releases/registry.json": "091a05108ecd9bc1494c72b2d7ed684719aad96e1c096654ce4d2946e1352d89",
+    "releases/v1/manifest.json": "f129362478eca74b24cf65e19e6b12a23f0a886e9aad1cabba12e03517635d59",
+    "releases/v1/adapter.php": "a61a3ef690e0c64fe246cb98f5fe77a92daeea2bf2204d81434f92be9da56b04",
+    "releases/v2/manifest.json": "5649c31b16a1125af70ed3c6e258f51dc8df7a88e153ec5ea1db72e95940adae",
+    "releases/v2/adapter.php": "99d3c3be06143fcfee1cc7cdbe0c00185c890780b757b61cbfb36b16c2214dc5"
   },
   "dataClass": "true-local-only",
   "externalNetwork": false,
   "arbitraryExecution": false,
   "generatedBy": "native/r13/build.mjs",
-  "buildIdentity": "1de4d0774c7bee9f536fb1359b366650c6f667cd5a00cddbb8c18f387384777f"
+  "buildIdentity": "d0810961ec243be2ad202759df7dcacf367675e957bef38902e6ee626376a368"
 }

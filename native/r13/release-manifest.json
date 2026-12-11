@@ -9,8 +9,9 @@
     "php": "profile-selected",
     "extensions": ["json", "hash", "standard"]
   },
-  "operations": ["resources.enumerate", "resources.read", "resources.preview", "work.plan", "work.execute", "work.reconcile", "release.reverify"],
-  "auth": "HTTP requires same-origin plus WHW_NATIVE_CSRF; release control is management actor only",
+  "operations": ["resources.enumerate", "resources.read", "resources.preview", "resources.fingerprint", "work.plan", "work.execute", "work.reconcile", "work.recover", "work.receipts", "work.close_unknown", "release.install", "release.switch", "release.rollback", "release.reverify"],
+  "bundleRegistry": "releases/registry.json",
+  "auth": "HTTP requires exact configured Origin plus WHW_NATIVE_AUTH authentication and WHW_NATIVE_CSRF; web release reverify additionally requires WHW_NATIVE_MANAGEMENT_AUTH",
   "rollback": "controlled release state retains previous identity; no package platform or arbitrary installer",
   "verification": "not implied by publication; independent reverify required"
 }

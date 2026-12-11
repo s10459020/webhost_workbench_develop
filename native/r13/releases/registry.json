@@ -1,0 +1,22 @@
+{
+  "schema": "whw.r13.adapter-registry",
+  "version": "1",
+  "trustedSource": "repository-local tracked R6-adapted bundles",
+  "publicKey": "YLXZZ9F7FLUEcN+BS68gJxdQdVSnCVqsY0ik4SlPsew=",
+  "releases": {
+    "r13-native-release-1": {
+      "directory": "releases/v1",
+      "manifest": "releases/v1/manifest.json",
+      "adapter": "releases/v1/adapter.php",
+      "manifestSha256": "f129362478eca74b24cf65e19e6b12a23f0a886e9aad1cabba12e03517635d59",
+      "signature": "+Y7tF2wnbwxiHOXwhsMGkgUZ7cB922YpBP18PI3cbT+RjrS3kvd2Z11Hk+njFm4Bndi+NiNi2FwY7pDCteTVAA=="
+    },
+    "r13-native-release-2": {
+      "directory": "releases/v2",
+      "manifest": "releases/v2/manifest.json",
+      "adapter": "releases/v2/adapter.php",
+      "manifestSha256": "5649c31b16a1125af70ed3c6e258f51dc8df7a88e153ec5ea1db72e95940adae",
+      "signature": "6hQl4c9gZhmjII1TXPRavbA9WCelQRha5PmnCyqDqtpmTq9C8rlEcUV8BuoLkVU9bugKZeoAYm5QVaBdBsTyAg=="
+    }
+  }
+}
