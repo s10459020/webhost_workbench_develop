@@ -1,0 +1,67 @@
+{
+  "schema": "whw.r13.native-b01-c01.evidence",
+  "version": "1",
+  "stage": "C03",
+  "delivery_id": "WHW-R13-NATIVE-B01-C01",
+  "source_commit": "8fae468",
+  "observed_at": "2026-12-11",
+  "workspace": ".whw-work/r13-native-b01-c01-run-20261211-01",
+  "implementation": {
+    "status": "IMPLEMENTED_WITH_RUNTIME_BLOCKER",
+    "scope": [
+      "native/r13/build.mjs",
+      "native/r13/public/api.php",
+      "native/r13/public/app.mjs",
+      "native/r13/public/styles.css",
+      "handoffs/R13-NATIVE-B01-C01/test_runtime.py",
+      "native/r13/dist"
+    ],
+    "claims": [
+      "exact configured Origin, authentication, CSRF, JSON media and bounded body checks are explicit",
+      "private local data is outside the public root and fixed resource paths reject symlink/path escapes",
+      "clean default/rebuild/subpath outputs are workspace-contained and unsafe output paths fail closed",
+      "runtime acceptance runner exercises CLI SAPI, Apache SAPI, restart, receipts, recovery, partial outcome and credential failures when PHP is present"
+    ]
+  },
+  "tests": [
+    {
+      "command": "node --test native/r13/tests/contract.test.mjs preview/r13/tests/model.test.mjs preview/r13/tests/build.test.mjs tests/compare.test.mjs tests/evidence.test.mjs tests/workspace.test.mjs",
+      "status": "PASS",
+      "summary": "71 passed, 0 failed"
+    },
+    {
+      "command": "node native/r13/build.mjs .whw-work/r13-native-b01-c01-run-20261211-01/c03-subpath",
+      "status": "PASS",
+      "summary": "fresh workspace-local subpath build; 12 assets; build identity a62594e8c84456136fdb4f216a39ea91904bb52e2636b642926b2612f21c1ead"
+    },
+    {
+      "command": "node native/r13/build.mjs .whw-work/../r13-native-b01-c01-unsafe-output",
+      "status": "PASS",
+      "summary": "expected rejection with UNSAFE_BUILD_OUTPUT; no outside artifact created"
+    },
+    {
+      "command": "python handoffs/R13-NATIVE-B01-C01/test_runtime.py",
+      "status": "NOT_RUN",
+      "reason": "PHP CLI/SAPI unavailable",
+      "summary": "runtime runner emitted NOT_RUN; no PHP lint, HTTP, Apache or browser result claimed"
+    },
+    {
+      "command": "node dist manifest hash verification",
+      "status": "PASS",
+      "summary": "12/12 distributed assets match manifest"
+    }
+  ],
+  "exploratory_limit": {
+    "status": "INCONCLUSIVE_NOT_ACCEPTANCE",
+    "scope": "unparameterized broad live mock/real Node suites",
+    "reason": "those existing suites require live mock URLs or startup arguments; the attempted no-argument invocation failed in their harness setup and was not counted as product PASS/FAIL"
+  },
+  "runtime_status": "NOT_RUN",
+  "blockers": [
+    "PHP CLI/SAPI, Apache and Chromium/Chrome/Edge are not available locally; actual PHP lint, CLI/Apache HTTP workflow, keyboard/reload/network/console/screenshot and browser acceptance remain for the independent runtime environment."
+  ],
+  "limits": [
+    "No production, Pages, repository visibility, or formal deployment claim was made.",
+    "All task fixtures and scratch outputs used by this run are under .whw-work."
+  ]
+}
