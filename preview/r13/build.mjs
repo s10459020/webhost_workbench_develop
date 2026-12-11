@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
@@ -6,6 +7,12 @@ import {fileURLToPath} from 'node:url';
 const root=path.dirname(fileURLToPath(import.meta.url));
 const out=path.resolve(process.argv[2]||path.join(root,'dist'));
 const assets=['index.html','app.mjs','model.mjs','styles.css','fixtures.json'];
+const defaultOut=path.resolve(root,'dist');
+const tempRoot=path.resolve(os.tmpdir());
+const safeInsidePreview=out===defaultOut||out.startsWith(`${defaultOut}${path.sep}`);
+const safeTempOutput=out!==tempRoot&&out.startsWith(`${tempRoot}${path.sep}`);
+if(!safeInsidePreview&&!safeTempOutput)throw new Error(`UNSAFE_BUILD_OUTPUT:${out}`);
+if(fs.existsSync(out)&&fs.lstatSync(out).isSymbolicLink())throw new Error(`UNSAFE_BUILD_OUTPUT_SYMLINK:${out}`);
 const hash=file=>createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(out,{recursive:true});
 for(const file of assets)fs.copyFileSync(path.join(root,file),path.join(out,file));
