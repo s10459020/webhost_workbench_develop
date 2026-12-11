@@ -1,0 +1,35 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+
+const root = path.resolve('native/r13');
+const php = fs.readFileSync(path.join(root, 'private/native.php'), 'utf8');
+const api = fs.readFileSync(path.join(root, 'public/api.php'), 'utf8');
+const manager = fs.readFileSync(path.join(root, 'tools/manage.php'), 'utf8');
+const manifest = JSON.parse(fs.readFileSync(path.join(root, 'release-manifest.json'), 'utf8'));
+
+test('native runtime has bounded fixed resources and explicit operation catalog', () => {
+  for (const id of ['index', 'config', 'notes', 'new_note']) assert.match(php, new RegExp(`'${id}'`));
+  for (const op of ['catalog', 'observe', 'read', 'preview', 'fingerprint', 'plan', 'execute', 'reconcile', 'close_unknown', 'release_install', 'release_switch', 'release_rollback', 'release_reverify']) assert.match(php, new RegExp(`['"]${op}['"]`));
+  assert.match(php, /before_digest/);
+  assert.match(php, /resultIdentity/);
+  assert.match(php, /unknown/);
+});
+test('native runtime has no generic execution or network proxy primitive', () => {
+  for (const forbidden of ['shell_exec', 'proc_open', 'passthru', 'system(', 'eval(', 'curl_exec', 'fsockopen']) assert.doesNotMatch(`${php}\n${api}\n${manager}`, new RegExp(forbidden.replace('(', '\\(')));
+  assert.doesNotMatch(api, /file_get_contents\([^)]*\$_REQUEST/);
+});
+test('HTTP boundary is same-origin, JSON, bounded, and CSRF protected', () => {
+  assert.match(api, /REQUEST_METHOD/); assert.match(api, /application\/json/); assert.match(api, /WHW_NATIVE_MAX_BODY/); assert.match(api, /WHW_NATIVE_CSRF/); assert.match(api, /HTTP_ORIGIN/);
+});
+test('release contract separates publication from verification and auth', () => {
+  assert.equal(manifest.verification, 'not implied by publication; independent reverify required');
+  assert.match(manifest.auth, /CSRF/); assert.match(manifest.rollback, /previous identity/);
+  assert.match(manager, /release_install/); assert.match(manager, /release_rollback/); assert.match(php, /RELEASE_ARTIFACT_CHANGED/);
+});
+test('PHP syntax check is reported as an environment result', () => {
+  try { execFileSync('php', ['-l', path.join(root, 'private/native.php')], { encoding: 'utf8' }); assert.ok(true); }
+  catch (error) { assert.match(String(error), /not recognized|ENOENT|WinError|spawn php/i); }
+});

@@ -1,0 +1,16 @@
+{
+  "schema": "whw.r13.native.release",
+  "version": "1",
+  "releaseId": "r13-native-release-1",
+  "source": "native/r13 tracked source",
+  "trustedSource": "repository-local tracked artifact",
+  "profile": "selected PHP SAPI; runtime recorded at install/reverify",
+  "dependencies": {
+    "php": "profile-selected",
+    "extensions": ["json", "hash", "standard"]
+  },
+  "operations": ["resources.enumerate", "resources.read", "resources.preview", "work.plan", "work.execute", "work.reconcile", "release.reverify"],
+  "auth": "HTTP requires same-origin plus WHW_NATIVE_CSRF; release control is management actor only",
+  "rollback": "controlled release state retains previous identity; no package platform or arbitrary installer",
+  "verification": "not implied by publication; independent reverify required"
+}

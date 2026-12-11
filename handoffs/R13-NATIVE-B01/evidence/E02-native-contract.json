@@ -1,0 +1,31 @@
+{
+  "schema": "whw.r13.native-b01.evidence",
+  "stage": "E02",
+  "status": "PARTIAL",
+  "implementation": [
+    "native/r13/private/native.php",
+    "native/r13/public/api.php",
+    "native/r13/public/index.html",
+    "native/r13/release-manifest.json",
+    "native/r13/build.mjs",
+    "native/r13/tools/manage.php",
+    "native/r13/tests/contract.test.mjs"
+  ],
+  "contract": {
+    "scope": "local-root/workspace fixed resource registry",
+    "source": "true-local",
+    "operations": ["catalog", "observe", "read", "preview", "fingerprint", "plan", "execute", "reconcile", "close_unknown", "release_install", "release_switch", "release_rollback", "release_reverify"],
+    "write_policy": "precondition-bound selective create/replace; atomic write; unselected resources unchanged",
+    "identity": "instance/context/build/provenance/scope/lineage/work/generation/state/observation revision",
+    "release": "controlled local management actor; publication does not imply verification",
+    "security": "fixed resource IDs; same-origin JSON; bounded body; CSRF; no arbitrary path/command/proxy"
+  },
+  "checks": [
+    {"command": "node --test native/r13/tests/contract.test.mjs", "status": "PASS"},
+    {"command": "node native/r13/build.mjs", "status": "PASS"},
+    {"command": "php -l native/r13/private/native.php", "status": "NOT_RUN", "reason": "PHP CLI/SAPI unavailable on execution host"},
+    {"command": "python handoffs/R13-NATIVE-B01/research-r6/test_http.py", "status": "NOT_RUN", "reason": "R6 PHP fixture is preserved; no PHP runtime"}
+  ],
+  "blockers": ["Native PHP runtime and browser host profile are not installed in this environment; runtime execution remains NOT_RUN."],
+  "non_claims": ["No production site, Pages, repo visibility, or formal host was changed."]
+}
