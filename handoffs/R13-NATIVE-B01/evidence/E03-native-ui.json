@@ -1,0 +1,32 @@
+{
+  "schema": "whw.r13.native-b01.evidence",
+  "stage": "E03",
+  "status": "PARTIAL",
+  "implementation": [
+    "native/r13/public/index.html",
+    "native/r13/public/app.mjs",
+    "native/r13/public/styles.css",
+    "native/r13/private/native.php"
+  ],
+  "flow": [
+    "Info boundary",
+    "Tests operation registry",
+    "fixed-scope observe",
+    "actual local read/preview",
+    "text draft without source-file write",
+    "selective plan/review",
+    "actual runtime execute",
+    "receipt/reconcile/discover/recovery/close",
+    "localStorage work continuity across reload"
+  ],
+  "checks": [
+    {"command": "node --check native/r13/public/app.mjs", "status": "PASS"},
+    {"command": "node --test native/r13/tests/contract.test.mjs", "status": "PASS", "passed": 6},
+    {"command": "node native/r13/build.mjs", "status": "PASS", "note": "Protected output path uses explicit file overwrite; no unsafe output path accepted."},
+    {"id": "desktop-browser-workflow", "status": "NOT_RUN", "reason": "PHP SAPI/API host unavailable; static file alone cannot truthfully exercise native runtime."},
+    {"id": "mobile-browser-workflow", "status": "NOT_RUN", "reason": "PHP SAPI/API host unavailable; static file alone cannot truthfully exercise native runtime."},
+    {"id": "keyboard-reload-failure-console-network-screenshot", "status": "NOT_RUN", "reason": "No runnable same-origin Native host in this environment; UI code includes responsive and reload persistence paths."}
+  ],
+  "boundary": "No hidden synthetic fallback; API failures remain visible and no production/Pages/repo visibility operation was made.",
+  "blockers": ["A PHP SAPI and a disposable same-origin host are required for runtime/browser acceptance."]
+}

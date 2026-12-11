@@ -9,8 +9,7 @@ const out = path.resolve(process.argv[2] || defaultOut);
 const safe = out === defaultOut || out.startsWith(`${defaultOut}${path.sep}`);
 if (!safe) throw new Error(`UNSAFE_BUILD_OUTPUT:${out}`);
 if (fs.existsSync(out) && fs.lstatSync(out).isSymbolicLink()) throw new Error(`UNSAFE_BUILD_OUTPUT_SYMLINK:${out}`);
-const assets = ['public/index.html', 'public/api.php', 'private/native.php', 'tools/manage.php', 'release-manifest.json'];
-fs.rmSync(out, { recursive: true, force: true });
+const assets = ['public/index.html', 'public/app.mjs', 'public/styles.css', 'public/api.php', 'private/native.php', 'tools/manage.php', 'release-manifest.json'];
 fs.mkdirSync(out, { recursive: true });
 for (const asset of assets) { const target = path.join(out, asset); fs.mkdirSync(path.dirname(target), { recursive: true }); fs.copyFileSync(path.join(root, asset), target); }
 fs.writeFileSync(path.join(out, '.nojekyll'), '');

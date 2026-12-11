@@ -4,9 +4,11 @@
   "appVersion": "r13-native-1",
   "basePath": "./public/",
   "assets": {
-    "public/index.html": "4bd41b8fbd6c327324bbb8707d366c769cde11310c54125a6c0083c291819c22",
+    "public/index.html": "cb9bdbd561ad8b238b87eff62f36277406c3a0eca2ab0aaed8c97fb691f0cae3",
+    "public/app.mjs": "e4d1a0fe53ada657d228f611c1175105a775a4fcece1046a3e4391b195fa97b6",
+    "public/styles.css": "1f86c51b06564c1634d214896a3eb43cea303f1dcd7aa75159924a3ef4c06186",
     "public/api.php": "c5b3ecbeec97ccb0c20347352ab2fc307c1c68e0a2ff215976c9289d3d2e1e1c",
-    "private/native.php": "b787ab6164edbe341384326a6efc358867270854b24b36ce291adbcb107575a8",
+    "private/native.php": "744a663818d8cf71bdb3ad8d7e14333522d573b0070c723bb45ee91ba298e861",
     "tools/manage.php": "5c3c98f2c3b18275ce00f41aded84b79492749eae5049b69556fef35a8760801",
     "release-manifest.json": "0678d5a21175efdc5413b616bc56b8711d5a4574a85ad5c98f21b034a58ce407"
   },
@@ -14,5 +16,5 @@
   "externalNetwork": false,
   "arbitraryExecution": false,
   "generatedBy": "native/r13/build.mjs",
-  "buildIdentity": "ca944c4b1ca9f1958bf8d625c81b1c1fa25f9b8bc1a5b3b8615024cae2ba3d30"
+  "buildIdentity": "8fab66df964ae916e8f74ecd8af5f868b371c3484fa4bf813b83d687a192a4b0"
 }

@@ -8,11 +8,12 @@ const root = path.resolve('native/r13');
 const php = fs.readFileSync(path.join(root, 'private/native.php'), 'utf8');
 const api = fs.readFileSync(path.join(root, 'public/api.php'), 'utf8');
 const manager = fs.readFileSync(path.join(root, 'tools/manage.php'), 'utf8');
+const app = fs.readFileSync(path.join(root, 'public/app.mjs'), 'utf8');
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'release-manifest.json'), 'utf8'));
 
 test('native runtime has bounded fixed resources and explicit operation catalog', () => {
   for (const id of ['index', 'config', 'notes', 'new_note']) assert.match(php, new RegExp(`'${id}'`));
-  for (const op of ['catalog', 'observe', 'read', 'preview', 'fingerprint', 'plan', 'execute', 'reconcile', 'close_unknown', 'release_install', 'release_switch', 'release_rollback', 'release_reverify']) assert.match(php, new RegExp(`['"]${op}['"]`));
+  for (const op of ['catalog', 'observe', 'read', 'preview', 'fingerprint', 'plan', 'execute', 'reconcile', 'recover', 'receipts', 'close_unknown', 'release_install', 'release_switch', 'release_rollback', 'release_reverify']) assert.match(php, new RegExp(`['"]${op}['"]`));
   assert.match(php, /before_digest/);
   assert.match(php, /resultIdentity/);
   assert.match(php, /unknown/);
@@ -28,6 +29,10 @@ test('release contract separates publication from verification and auth', () => 
   assert.equal(manifest.verification, 'not implied by publication; independent reverify required');
   assert.match(manifest.auth, /CSRF/); assert.match(manifest.rollback, /previous identity/);
   assert.match(manager, /release_install/); assert.match(manager, /release_rollback/); assert.match(php, /RELEASE_ARTIFACT_CHANGED/);
+});
+test('native UI covers read/review/execute/reconcile continuity without a hidden fallback', () => {
+  for (const phrase of ['Observe fixed scope', 'Read actual local bytes', 'Review selected change', 'Execute reviewed plan', 'Reconcile receipt', 'Build recovery plan', 'Discover saved receipts', 'localStorage', "fetch('./api.php',"]) assert.match(app, new RegExp(phrase.replace(/[.()]/g, '\\$&')));
+  assert.doesNotMatch(app, /synthetic|fixture/i);
 });
 test('PHP syntax check is reported as an environment result', () => {
   try { execFileSync('php', ['-l', path.join(root, 'private/native.php')], { encoding: 'utf8' }); assert.ok(true); }
