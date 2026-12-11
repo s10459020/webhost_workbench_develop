@@ -3,7 +3,7 @@
   "version": "1",
   "stage": "C02",
   "delivery_id": "WHW-R13-NATIVE-B01-C01",
-  "source_commit": "83340ab",
+  "source_commit": "8fae468",
   "observed_at": "2026-12-11",
   "workspace": ".whw-work/r13-native-b01-c01-run-20261211-01",
   "implementation": {
@@ -19,6 +19,7 @@
     "claims": [
       "v1 and v2 are distinct tracked adapter implementations",
       "both recovery oracles return the reviewed recovery target bytes",
+      "duplicate whw_operation_status declaration removed from source and dist after independent C01 review",
       "release install, switch, rollback and reverify carry generation and runtime identity",
       "Ed25519 signatures cover normalized manifests and adapter hashes are bound by each manifest",
       "CLI verification is profile-bound and does not authorize a different HTTP SAPI"
@@ -44,7 +45,7 @@
       "command": "node native/r13/build.mjs; node native/r13/build.mjs",
       "status": "PASS",
       "summary": "reproducible dist build",
-      "build_identity": "9cd4030f50ecc095a97799c5eb6d9ff540307b791e54561a6189b9cdc3f91445",
+      "build_identity": "a62594e8c84456136fdb4f216a39ea91904bb52e2636b642926b2612f21c1ead",
       "asset_count": 12
     }
   ],
