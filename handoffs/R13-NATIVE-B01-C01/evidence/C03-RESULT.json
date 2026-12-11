@@ -3,7 +3,7 @@
   "version": "1",
   "stage": "C03",
   "delivery_id": "WHW-R13-NATIVE-B01-C01",
-  "source_commit": "8fae468",
+  "source_commit": "38a985e",
   "observed_at": "2026-12-11",
   "workspace": ".whw-work/r13-native-b01-c01-run-20261211-01",
   "implementation": {

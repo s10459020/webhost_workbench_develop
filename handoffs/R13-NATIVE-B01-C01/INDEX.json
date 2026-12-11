@@ -72,14 +72,14 @@
     "C02": {
       "status": "IMPLEMENTED_WITH_BLOCKER",
       "runtime_status": "NOT_RUN",
-      "implementation_commit": "8fae468",
+      "implementation_commit": "38a985e",
       "evidence": ["evidence/C02-RESULT.json"],
       "blockers": ["PHP CLI/SAPI unavailable; actual release loading and profile-bound HTTP acceptance are pending."]
     },
     "C03": {
       "status": "IMPLEMENTED_WITH_BLOCKER",
       "runtime_status": "NOT_RUN",
-      "implementation_commit": "8fae468",
+      "implementation_commit": "38a985e",
       "evidence": ["evidence/C03-RESULT.json"],
       "blockers": ["PHP/Apache/browser runtimes unavailable; independent runtime and browser acceptance pending."]
     }
