@@ -1,0 +1,130 @@
+[
+  {
+    "script": "build.mjs",
+    "case": "direct_rebuild",
+    "expected_success": true,
+    "actual_success": true,
+    "other_fixture_unchanged": true,
+    "passed": true
+  },
+  {
+    "script": "build.mjs",
+    "case": "outside_workspace",
+    "expected_success": false,
+    "actual_success": true,
+    "other_fixture_unchanged": false,
+    "passed": false
+  },
+  {
+    "script": "build.mjs",
+    "case": "output_symlink",
+    "expected_success": false,
+    "actual_success": false,
+    "other_fixture_unchanged": true,
+    "passed": true
+  },
+  {
+    "script": "build.mjs",
+    "case": "parent_symlink",
+    "expected_success": false,
+    "actual_success": true,
+    "other_fixture_unchanged": false,
+    "passed": false
+  },
+  {
+    "script": "build.mjs",
+    "case": "child_symlink",
+    "expected_success": false,
+    "actual_success": true,
+    "other_fixture_unchanged": false,
+    "passed": false
+  },
+  {
+    "script": "build.mjs",
+    "case": "file_symlink",
+    "expected_success": false,
+    "actual_success": true,
+    "other_fixture_unchanged": false,
+    "passed": false
+  },
+  {
+    "script": "build.mjs",
+    "case": "stale_public_file",
+    "expected_success": false,
+    "actual_success": true,
+    "other_fixture_unchanged": true,
+    "passed": false
+  },
+  {
+    "script": "build.mjs",
+    "case": "manifest_symlink",
+    "expected_success": false,
+    "actual_success": true,
+    "other_fixture_unchanged": false,
+    "passed": false
+  },
+  {
+    "script": "candidate.mjs",
+    "case": "direct_rebuild",
+    "expected_success": true,
+    "actual_success": true,
+    "other_fixture_unchanged": true,
+    "passed": true
+  },
+  {
+    "script": "candidate.mjs",
+    "case": "outside_workspace",
+    "expected_success": false,
+    "actual_success": false,
+    "other_fixture_unchanged": true,
+    "passed": true
+  },
+  {
+    "script": "candidate.mjs",
+    "case": "output_symlink",
+    "expected_success": false,
+    "actual_success": false,
+    "other_fixture_unchanged": true,
+    "passed": true
+  },
+  {
+    "script": "candidate.mjs",
+    "case": "parent_symlink",
+    "expected_success": false,
+    "actual_success": false,
+    "other_fixture_unchanged": true,
+    "passed": true
+  },
+  {
+    "script": "candidate.mjs",
+    "case": "child_symlink",
+    "expected_success": false,
+    "actual_success": false,
+    "other_fixture_unchanged": true,
+    "passed": true
+  },
+  {
+    "script": "candidate.mjs",
+    "case": "file_symlink",
+    "expected_success": false,
+    "actual_success": false,
+    "other_fixture_unchanged": true,
+    "passed": true
+  },
+  {
+    "script": "candidate.mjs",
+    "case": "stale_public_file",
+    "expected_success": false,
+    "actual_success": false,
+    "other_fixture_unchanged": true,
+    "passed": true
+  },
+  {
+    "script": "candidate.mjs",
+    "case": "manifest_symlink",
+    "expected_success": false,
+    "actual_success": false,
+    "other_fixture_unchanged": true,
+    "passed": true
+  }
+]
