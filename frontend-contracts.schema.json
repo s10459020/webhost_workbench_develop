@@ -1,0 +1,730 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://whw.invalid/schemas/frontend-contracts.schema.json",
+  "title": "WHW Frontend Internal Contracts v1.2-candidate",
+  "description": "P0 and P1 closure candidate: local source/staging, endpoint-issued intent/auth generation, record-scoped DC07 persistence and concurrency metadata. AC01 state only; no authorization/effect authority.",
+  "$defs": {
+    "EndpointKey": {
+      "type": "object",
+      "properties": {
+        "instance": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "instance",
+        "scope"
+      ],
+      "additionalProperties": false
+    },
+    "ViewToken": {
+      "type": "object",
+      "properties": {
+        "endpoint": {
+          "$ref": "#/$defs/EndpointKey"
+        },
+        "viewEpoch": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "channel": {
+          "type": "string",
+          "minLength": 1
+        },
+        "queryGeneration": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "queryRef": {
+          "type": "string",
+          "minLength": 1
+        },
+        "authContextGeneration": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "endpoint",
+        "viewEpoch",
+        "channel",
+        "queryGeneration",
+        "queryRef",
+        "authContextGeneration"
+      ],
+      "additionalProperties": false
+    },
+    "QueryTicket": {
+      "type": "object",
+      "properties": {
+        "token": {
+          "$ref": "#/$defs/ViewToken"
+        },
+        "issuedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "requestRef": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "token",
+        "issuedAt",
+        "requestRef"
+      ],
+      "additionalProperties": false
+    },
+    "PageBinding": {
+      "type": "object",
+      "properties": {
+        "queryRef": {
+          "type": "string",
+          "minLength": 1
+        },
+        "snapshotRef": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cursor": {
+          "type": "string",
+          "minLength": 1
+        },
+        "queryGeneration": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "pageOrdinal": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "queryRef",
+        "snapshotRef",
+        "cursor",
+        "queryGeneration",
+        "pageOrdinal"
+      ],
+      "additionalProperties": false
+    },
+    "DraftView": {
+      "type": "object",
+      "properties": {
+        "draftRef": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "endpoint": {
+          "$ref": "#/$defs/EndpointKey"
+        },
+        "sourceRefs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "targetRefs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "operationRef": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reviewState": {
+          "enum": [
+            "EDITING",
+            "REVIEWING",
+            "REVIEWED",
+            "STALE",
+            "REJECTED"
+          ]
+        },
+        "savedState": {
+          "enum": [
+            "UNSAVED",
+            "SAVED",
+            "SAVE_FAILED"
+          ]
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "localSources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LocalSourceRef"
+          },
+          "minItems": 0
+        },
+        "stageRequests": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StageRequestRef"
+          },
+          "minItems": 0
+        },
+        "stagedContent": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StagedContentBinding"
+          },
+          "minItems": 0
+        },
+        "recordRevision": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "DC07 persistence concurrency revision; distinct from the draft content revision."
+        }
+      },
+      "required": [
+        "draftRef",
+        "recordRevision",
+        "revision",
+        "endpoint",
+        "sourceRefs",
+        "targetRefs",
+        "operationRef",
+        "reviewState",
+        "savedState",
+        "updatedAt",
+        "localSources",
+        "stageRequests",
+        "stagedContent"
+      ],
+      "additionalProperties": false
+    },
+    "ReviewedBinding": {
+      "type": "object",
+      "properties": {
+        "planId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "planRevision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "draftRef": {
+          "type": "string",
+          "minLength": 1
+        },
+        "draftRevision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "endpoint": {
+          "$ref": "#/$defs/EndpointKey"
+        },
+        "reviewState": {
+          "enum": [
+            "CURRENT",
+            "STALE",
+            "REJECTED"
+          ]
+        },
+        "intentId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "authContextGeneration": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "planId",
+        "planRevision",
+        "draftRef",
+        "draftRevision",
+        "endpoint",
+        "reviewState",
+        "intentId",
+        "authContextGeneration"
+      ],
+      "additionalProperties": false
+    },
+    "PendingWorkRef": {
+      "type": "object",
+      "properties": {
+        "intentId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "planId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "planRevision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "endpoint": {
+          "$ref": "#/$defs/EndpointKey"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "clientState": {
+          "enum": [
+            "REF_PERSISTED",
+            "DISPATCHING",
+            "UNCONFIRMED",
+            "LOOKUP_REQUIRED"
+          ]
+        },
+        "recordRevision": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "DC07 persistence concurrency revision for this exact (instance, scope, intentId) record."
+        }
+      },
+      "required": [
+        "intentId",
+        "recordRevision",
+        "planId",
+        "planRevision",
+        "endpoint",
+        "createdAt",
+        "clientState"
+      ],
+      "additionalProperties": false
+    },
+    "TargetFact": {
+      "type": "object",
+      "properties": {
+        "targetId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "effect": {
+          "enum": [
+            "APPLIED",
+            "NOT_APPLIED",
+            "UNKNOWN"
+          ]
+        },
+        "observationRefs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "reasonRef": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "targetId",
+        "effect",
+        "observationRefs",
+        "reasonRef"
+      ],
+      "additionalProperties": false
+    },
+    "WorkProjection": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "IN_PROGRESS"
+            },
+            "intentId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "targetFacts": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/TargetFact"
+              }
+            },
+            "observedAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "state",
+            "intentId",
+            "targetFacts",
+            "observedAt"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "RECORDED"
+            },
+            "intentId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "summary": {
+              "enum": [
+                "COMPLETED",
+                "FAILED",
+                "PARTIAL",
+                "UNKNOWN"
+              ]
+            },
+            "targetFacts": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/TargetFact"
+              },
+              "uniqueItems": true
+            },
+            "receiptRevision": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "state",
+            "intentId",
+            "summary",
+            "targetFacts",
+            "receiptRevision"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "UNRESOLVED"
+            },
+            "intentId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "targetFacts": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/TargetFact"
+              }
+            },
+            "observedAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "knownTargetFacts": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/TargetFact"
+              }
+            },
+            "unresolvedReasonRef": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "state",
+            "intentId",
+            "knownTargetFacts",
+            "unresolvedReasonRef",
+            "observedAt"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "UIMessage": {
+      "type": "object",
+      "properties": {
+        "severity": {
+          "enum": [
+            "INFO",
+            "NOTICE",
+            "WARNING",
+            "ERROR"
+          ]
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nextSafeAction": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "liveAnnouncement": {
+          "enum": [
+            "POLITE",
+            "ASSERTIVE",
+            "NONE"
+          ]
+        }
+      },
+      "required": [
+        "severity",
+        "code",
+        "subject",
+        "text",
+        "nextSafeAction",
+        "liveAnnouncement"
+      ],
+      "additionalProperties": false
+    },
+    "WorkspaceSnapshot": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "const": "2"
+        },
+        "drafts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DraftView"
+          }
+        },
+        "selectionRefs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "pendingWorkRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PendingWorkRef"
+          }
+        },
+        "savedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "drafts",
+        "selectionRefs",
+        "pendingWorkRefs",
+        "savedAt"
+      ],
+      "additionalProperties": false,
+      "description": "Aggregate read/export projection only. It is not a DC07 atomic write unit; implementations persist DraftView and PendingWorkRef records independently by stable key and recordRevision."
+    },
+    "LocalSourceRef": {
+      "type": "object",
+      "properties": {
+        "sourceRef": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "relativePath": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "length": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "lastModifiedMs": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "mediaType": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "selectionState": {
+          "enum": [
+            "SELECTED",
+            "RESELECT_REQUIRED",
+            "CHANGED",
+            "UNREADABLE"
+          ]
+        },
+        "selectedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "sourceRef",
+        "name",
+        "relativePath",
+        "length",
+        "lastModifiedMs",
+        "mediaType",
+        "sha256",
+        "selectionState",
+        "selectedAt"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "selectionState": {
+                "const": "SELECTED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "StageRequestRef": {
+      "type": "object",
+      "properties": {
+        "stageRequestId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceRef": {
+          "type": "string",
+          "minLength": 1
+        },
+        "targetRef": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expectedLength": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "expectedSha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "mediaType": {
+          "type": "string",
+          "minLength": 1
+        },
+        "clientState": {
+          "enum": [
+            "READY_TO_UPLOAD",
+            "UPLOADING",
+            "UNCONFIRMED"
+          ]
+        }
+      },
+      "required": [
+        "stageRequestId",
+        "sourceRef",
+        "targetRef",
+        "expectedLength",
+        "expectedSha256",
+        "mediaType",
+        "clientState"
+      ],
+      "additionalProperties": false
+    },
+    "StagedContentBinding": {
+      "type": "object",
+      "properties": {
+        "stageRequestId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceRef": {
+          "type": "string",
+          "minLength": 1
+        },
+        "targetRef": {
+          "type": "string",
+          "minLength": 1
+        },
+        "contentRef": {
+          "type": "string",
+          "minLength": 1
+        },
+        "length": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "mediaType": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "stageRequestId",
+        "sourceRef",
+        "targetRef",
+        "contentRef",
+        "length",
+        "sha256",
+        "mediaType"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

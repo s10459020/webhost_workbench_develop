@@ -1,0 +1,681 @@
+{
+  "document": "WHW-SDD-FE",
+  "version": "1.2-candidate",
+  "validatedAt": "2026-12-12T14:45:42.789888+00:00",
+  "scope": "static document/schema/model/traceability checks only; no browser or product execution",
+  "passed": 134,
+  "total": 134,
+  "failed": [],
+  "cases": [
+    {
+      "name": "frontend JSON Schema is Draft 2020-12 valid",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "ViewToken valid",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "ViewToken rejects missing scope",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "PageBinding valid",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "PageBinding rejects missing snapshot binding",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "DraftView valid",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "DraftView rejects duplicate target refs",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "DraftView requires independent DC07 recordRevision",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "ReviewedBinding valid",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "ReviewedBinding semantic binding matches draft",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "ReviewedBinding semantic mismatch rejected",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "PendingWorkRef valid",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "PendingWorkRef rejects credential field",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "PendingWorkRef requires independent DC07 recordRevision",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "DC07 distinct PendingWorkRef keys persist independently",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "DC07 stale same-key revision conflicts without overwrite",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "DC07 current same-key revision advances atomically",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "WorkspaceSnapshot is schema v2 aggregate projection",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "WorkProjection UNRESOLVED valid",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "WorkProjection RECORDED valid",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "WorkProjection IN_PROGRESS valid",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "WorkProjection rejects client-only UNCONFIRMED",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "WorkProjection permits work-level unresolved without target enumeration",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UIMessage valid",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "UIMessage rejects empty text",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "A-B-A old epoch response rejected",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Current response accepted",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Page append requires matching query/snapshot/generation",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Stale page append rejected after query change",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Submit requires durable reference before dispatch",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Storage failure path blocks dispatch",
+      "pass": true,
+      "detail": "specified in SDD-FE §5.4; static rule check"
+    },
+    {
+      "name": "No blind resend on UNCONFIRMED",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "M09 SVG exists",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "M09 SVG is well-formed XML",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "M09 model referenced by SDD-FE",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "M10 SVG exists",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "M10 SVG is well-formed XML",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "M10 model referenced by SDD-FE",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "M11 SVG exists",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "M11 SVG is well-formed XML",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "M11 model referenced by SDD-FE",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "M12 SVG exists",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "M12 SVG is well-formed XML",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "M12 model referenced by SDD-FE",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FE-T01 exists in structured test cases",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FE-T01 maps only to existing CK34/CK35",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FE-T01 remains NOT_RUN",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FE-T02 exists in structured test cases",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FE-T02 maps only to existing CK34/CK35",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FE-T02 remains NOT_RUN",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FE-T03 exists in structured test cases",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FE-T03 maps only to existing CK34/CK35",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FE-T03 remains NOT_RUN",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FE-T04 exists in structured test cases",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FE-T04 maps only to existing CK34/CK35",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FE-T04 remains NOT_RUN",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FE-T05 exists in structured test cases",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FE-T05 maps only to existing CK34/CK35",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FE-T05 remains NOT_RUN",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FE-T06 exists in structured test cases",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FE-T06 maps only to existing CK34/CK35",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FE-T06 remains NOT_RUN",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FE-T07 exists in structured test cases",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FE-T07 maps only to existing CK34/CK35",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FE-T07 remains NOT_RUN",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FE-T08 exists in structured test cases",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FE-T08 maps only to existing CK34/CK35",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FE-T08 remains NOT_RUN",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FE-T09 exists in structured test cases",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FE-T09 maps only to existing CK34/CK35",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FE-T09 remains NOT_RUN",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FE-T10 exists in structured test cases",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FE-T10 maps only to existing CK34/CK35",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FE-T10 remains NOT_RUN",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FE-T11 exists in structured test cases",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FE-T11 maps only to existing CK34/CK35",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FE-T11 remains NOT_RUN",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FE-T12 exists in structured test cases",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FE-T12 maps only to existing CK34/CK35",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "FE-T12 remains NOT_RUN",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "model map identifies SDD-FE",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "M09 model map covers all FE-C01..12",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "M10 model map separates UNCONFIRMED and UNRESOLVED",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "M11 model map includes DC07/IC05/IC06 and endpoint",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "M12 model map maps FR09 to CK34",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "SDD references SDD-FE",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Engineering baseline indexes SDD-FE",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "V&V maps FE cases to existing CK34/CK35",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "No new Check IDs introduced by frontend test cases",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "No product test is marked PASS by SDD-FE",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "All original structured test cases retained unchanged",
+      "pass": true,
+      "detail": "13 original cases"
+    },
+    {
+      "name": "backend JSON Schema is Draft 2020-12 valid",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "LocalContentDescriptor valid",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "LocalContentDescriptor rejects path traversal field",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "ContentStageRequest valid",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "ContentStageRequest rejects missing digest",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "StagedContentRef valid",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "ComparisonRequest remote-to-remote valid",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "ComparisonRequest local-to-remote valid",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Comparison preserves exact local source descriptor",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Comparison local-source result rejects missing descriptor",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "ComparisonRequest rejects single remote without local source",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "EndpointContext requires authContextGeneration",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "EndpointContext valid with auth generation",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "EndpointContext rejects missing auth generation",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "ReviewedPlan valid with issued intent and staged content",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "ReviewedPlan rejects missing endpoint-issued intentId",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "ReviewedPlan returns endpoint-issued intentId",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "ReviewRequest binds staged content refs",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "ExecutionIntent idempotencyIdentity is endpoint-generated",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "SubmitRequest intentId comes from ReviewedPlan",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "IC03 staging route uses multipart binary",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "IC03 content read route is authorized and binary",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "IC03 staging retry is stageRequestId-bound",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "LocalSourceRef valid",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "LocalSourceRef SELECTED requires digest",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "StageRequestRef valid and persisted before upload",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "ViewToken binds authContextGeneration",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "ReviewedBinding binds intentId and auth generation",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "DraftView separates local sources, pending stages and staged refs",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Preview forbids active same-origin rendering",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Preview API is attachment/octet-stream/nosniff",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "P0 closure keeps implementation and product validation pending",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "P1-01 Work Locator counts only persisted workspace refs",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "P1-02 Native API Client same-origin and subpath contract",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "P1-02 cookie-auth unsafe requests require CSRF and fail closed",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "P1-02 V05 Connected does not share Native credentials",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "P1-03 V01 Native single-endpoint scope boundary",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "P1-03 A-B-A remains isolated context test, not V01 UI",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "P1-04 DC07 record-scoped CAS and readback contract",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "P1-04 no whole-snapshot writes or localStorage authority",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "P1-04 formal table distinguishes recordRevision from draft revision",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "V&V maps P1 cases to existing FE-T and CK only",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "P1 closure does not mark FE product tests PASS",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}

@@ -1,0 +1,1000 @@
+{
+  "scope": "static candidate-specification verification; no product tests; no full OpenAPI validator, UML metamodel, or ISO clause audit",
+  "count": 1183,
+  "passed": 1183,
+  "checks": [
+    {
+      "check": "schema metaschema Draft 2020-12",
+      "pass": true
+    },
+    {
+      "check": "all schema definitions have examples",
+      "pass": true
+    },
+    {
+      "check": "OperationRef positive",
+      "pass": true
+    },
+    {
+      "check": "OperationRef rejects unknown field",
+      "pass": true
+    },
+    {
+      "check": "OperationRef rejects missing required field",
+      "pass": true
+    },
+    {
+      "check": "PlanRef positive",
+      "pass": true
+    },
+    {
+      "check": "PlanRef rejects unknown field",
+      "pass": true
+    },
+    {
+      "check": "PlanRef rejects missing required field",
+      "pass": true
+    },
+    {
+      "check": "EndpointRef positive",
+      "pass": true
+    },
+    {
+      "check": "EndpointRef rejects unknown field",
+      "pass": true
+    },
+    {
+      "check": "EndpointRef rejects missing required field",
+      "pass": true
+    },
+    {
+      "check": "ControlRequest positive",
+      "pass": true
+    },
+    {
+      "check": "ControlRequest rejects unknown field",
+      "pass": true
+    },
+    {
+      "check": "ControlRequest rejects missing required field",
+      "pass": true
+    },
+    {
+      "check": "OperationDefinition positive",
+      "pass": true
+    },
+    {
+      "check": "OperationDefinition rejects unknown field",
+      "pass": true
+    },
+    {
+      "check": "OperationDefinition rejects missing required field",
+      "pass": true
+    },
+    {
+      "check": "Error positive",
+      "pass": true
+    },
+    {
+      "check": "Error rejects unknown field",
+      "pass": true
+    },
+    {
+      "check": "Error rejects missing required field",
+      "pass": true
+    },
+    {
+      "check": "ReviewRequest positive",
+      "pass": true
+    },
+    {
+      "check": "ReviewRequest rejects unknown field",
+      "pass": true
+    },
+    {
+      "check": "ReviewRequest rejects missing required field",
+      "pass": true
+    },
+    {
+      "check": "ReviewedPlan positive",
+      "pass": true
+    },
+    {
+      "check": "ReviewedPlan rejects unknown field",
+      "pass": true
+    },
+    {
+      "check": "ReviewedPlan rejects missing required field",
+      "pass": true
+    },
+    {
+      "check": "SubmitRequest positive",
+      "pass": true
+    },
+    {
+      "check": "SubmitRequest rejects unknown field",
+      "pass": true
+    },
+    {
+      "check": "SubmitRequest rejects missing required field",
+      "pass": true
+    },
+    {
+      "check": "ExecutionIntent positive",
+      "pass": true
+    },
+    {
+      "check": "ExecutionIntent rejects unknown field",
+      "pass": true
+    },
+    {
+      "check": "ExecutionIntent rejects missing required field",
+      "pass": true
+    },
+    {
+      "check": "TargetReceipt positive",
+      "pass": true
+    },
+    {
+      "check": "TargetReceipt rejects unknown field",
+      "pass": true
+    },
+    {
+      "check": "TargetReceipt rejects missing required field",
+      "pass": true
+    },
+    {
+      "check": "Reconciliation positive",
+      "pass": true
+    },
+    {
+      "check": "Reconciliation rejects unknown field",
+      "pass": true
+    },
+    {
+      "check": "Reconciliation rejects missing required field",
+      "pass": true
+    },
+    {
+      "check": "Evidence positive",
+      "pass": true
+    },
+    {
+      "check": "Evidence rejects unknown field",
+      "pass": true
+    },
+    {
+      "check": "Evidence rejects missing required field",
+      "pass": true
+    },
+    {
+      "check": "ResourceObservation positive",
+      "pass": true
+    },
+    {
+      "check": "ResourceObservation rejects unknown field",
+      "pass": true
+    },
+    {
+      "check": "ResourceObservation rejects missing required field",
+      "pass": true
+    },
+    {
+      "check": "ReleaseDescriptor positive",
+      "pass": true
+    },
+    {
+      "check": "ReleaseDescriptor rejects unknown field",
+      "pass": true
+    },
+    {
+      "check": "ReleaseDescriptor rejects missing required field",
+      "pass": true
+    },
+    {
+      "check": "WorkReceipt positive",
+      "pass": true
+    },
+    {
+      "check": "WorkReceipt rejects unknown field",
+      "pass": true
+    },
+    {
+      "check": "WorkReceipt rejects missing required field",
+      "pass": true
+    },
+    {
+      "check": "WorkLookup positive",
+      "pass": true
+    },
+    {
+      "check": "WorkLookup rejects unknown field",
+      "pass": true
+    },
+    {
+      "check": "WorkLookup rejects missing required field",
+      "pass": true
+    },
+    {
+      "check": "ContextRequest positive",
+      "pass": true
+    },
+    {
+      "check": "ContextRequest rejects unknown field",
+      "pass": true
+    },
+    {
+      "check": "ContextRequest rejects missing required field",
+      "pass": true
+    },
+    {
+      "check": "EndpointContext positive",
+      "pass": true
+    },
+    {
+      "check": "EndpointContext rejects unknown field",
+      "pass": true
+    },
+    {
+      "check": "EndpointContext rejects missing required field",
+      "pass": true
+    },
+    {
+      "check": "CatalogRequest positive",
+      "pass": true
+    },
+    {
+      "check": "CatalogRequest rejects unknown field",
+      "pass": true
+    },
+    {
+      "check": "CatalogRequest rejects missing required field",
+      "pass": true
+    },
+    {
+      "check": "CapabilityAssessment positive",
+      "pass": true
+    },
+    {
+      "check": "CapabilityAssessment rejects unknown field",
+      "pass": true
+    },
+    {
+      "check": "CapabilityAssessment rejects missing required field",
+      "pass": true
+    },
+    {
+      "check": "VerificationRequest positive",
+      "pass": true
+    },
+    {
+      "check": "VerificationRequest rejects unknown field",
+      "pass": true
+    },
+    {
+      "check": "VerificationRequest rejects missing required field",
+      "pass": true
+    },
+    {
+      "check": "ObservationRequest positive",
+      "pass": true
+    },
+    {
+      "check": "ObservationRequest rejects unknown field",
+      "pass": true
+    },
+    {
+      "check": "ObservationRequest rejects missing required field",
+      "pass": true
+    },
+    {
+      "check": "ComparisonRequest positive",
+      "pass": true
+    },
+    {
+      "check": "ComparisonRequest rejects unknown field",
+      "pass": true
+    },
+    {
+      "check": "ComparisonRequest rejects missing required field",
+      "pass": true
+    },
+    {
+      "check": "Comparison positive",
+      "pass": true
+    },
+    {
+      "check": "Comparison rejects unknown field",
+      "pass": true
+    },
+    {
+      "check": "Comparison rejects missing required field",
+      "pass": true
+    },
+    {
+      "check": "ReconcileRequest positive",
+      "pass": true
+    },
+    {
+      "check": "ReconcileRequest rejects unknown field",
+      "pass": true
+    },
+    {
+      "check": "ReconcileRequest rejects missing required field",
+      "pass": true
+    },
+    {
+      "check": "ReleaseReviewRequest positive",
+      "pass": true
+    },
+    {
+      "check": "ReleaseReviewRequest rejects unknown field",
+      "pass": true
+    },
+    {
+      "check": "ReleaseReviewRequest rejects missing required field",
+      "pass": true
+    },
+    {
+      "check": "ReleaseReview positive",
+      "pass": true
+    },
+    {
+      "check": "ReleaseReview rejects unknown field",
+      "pass": true
+    },
+    {
+      "check": "ReleaseReview rejects missing required field",
+      "pass": true
+    },
+    {
+      "check": "ReleaseActivationRequest positive",
+      "pass": true
+    },
+    {
+      "check": "ReleaseActivationRequest rejects unknown field",
+      "pass": true
+    },
+    {
+      "check": "ReleaseActivationRequest rejects missing required field",
+      "pass": true
+    },
+    {
+      "check": "ReleaseOutcome positive",
+      "pass": true
+    },
+    {
+      "check": "ReleaseOutcome rejects unknown field",
+      "pass": true
+    },
+    {
+      "check": "ReleaseOutcome rejects missing required field",
+      "pass": true
+    },
+    {
+      "check": "WorkspaceState positive",
+      "pass": true
+    },
+    {
+      "check": "WorkspaceState rejects unknown field",
+      "pass": true
+    },
+    {
+      "check": "WorkspaceState rejects missing required field",
+      "pass": true
+    },
+    {
+      "check": "AuthorizationRequest positive",
+      "pass": true
+    },
+    {
+      "check": "AuthorizationRequest rejects unknown field",
+      "pass": true
+    },
+    {
+      "check": "AuthorizationRequest rejects missing required field",
+      "pass": true
+    },
+    {
+      "check": "AuthorizationAssessment positive",
+      "pass": true
+    },
+    {
+      "check": "AuthorizationAssessment rejects unknown field",
+      "pass": true
+    },
+    {
+      "check": "AuthorizationAssessment rejects missing required field",
+      "pass": true
+    },
+    {
+      "check": "CommitOutcome positive",
+      "pass": true
+    },
+    {
+      "check": "CommitOutcome rejects unknown field",
+      "pass": true
+    },
+    {
+      "check": "CommitOutcome rejects missing required field",
+      "pass": true
+    },
+    {
+      "check": "BinaryContentRef positive",
+      "pass": true
+    },
+    {
+      "check": "BinaryContentRef rejects unknown field",
+      "pass": true
+    },
+    {
+      "check": "BinaryContentRef rejects missing required field",
+      "pass": true
+    },
+    {
+      "check": "LocalContentDescriptor positive",
+      "pass": true
+    },
+    {
+      "check": "LocalContentDescriptor rejects unknown field",
+      "pass": true
+    },
+    {
+      "check": "LocalContentDescriptor rejects missing required field",
+      "pass": true
+    },
+    {
+      "check": "ContentStageRequest positive",
+      "pass": true
+    },
+    {
+      "check": "ContentStageRequest rejects unknown field",
+      "pass": true
+    },
+    {
+      "check": "ContentStageRequest rejects missing required field",
+      "pass": true
+    },
+    {
+      "check": "StagedContentRef positive",
+      "pass": true
+    },
+    {
+      "check": "StagedContentRef rejects unknown field",
+      "pass": true
+    },
+    {
+      "check": "StagedContentRef rejects missing required field",
+      "pass": true
+    },
+    {
+      "check": "CapabilityCatalog positive",
+      "pass": true
+    },
+    {
+      "check": "CapabilityCatalog rejects unknown field",
+      "pass": true
+    },
+    {
+      "check": "CapabilityCatalog rejects missing required field",
+      "pass": true
+    },
+    {
+      "check": "receipt rejects invalid effect",
+      "pass": true
+    },
+    {
+      "check": "submit rejects empty identity",
+      "pass": true
+    },
+    {
+      "check": "release rejects missing tests",
+      "pass": true
+    },
+    {
+      "check": "invalid timestamp",
+      "pass": true
+    },
+    {
+      "check": "OpenAPI version/11 P0-synchronized paths/info",
+      "pass": true
+    },
+    {
+      "check": "OpenAPI reference contracts.schema.json#/$defs/ReviewRequest",
+      "pass": true
+    },
+    {
+      "check": "OpenAPI reference contracts.schema.json#/$defs/ReviewedPlan",
+      "pass": true
+    },
+    {
+      "check": "OpenAPI reference contracts.schema.json#/$defs/Error",
+      "pass": true
+    },
+    {
+      "check": "OpenAPI reference contracts.schema.json#/$defs/SubmitRequest",
+      "pass": true
+    },
+    {
+      "check": "OpenAPI reference contracts.schema.json#/$defs/WorkLookup",
+      "pass": true
+    },
+    {
+      "check": "OpenAPI reference contracts.schema.json#/$defs/Error",
+      "pass": true
+    },
+    {
+      "check": "OpenAPI reference contracts.schema.json#/$defs/WorkLookup",
+      "pass": true
+    },
+    {
+      "check": "OpenAPI reference contracts.schema.json#/$defs/Error",
+      "pass": true
+    },
+    {
+      "check": "OpenAPI reference contracts.schema.json#/$defs/ContextRequest",
+      "pass": true
+    },
+    {
+      "check": "OpenAPI reference contracts.schema.json#/$defs/EndpointContext",
+      "pass": true
+    },
+    {
+      "check": "OpenAPI reference contracts.schema.json#/$defs/Error",
+      "pass": true
+    },
+    {
+      "check": "OpenAPI reference contracts.schema.json#/$defs/CatalogRequest",
+      "pass": true
+    },
+    {
+      "check": "OpenAPI reference contracts.schema.json#/$defs/CapabilityCatalog",
+      "pass": true
+    },
+    {
+      "check": "OpenAPI reference contracts.schema.json#/$defs/Error",
+      "pass": true
+    },
+    {
+      "check": "OpenAPI reference contracts.schema.json#/$defs/VerificationRequest",
+      "pass": true
+    },
+    {
+      "check": "OpenAPI reference contracts.schema.json#/$defs/Evidence",
+      "pass": true
+    },
+    {
+      "check": "OpenAPI reference contracts.schema.json#/$defs/Error",
+      "pass": true
+    },
+    {
+      "check": "OpenAPI reference contracts.schema.json#/$defs/ObservationRequest",
+      "pass": true
+    },
+    {
+      "check": "OpenAPI reference contracts.schema.json#/$defs/ResourceObservation",
+      "pass": true
+    },
+    {
+      "check": "OpenAPI reference contracts.schema.json#/$defs/Error",
+      "pass": true
+    },
+    {
+      "check": "OpenAPI reference contracts.schema.json#/$defs/ComparisonRequest",
+      "pass": true
+    },
+    {
+      "check": "OpenAPI reference contracts.schema.json#/$defs/Comparison",
+      "pass": true
+    },
+    {
+      "check": "OpenAPI reference contracts.schema.json#/$defs/Error",
+      "pass": true
+    },
+    {
+      "check": "OpenAPI reference contracts.schema.json#/$defs/ReconcileRequest",
+      "pass": true
+    },
+    {
+      "check": "OpenAPI reference contracts.schema.json#/$defs/Reconciliation",
+      "pass": true
+    },
+    {
+      "check": "OpenAPI reference contracts.schema.json#/$defs/Error",
+      "pass": true
+    },
+    {
+      "check": "OpenAPI reference contracts.schema.json#/$defs/ContentStageRequest",
+      "pass": true
+    },
+    {
+      "check": "OpenAPI reference contracts.schema.json#/$defs/StagedContentRef",
+      "pass": true
+    },
+    {
+      "check": "OpenAPI reference contracts.schema.json#/$defs/Error",
+      "pass": true
+    },
+    {
+      "check": "OpenAPI reference contracts.schema.json#/$defs/Error",
+      "pass": true
+    },
+    {
+      "check": "OpenAPI reference contracts.schema.json#/$defs/Error",
+      "pass": true
+    },
+    {
+      "check": "OpenAPI reference contracts.schema.json#/$defs/LocalContentDescriptor",
+      "pass": true
+    },
+    {
+      "check": "OpenAPI reference contracts.schema.json#/$defs/ContentStageRequest",
+      "pass": true
+    },
+    {
+      "check": "OpenAPI reference contracts.schema.json#/$defs/StagedContentRef",
+      "pass": true
+    },
+    {
+      "check": "operation reviewWork",
+      "pass": true
+    },
+    {
+      "check": "operation submitWork",
+      "pass": true
+    },
+    {
+      "check": "operation lookupWork",
+      "pass": true
+    },
+    {
+      "check": "operation observeContext",
+      "pass": true
+    },
+    {
+      "check": "operation catalogCapabilities",
+      "pass": true
+    },
+    {
+      "check": "operation verifyCapability",
+      "pass": true
+    },
+    {
+      "check": "operation observeResources",
+      "pass": true
+    },
+    {
+      "check": "operation compareResources",
+      "pass": true
+    },
+    {
+      "check": "operation reconcileWork",
+      "pass": true
+    },
+    {
+      "check": "operation stageSelectedContent",
+      "pass": true
+    },
+    {
+      "check": "operation readResourceContent",
+      "pass": true
+    },
+    {
+      "check": "summary n=1 a=0 u=False",
+      "pass": true
+    },
+    {
+      "check": "summary n=1 a=0 u=True",
+      "pass": true
+    },
+    {
+      "check": "summary n=1 a=1 u=False",
+      "pass": true
+    },
+    {
+      "check": "summary n=1 a=1 u=True",
+      "pass": true
+    },
+    {
+      "check": "summary n=2 a=0 u=False",
+      "pass": true
+    },
+    {
+      "check": "summary n=2 a=0 u=True",
+      "pass": true
+    },
+    {
+      "check": "summary n=2 a=1 u=False",
+      "pass": true
+    },
+    {
+      "check": "summary n=2 a=1 u=True",
+      "pass": true
+    },
+    {
+      "check": "summary n=2 a=2 u=False",
+      "pass": true
+    },
+    {
+      "check": "summary n=2 a=2 u=True",
+      "pass": true
+    },
+    {
+      "check": "summary n=3 a=0 u=False",
+      "pass": true
+    },
+    {
+      "check": "summary n=3 a=0 u=True",
+      "pass": true
+    },
+    {
+      "check": "summary n=3 a=1 u=False",
+      "pass": true
+    },
+    {
+      "check": "summary n=3 a=1 u=True",
+      "pass": true
+    },
+    {
+      "check": "summary n=3 a=2 u=False",
+      "pass": true
+    },
+    {
+      "check": "summary n=3 a=2 u=True",
+      "pass": true
+    },
+    {
+      "check": "summary n=3 a=3 u=False",
+      "pass": true
+    },
+    {
+      "check": "summary n=3 a=3 u=True",
+      "pass": true
+    },
+    {
+      "check": "summary n=4 a=0 u=False",
+      "pass": true
+    },
+    {
+      "check": "summary n=4 a=0 u=True",
+      "pass": true
+    },
+    {
+      "check": "summary n=4 a=1 u=False",
+      "pass": true
+    },
+    {
+      "check": "summary n=4 a=1 u=True",
+      "pass": true
+    },
+    {
+      "check": "summary n=4 a=2 u=False",
+      "pass": true
+    },
+    {
+      "check": "summary n=4 a=2 u=True",
+      "pass": true
+    },
+    {
+      "check": "summary n=4 a=3 u=False",
+      "pass": true
+    },
+    {
+      "check": "summary n=4 a=3 u=True",
+      "pass": true
+    },
+    {
+      "check": "summary n=4 a=4 u=False",
+      "pass": true
+    },
+    {
+      "check": "summary n=4 a=4 u=True",
+      "pass": true
+    },
+    {
+      "check": "summary n=5 a=0 u=False",
+      "pass": true
+    },
+    {
+      "check": "summary n=5 a=0 u=True",
+      "pass": true
+    },
+    {
+      "check": "summary n=5 a=1 u=False",
+      "pass": true
+    },
+    {
+      "check": "summary n=5 a=1 u=True",
+      "pass": true
+    },
+    {
+      "check": "summary n=5 a=2 u=False",
+      "pass": true
+    },
+    {
+      "check": "summary n=5 a=2 u=True",
+      "pass": true
+    },
+    {
+      "check": "summary n=5 a=3 u=False",
+      "pass": true
+    },
+    {
+      "check": "summary n=5 a=3 u=True",
+      "pass": true
+    },
+    {
+      "check": "summary n=5 a=4 u=False",
+      "pass": true
+    },
+    {
+      "check": "summary n=5 a=4 u=True",
+      "pass": true
+    },
+    {
+      "check": "summary n=5 a=5 u=False",
+      "pass": true
+    },
+    {
+      "check": "summary n=5 a=5 u=True",
+      "pass": true
+    },
+    {
+      "check": "summary n=6 a=0 u=False",
+      "pass": true
+    },
+    {
+      "check": "summary n=6 a=0 u=True",
+      "pass": true
+    },
+    {
+      "check": "summary n=6 a=1 u=False",
+      "pass": true
+    },
+    {
+      "check": "summary n=6 a=1 u=True",
+      "pass": true
+    },
+    {
+      "check": "summary n=6 a=2 u=False",
+      "pass": true
+    },
+    {
+      "check": "summary n=6 a=2 u=True",
+      "pass": true
+    },
+    {
+      "check": "summary n=6 a=3 u=False",
+      "pass": true
+    },
+    {
+      "check": "summary n=6 a=3 u=True",
+      "pass": true
+    },
+    {
+      "check": "summary n=6 a=4 u=False",
+      "pass": true
+    },
+    {
+      "check": "summary n=6 a=4 u=True",
+      "pass": true
+    },
+    {
+      "check": "summary n=6 a=5 u=False",
+      "pass": true
+    },
+    {
+      "check": "summary n=6 a=5 u=True",
+      "pass": true
+    },
+    {
+      "check": "summary n=6 a=6 u=False",
+      "pass": true
+    },
+    {
+      "check": "summary n=6 a=6 u=True",
+      "pass": true
+    },
+    {
+      "check": "summary n=7 a=0 u=False",
+      "pass": true
+    },
+    {
+      "check": "summary n=7 a=0 u=True",
+      "pass": true
+    },
+    {
+      "check": "summary n=7 a=1 u=False",
+      "pass": true
+    },
+    {
+      "check": "summary n=7 a=1 u=True",
+      "pass": true
+    },
+    {
+      "check": "summary n=7 a=2 u=False",
+      "pass": true
+    },
+    {
+      "check": "summary n=7 a=2 u=True",
+      "pass": true
+    },
+    {
+      "check": "summary n=7 a=3 u=False",
+      "pass": true
+    },
+    {
+      "check": "summary n=7 a=3 u=True",
+      "pass": true
+    },
+    {
+      "check": "summary n=7 a=4 u=False",
+      "pass": true
+    },
+    {
+      "check": "summary n=7 a=4 u=True",
+      "pass": true
+    },
+    {
+      "check": "summary n=7 a=5 u=False",
+      "pass": true
+    },
+    {
+      "check": "summary n=7 a=5 u=True",
+      "pass": true
+    },
+    {
+      "check": "summary n=7 a=6 u=False",
+      "pass": true
+    },
+    {
+      "check": "summary n=7 a=6 u=True",
+      "pass": true
+    },
+    {
+      "check": "summary n=7 a=7 u=False",
+      "pass": true
+    },
+    {
+      "check": "summary n=7 a=7 u=True",
+      "pass": true
+    },
+    {
+      "check": "summary n=8 a=0 u=False",
+      "pass": true
+    },
+    {
+      "check": "summary n=8 a=0 u=True",
+      "pass": true
+    },
+    {
+      "check": "summary n=8 a=1 u=False",
+      "pass": true
+    },
+    {
+      "check": "summary n=8 a=1 u=True",
+      "pass": true
+    },
+    {
+      "check": "summary n=8 a=2 u=False",
+      "pass": true
+    },
+    {
+      "check": "summary n=8 a=2 u=True",
+      "pass": true
+    },
+    {
+      "check": "summary n=8 a=3 u=False",
+      "pass": true
+    },
+    {
+      "check": "summary n=8 a=3 u=True",
+      "pass": true
+    },
+    {
+      "check": "summary n=8 a=4 u=False",
+      "pass": true
+    },
+    {
+      "check": "summary n=8 a=4 u=True",
+      "pass": true

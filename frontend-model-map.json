@@ -1,0 +1,105 @@
+{
+  "document": "WHW-SDD-FE",
+  "version": "1.2-candidate",
+  "models": {
+    "M09": {
+      "file": "model-workbench.svg",
+      "source": "models.dot",
+      "covers": [
+        "AC01",
+        "AC02",
+        "AC03",
+        "AC04",
+        "AC05",
+        "AC06",
+        "AC07",
+        "AC08",
+        "FE-C01",
+        "FE-C02",
+        "FE-C03",
+        "FE-C04",
+        "FE-C05",
+        "FE-C06",
+        "FE-C07",
+        "FE-C08",
+        "FE-C09",
+        "FE-C10",
+        "FE-C11",
+        "FE-C12",
+        "LocalSourceRef",
+        "LocalContentDescriptor",
+        "StagedContentRef",
+        "IC03 content staging/retrieval",
+        "Work Locator saved-reference-only count",
+        "Native API Client same-origin/CSRF boundary",
+        "V01 Native endpoint scope; V05 Connected deferred"
+      ]
+    },
+    "M10": {
+      "file": "model-frontend-state.svg",
+      "source": "models.dot",
+      "covers": [
+        "View State",
+        "Query Channel",
+        "Draft/Review",
+        "Client Submission",
+        "WorkLookup",
+        "UNCONFIRMED",
+        "UNRESOLVED",
+        "authContextGeneration",
+        "LocalSourceRef",
+        "StageRequestRef",
+        "StagedContentRef",
+        "ReviewedBinding.intentId",
+        "DC07 record-scoped persistence",
+        "recordRevision compare-and-set",
+        "IndexedDB readwrite transaction",
+        "WorkspaceSnapshot is not write unit"
+      ]
+    },
+    "M11": {
+      "file": "model-submit-reconcile.svg",
+      "source": "models.dot",
+      "covers": [
+        "DC07",
+        "IC05",
+        "IC06",
+        "AC05",
+        "AC07",
+        "AC08",
+        "PendingWorkRef",
+        "IC04-issued intentId",
+        "plan revision → intentId/idempotencyIdentity"
+      ]
+    },
+    "M12": {
+      "file": "model-responsive-wireframe.svg",
+      "source": "models.dot",
+      "covers": [
+        "FR09",
+        "CK34",
+        "Source",
+        "Target",
+        "Work Summary"
+      ]
+    }
+  },
+  "frontendTestCases": [
+    "FE-T01",
+    "FE-T02",
+    "FE-T03",
+    "FE-T04",
+    "FE-T05",
+    "FE-T06",
+    "FE-T07",
+    "FE-T08",
+    "FE-T09",
+    "FE-T10",
+    "FE-T11",
+    "FE-T12"
+  ],
+  "existingChecksOnly": [
+    "CK34",
+    "CK35"
+  ]
+}
