@@ -1,0 +1,35 @@
+{
+  "delivery_id": "WHW-R13-NATIVE-B01-C02",
+  "scope": "WHW/T16",
+  "request_commit": "9959940ad9c06b46b4073e112b0f663295c0b5de",
+  "branch": "handoff/whw-r13-native-b01-c02",
+  "base_commit": "d354005d63434085236a7236320bd9b31aef5188",
+  "previous_delivery": {
+    "id": "WHW-R13-NATIVE-B01-C01",
+    "run_id": "r13-native-b01-c01-run-20261211-01",
+    "ref": "d354005d63434085236a7236320bd9b31aef5188",
+    "path": "handoffs/R13-NATIVE-B01-C01/INDEX.json",
+    "acceptance": "CHANGES_REQUIRED"
+  },
+  "execution_state": "READY_NOT_STARTED",
+  "run_id": null,
+  "start_ack": null,
+  "stages": {
+    "FIX": {
+      "status": "PENDING",
+      "runtime_status": "NOT_RUN",
+      "implementation_commit": null,
+      "evidence": [],
+      "blockers": []
+    },
+    "VERIFY": {
+      "status": "PENDING",
+      "runtime_status": "NOT_RUN",
+      "implementation_commit": null,
+      "evidence": [],
+      "blockers": []
+    }
+  },
+  "research_readback": null,
+  "research_acceptance": null
+}
