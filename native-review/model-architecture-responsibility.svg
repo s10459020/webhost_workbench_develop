@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+<title id="title">M02-A WHW 主要責任分組</title><desc id="desc">工作台負責草稿選擇比較與呈現；Native 後端負責環境、能力、資源、工作執行與能力成長；適配器和基礎設施提供技術支撐；外部資源由原系統持有資料。</desc>
+<style>
+text{font-family:"Noto Sans CJK TC","Noto Sans",sans-serif;fill:#20384b}
+.title{font-size:27px;font-weight:750} .subtitle{font-size:15px;fill:#52697a}
+.label{font-size:18px;font-weight:750} .body{font-size:15px} .small{font-size:13px;fill:#52697a}
+.lane{fill:#f5f8fb;stroke:#d6e0e8;stroke-width:1.5} .box{fill:#fff;stroke:#7894a9;stroke-width:2}
+.blue{fill:#eaf2f8;stroke:#6e96b3;stroke-width:2} .green{fill:#eaf5ef;stroke:#6fa489;stroke-width:2}
+.amber{fill:#fff6e2;stroke:#d2b36b;stroke-width:2} .red{fill:#fff0ef;stroke:#c98b85;stroke-width:2}
+.arrow{stroke:#557d9c;stroke-width:2.6;fill:none;marker-end:url(#arrow)}
+.dash{stroke-dasharray:7 6} .chip{fill:#edf2f6;stroke:#d6e0e8} .white{fill:#fff}
+</style>
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#557d9c"/></marker></defs>
+<text x="40" y="48" class="title">M02-A｜WHW 的主要責任如何分組？</text>
+<text x="40" y="78" class="subtitle">先看誰負責什麼，再看責任之間如何依賴；這些是邏輯責任，不是八個獨立服務。</text>
+<rect x="35" y="115" width="220" height="500" rx="14" class="lane"/>
+<text x="145" y="150" text-anchor="middle" class="label">使用者操作</text>
+<rect x="58" y="185" width="174" height="100" rx="10" class="blue"/>
+<text x="145" y="220" text-anchor="middle" class="label">工作台</text><text x="145" y="247" text-anchor="middle" class="small">草稿、選擇、比較</text><text x="145" y="267" text-anchor="middle" class="small">呈現與工作接續</text>
+<text x="145" y="330" text-anchor="middle" class="small">AC01｜互動責任</text>
+<rect x="290" y="115" width="590" height="500" rx="14" class="lane"/>
+<text x="585" y="150" text-anchor="middle" class="label">Native 後端的領域責任</text>
+<rect x="325" y="185" width="235" height="105" rx="10" class="box"/>
+<text x="442" y="218" text-anchor="middle" class="label">環境資訊</text><text x="442" y="245" text-anchor="middle" class="small">端點、執行環境、限制</text><text x="442" y="267" text-anchor="middle" class="small">未知與觀測來源</text>
+<rect x="610" y="185" width="235" height="105" rx="10" class="box"/>
+<text x="727" y="218" text-anchor="middle" class="label">能力判斷</text><text x="727" y="245" text-anchor="middle" class="small">操作描述、實作、證據</text><text x="727" y="267" text-anchor="middle" class="small">目前是否適用</text>
+<rect x="325" y="330" width="235" height="105" rx="10" class="box"/>
+<text x="442" y="363" text-anchor="middle" class="label">資源觀測</text><text x="442" y="390" text-anchor="middle" class="small">有界清冊、比較與差異</text><text x="442" y="412" text-anchor="middle" class="small">不擁有外部資源</text>
+<rect x="610" y="330" width="235" height="105" rx="10" class="green"/>
+<text x="727" y="363" text-anchor="middle" class="label">工作執行</text><text x="727" y="390" text-anchor="middle" class="small">審查計畫、執行意圖</text><text x="727" y="412" text-anchor="middle" class="small">逐目標結果與恢復</text>
+<rect x="467" y="480" width="235" height="95" rx="10" class="amber"/>
+<text x="584" y="512" text-anchor="middle" class="label">能力成長</text><text x="584" y="539" text-anchor="middle" class="small">缺口、實作、驗證、發布</text><text x="584" y="559" text-anchor="middle" class="small">回退與重新適用性判斷</text>
+<path d="M255 235 H320" class="arrow"/>
+<path d="M560 235 H605 M442 290 V325 M727 290 V325 M560 382 H605 M727 435 V475" class="arrow"/>
+<rect x="915" y="115" width="250" height="500" rx="14" class="lane"/>
+<text x="1040" y="150" text-anchor="middle" class="label">技術支撐與外部世界</text>
+<rect x="950" y="205" width="180" height="110" rx="10" class="blue"/>
+<text x="1040" y="240" text-anchor="middle" class="label">適配器</text><text x="1040" y="267" text-anchor="middle" class="small">把原生操作接上來</text><text x="1040" y="289" text-anchor="middle" class="small">不決定產品政策</text>
+<rect x="950" y="355" width="180" height="100" rx="10" class="blue"/>
+<text x="1040" y="390" text-anchor="middle" class="label">基礎支撐</text><text x="1040" y="417" text-anchor="middle" class="small">身份、授權、保存、通訊</text><text x="1040" y="439" text-anchor="middle" class="small">不決定領域語意</text>
+<rect x="950" y="500" width="180" height="80" rx="10" class="amber"/>
+<text x="1040" y="532" text-anchor="middle" class="label">外部資源</text><text x="1040" y="557" text-anchor="middle" class="small">由原系統持有資料</text>
+<path d="M845 235 H945 M845 382 H945 M845 525 H900 V410 H945" class="arrow"/>
+<text x="40" y="660" class="small">AC01–AC08 是責任識別；邏輯分組不等於程序、服務、路由或資料表。</text>
+</svg>
