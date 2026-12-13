@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+<title id="title">M03-A Native 部署拓撲</title><desc id="desc">使用者瀏覽器連至既有 Hosting 提供的 Web Server 和 WHW 後端；私有保存區位於 Web root 之外；後端經具名適配器連接外部目標系統；Preview 隔離；本地草稿不是離線工作。</desc>
+<style>
+text{font-family:"Noto Sans CJK TC","Noto Sans",sans-serif;fill:#20384b}
+.title{font-size:27px;font-weight:750} .subtitle{font-size:15px;fill:#52697a}
+.label{font-size:18px;font-weight:750} .body{font-size:15px} .small{font-size:13px;fill:#52697a}
+.lane{fill:#f5f8fb;stroke:#d6e0e8;stroke-width:1.5} .box{fill:#fff;stroke:#7894a9;stroke-width:2}
+.blue{fill:#eaf2f8;stroke:#6e96b3;stroke-width:2} .green{fill:#eaf5ef;stroke:#6fa489;stroke-width:2}
+.amber{fill:#fff6e2;stroke:#d2b36b;stroke-width:2} .red{fill:#fff0ef;stroke:#c98b85;stroke-width:2}
+.arrow{stroke:#557d9c;stroke-width:2.6;fill:none;marker-end:url(#arrow)}
+.dash{stroke-dasharray:7 6} .chip{fill:#edf2f6;stroke:#d6e0e8} .white{fill:#fff}
+</style>
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#557d9c"/></marker></defs>
+<text x="40" y="48" class="title">M03-A｜WHW 部署在哪裡？資料如何進出？</text>
+<text x="40" y="78" class="subtitle">Native-only 是本輪審查候選：WHW 使用既有 Hosting，不負責建立 Hosting。</text>
+<rect x="35" y="120" width="300" height="475" rx="14" class="lane"/>
+<text x="185" y="155" text-anchor="middle" class="label">使用者瀏覽器</text>
+<rect x="70" y="190" width="230" height="80" rx="10" class="blue"/><text x="185" y="222" text-anchor="middle" class="label">WHW 工作台</text><text x="185" y="247" text-anchor="middle" class="small">同源網頁與互動</text>
+<rect x="70" y="315" width="230" height="95" rx="10" class="amber"/><text x="185" y="348" text-anchor="middle" class="label">本地工作資料</text><text x="185" y="374" text-anchor="middle" class="small">草稿、工作定位引用</text><text x="185" y="394" text-anchor="middle" class="small">IndexedDB 候選；非端點權威</text>
+<text x="185" y="470" text-anchor="middle" class="small">失去連線可保存／接續</text><text x="185" y="491" text-anchor="middle" class="small">不能離線執行或提交</text>
+<rect x="390" y="120" width="455" height="475" rx="14" class="blue"/>
+<text x="617" y="155" text-anchor="middle" class="label">既有 Web Hosting（部署前提）</text>
+<rect x="435" y="190" width="365" height="70" rx="10" class="box"/><text x="617" y="220" text-anchor="middle" class="label">既有 Web Server</text><text x="617" y="243" text-anchor="middle" class="small">提供 HTTP／HTTPS；由 Hosting 提供</text>
+<rect x="435" y="290" width="365" height="80" rx="10" class="box"/><text x="617" y="322" text-anchor="middle" class="label">WHW Native 後端</text><text x="617" y="347" text-anchor="middle" class="small">同源 API、領域責任與受控操作</text>
+<rect x="435" y="400" width="365" height="70" rx="10" class="amber"/><text x="617" y="430" text-anchor="middle" class="label">私有保存區</text><text x="617" y="453" text-anchor="middle" class="small">工作紀錄、證據、回執、發布資料</text>
+<rect x="435" y="500" width="365" height="65" rx="10" class="red"/><text x="617" y="528" text-anchor="middle" class="label">隔離 Preview</text><text x="617" y="550" text-anchor="middle" class="small">不含真實私有資料或憑證</text>
+<path d="M300 230 H430 M300 360 H360 V330 H430 M617 260 V285 M617 370 V395" class="arrow"/>
+<rect x="900" y="190" width="265" height="330" rx="14" class="lane"/>
+<text x="1032" y="225" text-anchor="middle" class="label">外部目標系統</text>
+<rect x="935" y="265" width="195" height="80" rx="10" class="green"/><text x="1032" y="298" text-anchor="middle" class="label">具名適配器</text><text x="1032" y="323" text-anchor="middle" class="small">依操作契約連接</text>
+<rect x="935" y="390" width="195" height="85" rx="10" class="box"/><text x="1032" y="423" text-anchor="middle" class="label">FTP／資料庫／服務</text><text x="1032" y="449" text-anchor="middle" class="small">各自保有資料權威</text>
+<path d="M800 330 H930 M1032 350 V385" class="arrow"/>
+<text x="40" y="640" class="small">邏輯責任不等於部署單位。實際 Runtime、目錄、資料庫與認證方式仍待選型及實證；WHW 不代替 Hosting。</text>
+</svg>
