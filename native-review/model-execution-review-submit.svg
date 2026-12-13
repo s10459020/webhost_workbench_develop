@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-labelledby="t d">
+<title id="t">M06-A 審查、提交與執行權建立</title><desc id="d">由使用者選定目標與預期效果，工作台提交審查，Native 端點保存不可變 ReviewedPlan 並簽發 intentId。工作台先將 PendingWorkRef 保存至本地 DC07，成功後才送出 IC05。端點重新核對授權、版本、作用範圍與目標條件，原子消費審查版本並保存唯一執行意圖，最後才允許嘗試目標效果。保存定位失敗或前置條件不符時，不產生目標效果。</desc>
+<style>text{font-family:"Noto Sans CJK TC","Noto Sans",sans-serif;fill:#20384b}.lane{fill:#f5f8fb;stroke:#d6e0e8}.node{fill:#fff;stroke:#7894a9;stroke-width:2}.blue{fill:#eaf2f8;stroke:#6e96b3}.green{fill:#eaf5ef;stroke:#6fa489}.amber{fill:#fff6e2;stroke:#d2b36b}.red{fill:#fff0ef;stroke:#c98b85}.title{font-size:25px;font-weight:750}.label{font-size:17px;font-weight:700}.small{font-size:14px;fill:#52697a}.laneLabel{font-size:16px;font-weight:700;fill:#456176}.arrow{stroke:#557d9c;stroke-width:3;fill:none;marker-end:url(#a)}.dash{stroke-dasharray:7 6}</style>
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#557d9c"/></marker></defs>
+<text x="40" y="48" class="title">M06-A｜從審查到取得唯一執行權</text>
+<text x="40" y="78" class="small">重點：審查只建立可執行計畫；保存 intent 與取得執行權，才進入效果階段。</text>
+<rect x="24" y="105" width="1152" height="116" rx="12" class="lane"/><rect x="24" y="230" width="1152" height="116" rx="12" class="lane"/><rect x="24" y="355" width="1152" height="160" rx="12" class="lane"/><rect x="24" y="524" width="1152" height="110" rx="12" class="lane"/>
+<text x="42" y="132" class="laneLabel">使用者</text><text x="42" y="257" class="laneLabel">工作台</text><text x="42" y="382" class="laneLabel">Native 端點</text><text x="42" y="551" class="laneLabel">目標資源</text>
+<rect x="155" y="145" width="190" height="58" rx="9" class="node"/><text x="250" y="169" text-anchor="middle" class="label">確認目標與效果</text><text x="250" y="190" text-anchor="middle" class="small">檢視內容、限制與風險</text>
+<rect x="405" y="267" width="190" height="58" rx="9" class="blue"/><text x="500" y="291" text-anchor="middle" class="label">IC04 審查請求</text><text x="500" y="312" text-anchor="middle" class="small">提交草稿 revision</text>
+<rect x="655" y="393" width="220" height="72" rx="9" class="blue"/><text x="765" y="420" text-anchor="middle" class="label">保存 ReviewedPlan</text><text x="765" y="444" text-anchor="middle" class="small">回傳端點簽發 intentId</text>
+<rect x="925" y="267" width="220" height="58" rx="9" class="amber"/><text x="1035" y="291" text-anchor="middle" class="label">保存 PendingWorkRef</text><text x="1035" y="312" text-anchor="middle" class="small">DC07；必須先成功</text>
+<rect x="925" y="393" width="220" height="72" rx="9" class="green"/><text x="1035" y="420" text-anchor="middle" class="label">IC05 原子提交</text><text x="1035" y="444" text-anchor="middle" class="small">核對條件、消費 review、保存 intent</text>
+<rect x="925" y="557" width="220" height="52" rx="9" class="green"/><text x="1035" y="579" text-anchor="middle" class="label">才可嘗試效果</text><text x="1035" y="598" text-anchor="middle" class="small">外部資源操作</text>
+<path d="M345 174 H375 V296 H400" class="arrow"/><path d="M595 296 H625 V429 H650" class="arrow"/><path d="M875 429 H900 V296 H920" class="arrow"/><path d="M1035 325 V388" class="arrow"/><path d="M1035 465 V552" class="arrow"/>
+<rect x="655" y="470" width="220" height="36" rx="7" class="red"/><text x="765" y="493" text-anchor="middle" class="small">條件不符 → 拒絕，不產生效果</text>
+<path d="M765 465 V468" class="arrow"/>
+<rect x="405" y="185" width="190" height="36" rx="7" class="red"/><text x="500" y="208" text-anchor="middle" class="small">定位保存失敗：不得呼叫 IC05</text>
+<path d="M925 267 H900 V203 H600" class="arrow dash"/>
+<text x="40" y="670" class="small">端點原子性只涵蓋端點自身權威資料，不代表外部資源也參與同一交易。</text>
+</svg>
