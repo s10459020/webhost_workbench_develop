@@ -1,6 +1,6 @@
 # WHW｜軟體工程文件入口與資訊權威
 
-文件規範化版 6 · 2026-12-12。依 SoftwareEngineering SE-I01–10 及使用者指定的文件審查方式整理。此為工程導航，不重複定義產品規格或完成狀態。當前為架構工程／文件人工大審查準備；文件重構不代表設計核可、產品驗收或實作授權。正式實作及 C02 暫停。R13 RC4 產品方向、R14 3A/5TG、4 Task/11 Check、3 依賴及全部義務保持，當前新產品成果認列 0%。
+文件規範化版 7 · 2026-12-13。依 SoftwareEngineering SE-I01–10 及使用者指定的文件審查方式整理。此為工程導航，不重複定義產品規格或完成狀態。當前為架構工程／文件人工大審查準備；文件重構不代表設計核可、產品驗收或實作授權。正式實作及 C02 暫停。R13 RC4 產品方向、R14 3A/5TG、4 Task/11 Check、3 依賴及全部義務保持，當前新產品成果認列 0%。Repository 與審查網站狀態依 2026-12-13 GitHub 讀回更新；Pages 實際部署仍未確認。
 
 ## 1. 現行工程原件
 
@@ -38,7 +38,7 @@ Context 置於 SRS §1，決策與風險置於 SAD，不為 I01–10 一對一�
 
 以公開標準範圍進行必要裁剪，不聲稱認證或逐條合規。ISO/IEC/IEEE [15289:2019](https://www.iso.org/standard/74909.html)（資訊項目）、[29148:2018](https://www.iso.org/standard/72089.html)（需求）、[42010:2022](https://www.iso.org/standard/74393.html)（架構視點/模型）、IEEE [1016-2009](https://standards.ieee.org/ieee/1016/4502/)（已 inactive-reserved，僅歷史設計參考）、IEEE [1012-2024](https://standards.ieee.org/ieee/1012/7324/) 與 ISO/IEC/IEEE [29119-3:2021](https://www.iso.org/standard/79429.html)（V&V、測試文件）；[JSON Schema 2020-12](https://json-schema.org/draft/2020-12/) 與 [OpenAPI 3.1](https://spec.openapis.org/oas/) 為契約文法。圖形採 Graphviz DOT、明示模型種類及符號，借鑑 UML 狀態/活動/領域概念，不聲稱符合 OMG UML 2.5.1 metamodel 或 XMI。完整付費標準條文未取得，僅公開範圍對照。
 
-模型來源 [models.dot](models.dot) 為八個命名 digraph，對應原件 M01–08；SVG 是可重建呈現，不單獨裁決設計。機器規格及決策表由 SDD §5/7 維護；驗證案例與檢查原件由 V&V §4/7 維護。具體候選及未決不升級為產品核可。若模型與文字有實質差異，先定位原核可權威與待審設計，不讓圖或 schema 默默取代；同步受影響模型與原件，重跑必要靜態檢查。未新增 Task、Check、正式實作或發布授權。
+模型來源 [models.dot](models.dot) 為十二個命名 digraph，對應 M01–M12；12 個 SVG 是可重建呈現，不單獨裁決設計。2026-12-13 已逐一比對 Library 與 `gh-pages` 的 12 個 SVG，內容一致；`models.dot` 亦一致。機器規格及決策表由 SDD §5/7 維護；驗證案例與檢查原件由 V&V §4/7 維護。具體候選及未決不升級為產品核可。若模型與文字有實質差異，先定位原核可權威與待審設計，不讓圖或 schema 默默取代；同步受影響模型與原件，重跑必要靜態檢查。未新增 Task、Check、正式實作或發布授權。
 
 規範化版 3：SDD §7.2–7.3 承接 10 個 IC 的可解析映射、IC01–06 代表 HTTP 候選、跨物件關聯約束；V&V §7.1 承接靜態反例。候選 route、四態命名、a=n 且未決的總結、具體領域操作、認證、儲存及可信發布方式仍待審定；不因靜態驗證核可。
 
@@ -62,8 +62,21 @@ SDD-FE 以 [WCAG 2.2](https://www.w3.org/TR/WCAG22/) AA 作為設計目標候選
 
 - Library `/WHW/` 是正式專案規劃、產品方向、工程文件及正式裁決的權威；本文件是導航。
 - GitHub `s10459020/webhost_workbench_develop` 保存程式碼、固定工程交付、測試及證據；`main` 仍是 SHV 時期快照，不是現行 WHW 架構或發布來源。
-- `handoff/*` 只對應各自固定交付；`research/*` 保存研究資產；目前尚無正式產品整合分支或 PR。
+- `handoff/*` 只對應各自固定交付；`research/*` 保存研究資產；`gh-pages` 保存獨立審查網站靜態輸出，不是產品整合或發布分支。
+- 2026-12-13 讀回 Repository 共 18 個分支、0 個 Pull Request；仍無正式產品整合分支或核定產品發布分支。
+- `gh-pages` 最新讀回 HEAD 為 `cc942217c6ab026f41ddb96241841b7969f9f1a5`（2026-12-13 04:32:07 UTC）。五份核心文件與 Library 內容一致（僅有尾端換行差異），12 個 SVG 與 `models.dot` 亦與 Library 一致。
+- `gh-pages` 有 `.nojekyll`，未找到 `CNAME` 或 Repository 內的 Pages workflow；但 GitHub Pages 可透過 Repository 設定指定分支來源，因此這些檔案狀態不足以判定 Pages 已啟用或未啟用。實際 Pages 設定、部署狀態及可訪問網址尚未確認。
 - R13 RC4 產品方向有效，但目前仍在架構工程及人工大審查準備；正式產品實作與 C02 啟動暫停。
-- GitHub Pages 尚未發布，資格、既有網站及部署來源仍須確認；公開展示不得取代 Library 或固定 Git 原件。
 
-本節及 repository-governance.md 僅整理資訊權威與路由，不變更產品決策、Task／Check、固定交付、實作或發布授權。
+本節及 repository-governance.md 僅整理資訊權威與路由，不變更產品決策、Task／Check、固定交付、實作、Repository 權限、Pages 設定或發布授權。
+
+## 10. 審查網站靜態同步與驗收邊界
+
+- `gh-pages` 目前包含 `index.html`、`document.html`、`reading-guide.html`、`terminology.html`、`models.html`、`evidence.html` 與 `site.css`。
+- 五份核心 Markdown 文件已逐份比對 Library 正式原件；忽略尾端換行差異後內容一致。Markdown 表格使用 GFM 表格語法，CSS 設有容器橫向捲動；文件圖片引用均指向已存在的 SVG。
+- M01–M12 模型頁映射 12 個 SVG；12 個 SVG 均有 SVG 根節點、結尾標籤、viewBox 與文字內容，未發現 script 或外部資源引用；與 Library 對照內容一致。
+- 文件頁使用 Marked 15.0.7 與 DOMPurify 3.2.6 的 jsDelivr CDN 載入 Markdown。若 CDN 無法載入，原件渲染仍可能失敗；目前沒有瀏覽器實機證據可判定 CDN 載入、表格排版、SVG 視覺、下載及窄螢幕行為均正常。
+- 部分文件引用的研究原件、測試程式及機器契約未納入公開網站白名單，閱讀器會停用這些未公開參照；此不等於原件不存在，也不應擅自將全部 Library 資產公開。
+- 本次只完成 Git 原件、檔案存在性、內容同步及靜態結構核對；瀏覽器實際渲染、Pages 部署與公開 URL 驗收仍未完成。
+
+網站是經選擇的審查投影，不是 Library 權威、產品部署或產品驗收證據。
