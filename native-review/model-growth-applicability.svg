@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" role="img" aria-labelledby="title desc">
+<title id="title">M07-B 能力適用性與授權判斷</title><desc id="desc">分開環境支援、適配實作、驗證證據、目前適用性及每次執行前的授權判斷，說明證據如何重用與重驗。</desc>
+<style>
+text{font-family:"Noto Sans CJK TC","Noto Sans",sans-serif;fill:#20384b}
+.title{font-size:27px;font-weight:750} .subtitle{font-size:15px;fill:#52697a}
+.label{font-size:18px;font-weight:750} .body{font-size:15px} .small{font-size:13px;fill:#52697a}
+.lane{fill:#f5f8fb;stroke:#d6e0e8;stroke-width:1.5} .box{fill:#fff;stroke:#7894a9;stroke-width:2}
+.blue{fill:#eaf2f8;stroke:#6e96b3;stroke-width:2} .green{fill:#eaf5ef;stroke:#6fa489;stroke-width:2}
+.amber{fill:#fff6e2;stroke:#d2b36b;stroke-width:2} .red{fill:#fff0ef;stroke:#c98b85;stroke-width:2}
+.arrow{stroke:#557d9c;stroke-width:2.6;fill:none;marker-end:url(#arrow)}
+.dash{stroke-dasharray:7 6} .chip{fill:#edf2f6;stroke:#d6e0e8} .white{fill:#fff}
+</style>
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#557d9c"/></marker></defs>
+<text x="40" y="48" class="title">M07-B｜有能力、有實作、有證據，仍不等於現在可執行</text>
+<text x="40" y="78" class="subtitle">四個技術判斷與一次授權判斷必須分開；資訊不足時保留未知。</text>
+<rect x="40" y="125" width="250" height="125" rx="11" class="box"/><text x="165" y="163" text-anchor="middle" class="label">環境支援條件</text><text x="165" y="193" text-anchor="middle" class="small">目前 runtime／build</text><text x="165" y="217" text-anchor="middle" class="small">作用範圍與必要設定</text>
+<rect x="330" y="125" width="250" height="125" rx="11" class="box"/><text x="455" y="163" text-anchor="middle" class="label">適配實作存在</text><text x="455" y="193" text-anchor="middle" class="small">AD 與活動發布版本</text><text x="455" y="217" text-anchor="middle" class="small">完整依賴及限制</text>
+<rect x="620" y="125" width="250" height="125" rx="11" class="box"/><text x="745" y="163" text-anchor="middle" class="label">有驗證證據</text><text x="745" y="193" text-anchor="middle" class="small">OP／AD／build／scope</text><text x="745" y="217" text-anchor="middle" class="small">獨立 oracle 與來源</text>
+<rect x="910" y="125" width="250" height="125" rx="11" class="amber"/><text x="1035" y="163" text-anchor="middle" class="label">目前適用性</text><text x="1035" y="193" text-anchor="middle" class="small">目前條件與歷史證據比較</text><text x="1035" y="217" text-anchor="middle" class="small">相符／不符／未知</text>
+<path d="M290 187 H325 M580 187 H615 M870 187 H905" class="arrow"/>
+<rect x="105" y="330" width="300" height="100" rx="10" class="green"/><text x="255" y="365" text-anchor="middle" class="label">技術上可適用</text><text x="255" y="394" text-anchor="middle" class="small">條件相符、實作存在、證據有效</text>
+<rect x="450" y="330" width="300" height="100" rx="10" class="amber"/><text x="600" y="365" text-anchor="middle" class="label">待適配／需重驗</text><text x="600" y="394" text-anchor="middle" class="small">已知支援但缺實作，或證據不符</text>
+<rect x="795" y="330" width="300" height="100" rx="10" class="red"/><text x="945" y="365" text-anchor="middle" class="label">未知／技術不適用</text><text x="945" y="394" text-anchor="middle" class="small">必要條件未知，或有代表性反證</text>
+<path d="M1035 250 V290 H255 V325 M745 250 V290 H600 V325 M165 250 V290 H945 V325" class="arrow dash"/>
+<rect x="330" y="500" width="540" height="95" rx="12" class="blue"/><text x="600" y="535" text-anchor="middle" class="label">每次執行前另行核對實際授權</text><text x="600" y="565" text-anchor="middle" class="small">技術適用性、歷史 PASS、快取或 TTL 都不能代替授權</text>
+<path d="M255 430 V470 H600 V495 M600 430 V495 M945 430 V470 H600" class="arrow"/>
+<text x="40" y="650" class="small">歷史證據保留不覆寫；發布切換建立新 generation，舊 EV 不會自動恢復有效。未知不等於失敗，也不等於成功。</text>
+</svg>
