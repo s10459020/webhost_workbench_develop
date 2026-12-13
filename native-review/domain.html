@@ -2,56 +2,210 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>WHW｜工程審查領域</title><link rel="stylesheet" href="../site.css">
+<title>WHW｜五個工程審查領域</title><link rel="stylesheet" href="../site.css">
 <style>
-.domain-hero{background:linear-gradient(135deg,#173c59,#2b668e);color:#fff;border-radius:15px;padding:26px;margin:14px 0 20px}
-.domain-hero h1{color:#fff;margin:7px 0}.domain-hero p{color:#e5eff6;max-width:820px}
+.review-hero{background:linear-gradient(135deg,#173c59,#2b668e);color:#fff;border-radius:15px;padding:24px;margin:14px 0 18px}
+.review-hero h1{color:#fff;margin:8px 0}.review-hero p{color:#e5eff6;max-width:900px;line-height:1.75}
 .domain-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
 .domain-tabs a{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 13px;text-decoration:none;font-size:13px}
 .domain-tabs a.active{background:#244e6d;color:#fff;border-color:#244e6d}
-.domain-panel{background:#fff;border:1px solid var(--line);border-radius:13px;padding:22px;margin:15px 0}
-.domain-panel h2{margin-top:0}.domain-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.domain-panel{background:#fff;border:1px solid var(--line);border-radius:13px;padding:20px;margin:14px 0}
+.domain-panel h2{margin:0 0 12px;color:#24445f}.domain-panel h3{color:#34566f}
+.domain-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .domain-card{background:#f6f9fb;border:1px solid #e0e8ee;border-radius:10px;padding:14px}
-.domain-card h3{margin:0 0 7px;font-size:15px;color:#244e6d}.domain-card p{margin:0;color:#536879;font-size:14px}
-.domain-callout{background:#edf4f8;border-left:4px solid #477b9e;border-radius:8px;padding:13px 15px;margin:15px 0}
+.domain-card h3{margin:0 0 7px;font-size:15px}.domain-card p{margin:0;color:#536879;font-size:14px;line-height:1.65}
+.domain-callout{background:#edf4f8;border-left:4px solid #477b9e;border-radius:8px;padding:13px 15px;margin:13px 0;line-height:1.7}
 .domain-callout.warn{background:#fff6e3;border-color:#c89c3c}
-.domain-list li{margin:8px 0}.domain-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
-.domain-links a{display:inline-block;border:1px solid #cbd8e2;border-radius:8px;padding:8px 11px;text-decoration:none;background:#fff;font-size:13px}
-.domain-meta{font-size:12px;color:var(--muted)}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;counter-reset:step}
+.flow article{background:#f7f9fb;border:1px solid #dfe7ed;border-radius:10px;padding:13px;position:relative}
+.flow article:before{counter-increment:step;content:counter(step);display:inline-grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#244e6d;color:#fff;font-size:12px;font-weight:750;margin-bottom:8px}
+.flow h3{font-size:14px;margin:0 0 5px}.flow p{font-size:13px;line-height:1.6;margin:0;color:#536879}
+.term-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+.term{border:1px solid #e0e8ee;border-radius:9px;padding:10px;background:#fff}
+.term b{display:block;font-size:13px;color:#244e6d;margin-bottom:4px}.term span{font-size:13px;color:#536879;line-height:1.55}
+.source-box{background:#f5f8fb;border:1px solid #dfe7ed;border-radius:10px;padding:14px}
+.source-box dl{display:grid;grid-template-columns:145px 1fr;gap:7px 12px;font-size:13px;margin:8px 0}
+.source-box dt{font-weight:750;color:#34566f}.source-box dd{margin:0;overflow-wrap:anywhere}
+.question-list li,.plain-list li{margin:7px 0;line-height:1.65}
+details.engineering{border:1px solid #dfe7ed;border-radius:10px;padding:12px 15px;background:#fbfcfd}
+details.engineering summary{font-weight:750;color:#34566f;cursor:pointer}
+details.engineering p,details.engineering li{font-size:13px;line-height:1.7}
+.model-inline{display:flex;flex-wrap:wrap;gap:8px}
+.model-inline a,.source-links a{display:inline-block;border:1px solid #cbd8e2;border-radius:8px;padding:8px 10px;text-decoration:none;background:#fff;font-size:13px}
+.tag.cross{background:#eaf4ef;color:#286348}
+.muted-note{font-size:12px;color:var(--muted)}
+@media(max-width:650px){.domain-panel{padding:15px}.source-box dl{grid-template-columns:1fr;gap:2px}.source-box dd{margin-bottom:8px}}
 </style></head>
 <body>
 <header class="top"><a href="index.html">WHW｜Native 人工審查</a><small>五個工程審查領域</small></header>
 <div class="layout">
 <aside><nav class="side-nav" aria-label="審查導覽">
-<div class="nav-group"><b>審查導覽</b><a href="index.html">審查首頁</a><a href="workflow-review.html">端到端工作示範</a><a href="domain.html?area=product">五個工程領域</a><a href="traceability.html">跨層追溯</a><a href="decisions.html">待裁決事項</a><a href="models.html">視覺模型與驗證圖</a></div>
-<div class="nav-group"><b>工程文件</b><a href="document.html?file=requirements.md">產品與需求</a><a href="document.html?file=system-architecture.md">系統架構</a><a href="document.html?file=detailed-design.md">詳細設計</a><a href="document.html?file=frontend-design.md">前端與互動</a><a href="document.html?file=verification.md">驗證與證據</a></div>
-</nav></aside>
+<div class="nav-group"><b>審查導覽</b>
+<a href="index.html">審查首頁</a><a href="workflow-review.html">端到端工作示範</a>
+<a href="domain.html?area=product">五個工程領域</a><a href="traceability.html">跨層追溯</a>
+<a href="decisions.html">待裁決事項</a><a href="models.html">視覺模型與驗證圖</a></div>
+<div class="nav-group"><b>工程文件</b>
+<a href="document.html?file=requirements.md">產品與需求</a>
+<a href="document.html?file=system-architecture.md">系統架構</a>
+<a href="document.html?file=detailed-design.md">詳細設計</a>
+<a href="document.html?file=frontend-design.md">前端與互動</a>
+<a href="document.html?file=verification.md">驗證與證據</a></div></nav></aside>
 <main>
-<div class="domain-hero"><div class="eyebrow" style="color:#d7e8f4">ENGINEERING REVIEW DOMAINS</div><h1 id="domain-title">工程審查領域</h1><p id="domain-lead">選擇一個領域，先理解它負責回答的問題，再進入工程文件檢查細節。</p></div>
+<div class="review-hero"><div class="eyebrow" style="color:#d7e8f4">ENGINEERING REVIEW｜從產品問題走到可驗證設計</div>
+<h1 id="domain-title">五個工程審查領域</h1><p id="domain-lead">先理解這個領域為什麼存在、它負責什麼，再閱讀工程細節。五個領域共用同一套產品與工程來源，不是五套重複文件。</p></div>
 <nav class="domain-tabs" id="domain-tabs" aria-label="五個工程審查領域"></nav>
 <div id="domain-content"></div>
 <footer class="footer"><a href="index.html">返回審查首頁</a> · <a href="traceability.html">跨層追溯</a> · <a href="decisions.html">待裁決事項</a></footer>
 </main></div>
 <script>
 const areas={
-product:{label:"產品與需求",short:"SRS",title:"WHW 要解決什麼問題？",lead:"從使用者遇到的實際困難開始，確認產品為誰工作、提供什麼價值，以及哪些事情不屬於 WHW 的責任。",purpose:"需求文件是所有工程決策的起點。它不先決定用什麼技術，而是說清楚使用者要完成的工作、環境條件、成功結果與限制。",responsibility:["描述陌生 Hosting 環境中的工作困難與目標使用者。","定義環境辨識、能力確認、資源觀測、比較、受控變更及恢復等產品需求。","說明能力擴充、工作接續、異質環境及維護需求。","區分必要產品行為、品質要求、限制及不納入本輪審查的項目。"],not:["需求中出現某項能力，不代表它已經實作或通過驗證。","Native 審查副本未包含 FR10，不代表正式義務已取消。","本領域不替架構或介面設計預先選定實作方式。"],questions:["目前的代表工作是否真能反映陌生 Hosting 的主要困難？","需求是否涵蓋正常路徑、部分成功、失聯、未知與恢復？","Native-only 是否符合既有使用情境及已核定部署方向？","被排除的需求是否仍有正式義務或下游依賴？"],sources:[["閱讀 SRS 審查文件","requirements.md"],["查看系統範圍模型 M01","models.html"]],model:"M01｜系統範圍與核心責任",modelLink:"models.html"},
-architecture:{label:"系統架構",short:"SAD",title:"系統由哪些責任部分組成？",lead:"確認既有 Hosting、WHW、瀏覽器與外部服務如何分工；每項責任由誰持有，資料與授權邊界在哪裡。",purpose:"架構文件把產品需求轉成系統邊界、部署方式、元件責任及依賴方向。它要回答整體方案是否合理，而不是提前描述每個欄位或畫面細節。",responsibility:["界定既有 Web Hosting 提供的 HTTP／HTTPS 與後端執行條件。","區分瀏覽器工作台、Native 後端端點、私有保存區及外部目標資源。","說明身份、授權、信任邊界、資料權威及依賴方向。","定義一般工作與能力成長的端到端責任分工。"],not:["WHW 不負責安裝或管理 Web Server／Runtime。","瀏覽器能連線不代表使用者已獲得資源操作授權。","Native 端點的資料交易不會自動涵蓋外部服務或目標資源。"],questions:["每項系統責任是否有清楚且不重疊的歸屬？","部署前提是否符合實際 Hosting 可提供的能力？","外部服務及目標資源的權威是否被錯誤移入 WHW？","Native-only 是否足以涵蓋原本兩種部署配置的必要情境？"],sources:[["閱讀 SAD 審查文件","system-architecture.md"],["查看架構與部署模型","models.html"]],model:"M02／M03｜元件依賴與部署邊界",modelLink:"models.html"},
-design:{label:"詳細設計",short:"SDD",title:"架構如何落實成可執行的契約？",lead:"把系統責任轉成資料概念、介面條件、狀態生命週期、保存方式及失敗處理；確認每一步都能被明確判斷。",purpose:"詳細設計負責回答「具體如何運作」。它把抽象元件轉成可以實作及檢查的資料、操作與狀態規則，並明確保留未知與外部限制。",responsibility:["定義環境、能力、資源、計畫、意圖、回執及證據等概念。","定義操作輸入、前置條件、輸出、拒絕原因與錯誤結果。","說明草稿、已審查計畫、執行意圖及逐目標結果的生命週期。","規範持久化、並發、重送、資源衝突、部分成功與恢復。","整理較新的前後端契約收斂，避免讀者自行拼接舊候選。"],not:["端點保存意圖不等於目標資源已經改變。","錯誤或逾時不能直接推定目標沒有發生效果。","跨外部資源不宣稱全域原子交易或 exactly-once。"],questions:["每個狀態是否有唯一來源與明確所有權？","每個操作是否定義前置條件、拒絕情況與可查詢結果？","並發或失聯時，是否仍能保留已知事實與未決責任？","較新的契約是否清楚優先於較早候選？"],sources:[["閱讀 SDD 審查文件","detailed-design.md"],["查看計畫、執行與恢復模型","models.html"]],model:"M04–M08、M06-A/B｜資料與執行契約",modelLink:"models.html"},
-frontend:{label:"前端與互動",short:"SDD-FE",title:"使用者如何理解並安全操作？",lead:"檢查工作台如何呈現環境、資源、草稿、審查與結果；畫面狀態如何跟端點事實保持一致。",purpose:"前端規格是詳細設計的子規格。它說明使用者實際看到什麼、操作如何接續，以及非同步回應、重新載入和失聯時如何避免誤導。",responsibility:["定義工作台共用外框、四個主要工作入口及元件責任。","區分畫面投影、查詢狀態、本地草稿與端點權威。","規範非同步回應綁定、分頁、過期資料及認證上下文變更。","定義提交前保存工作定位、失聯後查詢原身份及恢復互動。","說明寬螢幕、窄螢幕、鍵盤及可及性要求。"],not:["前端顯示成功不能取代端點回執或獨立資源核對。","前端不得自行建立或替換端點簽發的 intentId。","重新載入後不能只靠本地快取推導伺服器工作狀態。"],questions:["使用者能否分辨目前觀測、歷史回執與未知狀態？","提交前是否已成功保存原工作定位？","失聯後是否查詢原身份，而不是盲目重送？","不同頁面及非同步回應是否可能套用過期資料？"],sources:[["閱讀 SDD-FE 審查文件","frontend-design.md"],["查看工作台與提交恢復模型","models.html"]],model:"M09–M12、M11-A/B｜工作台與互動",modelLink:"models.html"},
-verification:{label:"驗證與證據",short:"V&V",title:"我們憑什麼相信設計有效？",lead:"跨越需求、架構、詳細設計與前端，確認每項重要承諾如何被檢查、證據能支持到哪裡，以及哪些仍未執行。",purpose:"V&V 不是第五個設計層，而是橫跨所有工程領域的驗證責任。它必須分開設計核對、隔離試驗與正式產品驗證，不能讓歷史實驗或文件存在冒充產品通過。",responsibility:["固定受驗原件、build、依賴、Runtime、配置、身份、作用範圍及版本。","建立需求—設計—既有 Check 的追溯關係。","為正例、反例、部分成功、失聯及恢復定義獨立判準。","區分設計級核對、隔離可行性試驗與真實產品驗證。","保存實際結果、證據位置、適用範圍及限制。"],not:["Check 已定位不代表測試已通過。","歷史可行性試驗不能替代當前產品驗收。","NOT_RUN、BLOCKED、UNKNOWN 不能被改寫成 PASS 或 FAIL。"],questions:["每項需求是否有設計承接與驗證方法？","獨立 oracle 是否能確認實際資源或結果，而非只讀取產品自己的宣告？","證據是否綁定指定版本、環境、身份與作用範圍？","哪些仍是未執行、受阻或未知？"],sources:[["閱讀 V&V 審查文件","verification.md"],["查看 V01 追溯矩陣與 V02 證據層級","models.html#vv-models"]],model:"V01／V02｜跨層追溯與證據層級",modelLink:"models.html#vv-models",cross:true}
+product:{
+label:"產品與需求",short:"SRS",file:"requirements.md",formal:"SRS v4",review:"由 SRS v4 範圍裁剪",
+title:"WHW 要解決什麼問題？",
+lead:"從使用者在陌生 Hosting 環境遇到的實際困難開始，確認產品為誰工作、提供什麼價值，以及哪些事情不屬於 WHW。",
+problem:"使用者可能已取得某個網站或服務的部署權限，但不熟悉該環境實際提供什麼能力、有哪些資源、操作限制在哪裡。傳統做法往往要靠零散工具與人工記憶拼湊資訊；直接操作又可能因來源、目標或實際效果不清楚而造成風險。WHW 的產品問題，是如何在既有授權範圍內，讓使用者先理解環境與資源，再準備、審查、執行並核對工作。",
+scenario:"想像一位維護者接手陌生網站 Hosting。她先確認目前連到哪個環境、執行版本與可用範圍；接著確認自己需要的操作是否有實作及有效證據，再查看一小段相關資源、比較來源與目標，整理出明確變更。變更送出前，系統要讓她看清楚目標、效果與限制；執行後，還要逐項核對結果。若網路中斷，不能因為畫面沒有收到回應就假設沒有發生變更。",
+flow:[
+["辨認目前環境","先知道連到哪個 Native Hosting、目前執行環境、可用作用範圍及仍未知的條件。"],
+["確認需要的能力","確認所需操作是否有定義、有適用實作，且驗證證據符合目前環境。能力存在不代表已取得操作授權。"],
+["觀測相關資源","只取得目前工作所需的有界清冊與內容資訊；來源、分頁、完整性及未知都要保留。"],
+["比較並準備變更","比較至少兩份有來源的觀測，將選取的目標與預期效果整理成草稿。"],
+["審查後才提交","由端點審查明確目標、效果、版本、限制及授權關聯；內容改變就必須重新審查。"],
+["核對與必要恢復","將歷史回執和目前資源觀測分開；若仍未知，建立新的恢復工作，不覆寫舊紀錄。"]
+],
+rationale:["先觀測再準備，降低在陌生環境中直接操作的風險。","只取用工作需要的資訊，避免無界掃描及不必要資料負擔。","比較本身不產生副作用；真正改變外部資源前必須經端點審查與授權。","把執行結果、目前觀測與恢復責任分開，避免用單一成功／失敗標籤掩蓋部分效果。"],
+limits:["看得到資源或能連上服務，不代表使用者取得額外授權。","資源清冊不完整時，不能把未列出的項目推定為不存在。","逾時或失聯不能證明目標沒有改變；結果不明時必須保留未知。","本 Native 副本沒有重述 FR10，但這不代表正式 FR10 或其關聯義務已取消。"],
+terms:[["Hosting","提供網站與後端程式執行能力的既有環境；WHW 使用它，不負責建立或管理它。"],["作用範圍 Scope","本次操作允許觸及的資源或服務範圍；不是整台主機的通用權限。"],["能力 Capability","系統已定義、實作並有適用證據支持的操作能力；不等於使用者授權。"],["審查 Review","在執行前確認目標、預期效果、限制與條件；不是單純再按一次確認。"],["恢復 Recovery","針對尚未解決的結果建立新的受控工作；不是把舊工作重跑或改寫歷史。"]],
+detail:"本審查副本承接 FR01–FR09、FR11–FR12 的 Native 相關需求。FR10 被標為不納入本次 Native 副本；正式需求、P03／V05 及其 Task／Check／依賴仍以 Library /WHW/ 原權威為準。FR 是需求識別碼，不是工程任務或驗收項目。",
+verify:["每項需求是否能在 SAD 找到系統責任承接？","重要使用情境是否包含正常、拒絕、部分成功、失聯、未知與恢復？","V&V 是否為每項需求定義可觀察判準與獨立依據？","Native-only 是否正式取代原本「一個產品、兩種部署配置」的方向，仍待人工裁決。"],
+questions:["陌生 Hosting 的代表情境是否完整反映實際使用者工作？","產品是否只提供必要的觀測、比較、審查、執行及核對能力？","Native-only、FR10、P03、V05 的範圍變更會影響哪些既有義務？"],
+models:[["M01｜系統範圍","model-context.svg"],["端到端工作示範","workflow-review.html"]],
+sourceSections:["§1 問題、使用者與成功價值","§2 功能需求","§4 完整情境與版本範圍","§7 需求規格化與驗收定位"]
+},
+architecture:{
+label:"系統架構",short:"SAD",file:"system-architecture.md",formal:"SAD v5",review:"由 SAD v5 範圍裁剪",
+title:"系統由哪些責任部分組成？",
+lead:"確認既有 Hosting、WHW、瀏覽器與外部服務如何分工；每項責任由誰持有，資料與授權邊界在哪裡。",
+problem:"產品需求若沒有明確的責任分工，很容易把畫面、後端、外部服務及資料保存混成一個模糊的「系統」。這會造成同一份資料有多個權威、前端越權判斷，或把外部資源操作誤認為 WHW 自己的資料交易。架構要先說清楚哪些責任屬於 WHW，哪些由既有 Hosting 或外部系統提供。",
+scenario:"使用者透過瀏覽器連到既有 Hosting。Hosting 提供 Web Server 與後端執行條件；WHW 在同一部署內提供工作台與後端端點。後端將原生操作封裝成具名適配器，依明確契約讀取或改變外部 FTP、資料庫或服務。使用者草稿在工作台，審查計畫與工作回執由 Native 端點保存，外部資源本身仍由原系統持有。",
+flow:[
+["瀏覽器與工作台","只持有畫面狀態、使用者選擇與草稿；透過同源契約向目前 Native 端點提出請求。"],
+["Native 領域責任","分別處理環境、能力、資源、工作執行及能力成長；不因畫面方便就合併資料權威。"],
+["適配器連接原生能力","將已定義操作轉成 Hosting 或外部系統可執行的原生呼叫；回報實際錯誤與限制。"],
+["基礎設施提供支撐","提供通訊、身份／授權機制、持久化與執行環境；不替產品決定操作語意。"],
+["外部系統保留權威","外部 FTP、資料庫或服務保有自己的實際資料；WHW 不宣稱跨系統原子交易。"]
+],
+rationale:["建議先採共用工作台與集中式 Native 模組化單體，減少陌生 Hosting 的部署依賴；這是候選架構，不代表已有實作。","只有真實部署、隔離、Runtime 或維護需求支持時才拆分程序或服務。","適配器不反向依賴 UI，避免技術實現被畫面綁死。","身份／授權、技術適用性與工作意圖分開：合法機制提供身份授權，能力責任判斷技術適用性，工作端點在效果前再次核對。"],
+limits:["WHW 不安裝、不管理 Web Server 或 Runtime；具體 Hosting、Runtime、資料庫與實體目錄尚未選定。","瀏覽器本地草稿只支援重新載入及短暫網路中斷後接續，不是離線工作模式。","外部資源不參與 Native 端點內部交易；不得宣稱跨系統全域原子回滾。","Native-only 與既有兩種部署配置的差異仍待裁決，不能把候選架構當成正式產品決策。"],
+terms:[["邏輯責任","說明誰擁有哪種決策或資料，不代表必須做成獨立服務、程序或資料表。"],["適配器 Adapter","把 WHW 已定義的操作契約接到某種原生技術或外部系統；不自行擴大權限。"],["同源","工作台與後端 API 由同一部署入口提供，瀏覽器不需要連到另一個 WHW 服務。"],["資料權威","對某份資料或狀態有最後決定權的來源；顯示副本不能取代它。"],["私有保存區","不直接暴露在公開網站路徑下的工作紀錄、回執、證據與發布資料。"]],
+detail:"架構把八種責任分為工作台、環境、能力、資源、工作執行、能力成長、適配器及基礎設施。這八種責任是邏輯分工，不是八個微服務。外部資源資料由原系統持有；Native 端點持有審查計畫、執行意圖及工作紀錄；工作台持有草稿與顯示狀態。",
+verify:["每個責任是否有唯一資料／決策權威？","元件依賴是否遵守方向，適配器是否避免依賴 UI？","部署圖是否清楚區分 Hosting 提供者、WHW 部署資產與外部系統？","身份授權、技術能力及執行意圖是否在架構中分開？"],
+questions:["Native-only 是否足以涵蓋既有兩種部署配置的必要情境？","實際 Hosting 是否能提供可信身份、私有保存及所需 Runtime？","哪些外部服務需要具名適配器，哪些不屬於 WHW 責任？"],
+models:[["M02-A｜責任分組","model-architecture-responsibility.svg"],["M02-B｜責任依賴","model-architecture-dependencies.svg"],["M03-A｜部署拓撲","model-deployment-topology.svg"],["M03-B｜信任與權威","model-trust-authority.svg"]],
+sourceSections:["§1 架構目標與邊界","§2 部署視圖與依賴方向","§3 邏輯元件責任","§4 動態流程與資訊責任","§5 安全、部署與運行架構"]
+},
+design:{
+label:"詳細設計",short:"SDD",file:"detailed-design.md",formal:"SDD v7",review:"由 SDD v7 範圍裁剪",
+title:"系統責任如何落實成明確契約？",
+lead:"把架構責任轉成資料概念、操作條件、狀態生命週期、保存方式及失敗處理，確認每一步都能被清楚判斷。",
+problem:"架構只說明責任歸屬，還不足以讓工程人員安全實作。例如「提交變更」必須進一步說明草稿如何成為已審查計畫、審查由誰保存、執行前要核對什麼、外部效果如何記錄，以及網路中斷時如何查回原工作。詳細設計把這些抽象責任轉成可實作、可反駁的契約。",
+scenario:"使用者先建立草稿，選定目標與效果。Native 端點審查草稿並保存 ReviewedPlan；端點簽發唯一 intentId。工作台必須先把 PendingWorkRef 保存並讀回核對，才可送出提交。端點再次核對授權、版本與作用範圍，先保存執行意圖，再逐一操作目標。每個目標都有自己的結果；總結由結果明細推導。若回應失聯，工作台以原 intentId 查詢；需要補救時建立新恢復草稿。",
+flow:[
+["概念先分清楚","環境、操作契約、適配實作、證據、資源觀測、草稿、計畫、意圖、回執及恢復各自有不同語意。"],
+["定義資料責任","七組資料責任分別管理環境、能力定義、能力實現、證據、資源觀測、工作紀錄與工作台狀態。"],
+["審查建立可執行計畫","草稿不是已審查計畫；任何實質修改都產生新 revision，舊審查不再適用。"],
+["先保存意圖再產生效果","執行前核對授權、版本及條件；端點先持久保存意圖，再呼叫目標資源。"],
+["逐目標保存結果","目標各自可能成功、未發生或未知；部分成功不能壓成一個成功旗標。"],
+["核對與恢復","歷史回執與目前觀測分開；恢復是新計畫、新意圖，不覆寫原工作歷史。"]
+],
+rationale:["以概念模型描述問題，再以資料責任模型描述保存權威，避免把每個概念都做成資料表。","工作生命週期使用端點簽發的唯一身份，避免瀏覽器逾時後產生重複效果。","逐目標結果保留部分成功與未知，避免單一工作狀態掩蓋事實。","跨外部系統沒有全域交易；設計只承諾端點內部原子性，不承諾外部資源 exactly-once。"],
+limits:["DM 是概念分類，不是 SQL schema；DC 是資料責任，不是七張固定資料表。","IC 是邏輯介面契約，不代表實際 API 路由或 wire schema 已定案。","端點意圖已保存，不等於外部目標已成功改變。","目前 bytes 與歷史回執吻合，不足以證明歷史效果由該工作造成。"],
+terms:[["領域概念 DM","用來描述系統需要理解的事物及其關係，不等於實體資料表。"],["資料責任 DC","說明哪個部分負責保存哪一組資料與其生命週期。"],["操作契約 OP","描述一種操作的輸入、輸出、預期效果、前置條件與錯誤。"],["適配實作 AD","把操作契約落實到特定環境的技術實現；不能擴大契約或授權。"],["執行意圖 Intent","端點在產生外部效果前保存的唯一工作身份與執行責任。"],["回執 Receipt","對工作或單一目標已觀察到的結果紀錄；不等於目前資源狀態。"]],
+detail:"目前設計以 DM01–DM11 描述概念，以 DC01–DC07 描述資料責任，以 IC01–IC10 描述邏輯操作契約。SDD §11 的前後端契約收斂優先於較早候選敘述；資料庫欄位、API 路由、完整傳輸 schema 與授權配置仍未定案。",
+verify:["每個狀態是否有明確來源、所有權、進入條件及終止條件？","每個操作是否定義輸入、前置條件、拒絕原因、輸出與錯誤？","並發、重送、部分成功、持久化失敗與未知效果是否可恢復？","跨資源限制是否明確，不宣稱不存在的原子性？"],
+questions:["資料責任分組是否足以保存必要歷史與恢復資訊？","哪些外部目標需要更強的獨立核對依據？","未知效果如何告知使用者，又有哪些情況必須停止而不能自動恢復？"],
+models:[["M04-A｜核心概念關係","model-domain-concepts.svg"],["M04-B｜資料權威與保存","model-data-authority.svg"],["M05｜計畫狀態","model-plan-state.svg"],["M06-A/B｜執行與核對","models.html"]],
+sourceSections:["§1 領域資訊模型","§3 精簡領域資料模型","§5 工作狀態與一致性","§6 能力、證據、發布及資源狀態","§11 前後端契約收斂"]
+},
+frontend:{
+label:"前端與互動",short:"SDD-FE",file:"frontend-design.md",formal:"SDD-FE v7",review:"由 SDD-FE v7 範圍裁剪",
+title:"使用者如何理解狀態並安全操作？",
+lead:"檢查工作台如何呈現環境、資源、草稿、審查與結果，以及畫面狀態如何跟端點事實保持一致。",
+problem:"前端最容易發生的錯誤，不一定是按鈕失效，而是畫面顯示了錯誤的事實：舊查詢回應覆蓋新環境、草稿修改後仍沿用舊審查、送出回應遺失卻誤以為沒有執行，或把本地工作引用當成端點工作紀錄。前端設計必須明確區分畫面、草稿、遠端資料投影與端點權威。",
+scenario:"使用者從資源入口建立比較與草稿，中途發現缺少某項能力，先切換到能力入口確認或驗證，再回到原草稿。回來時，前端必須重新確認端點、作用範圍、草稿 revision 與來源觀測仍然有效。審查後先保存工作定位，才提交。若回應遺失，顯示「尚未確認」，重新載入後查詢原工作身份，不可自動再送一次。",
+flow:[
+["共用工作台外殼","標頭顯示產品與目前環境；導覽提供環境、能力、資源、工作四個入口；主要區顯示目前工作內容。"],
+["跨入口工作定位","Work Locator 只顯示本地已保存的工作引用及各引用最新可得的查詢狀態，不推算端點或全裝置工作總數。"],
+["畫面查詢防過期","每個非同步回應綁定 endpoint、scope、viewEpoch 與 queryGeneration；任何一項不符就拒絕套用。"],
+["草稿與審查分離","草稿內容 revision 改變，舊 ReviewedPlan 就失效；重新觀測並提交最新 revision 審查。"],
+["提交前保存定位","先保存 PendingWorkRef 並讀回核對 endpoint、scope、intentId、planId 與 planRevision；保存失敗不得提交。"],
+["失聯後查原工作","前端 UNCONFIRMED 只代表瀏覽器尚未收到確認；端點 UNRESOLVED 是另一種狀態。查詢原意圖，不盲目重送。"]
+],
+rationale:["四個工作入口依工作情境分組，不是要求使用者照固定頁面順序走。","前端只保存自己的草稿與定位引用，不複製端點工作權威。","不同版本識別各自處理不同問題：revision 是內容版本，recordRevision 是保存競爭控制，viewEpoch 是畫面上下文世代，generation 是能力發布世代。","把「不知道是否提交」與「端點找到工作但仍不能確認結果」分開，避免錯誤恢復。"],
+limits:["Work Locator 不代表端點完整工作總表，也不能證明所有裝置的未決工作數。","本地保存不是永久保存；瀏覽器可能清除或逐出資料，遺失定位時不能推定工作未發生。","IndexedDB 是候選保存方式，仍待正式瀏覽器矩陣驗證；localStorage 不作草稿或工作引用權威庫。","畫面成功訊息不能替代端點回執或外部資源獨立核對。"],
+terms:[["View State","目前畫面顯示與互動位置；不保存端點權威或授權結果。"],["Workspace State","使用者草稿、選取、比較及工作引用；不代表工作已送出。"],["Remote Projection","端點資料的顯示副本；保留來源與適用條件，不是新的權威。"],["ViewToken","用來確認回應仍屬目前端點與畫面上下文的識別，不是授權。"],["UNCONFIRMED","瀏覽器尚未確認提交結果；不等於端點的 UNRESOLVED。"],["PendingWorkRef","找回端點既有工作的定位引用；不是回執或完整工作紀錄。"]],
+detail:"前端規格是 SDD 的子規格，不是第五個架構層。FE-C01–FE-C12 是責任識別碼，不表示十二個獨立程式類別。DC07 使用每筆記錄獨立 key 與 recordRevision；WorkspaceSnapshot 是讀取／匯出投影，不是整體覆寫交易單位。",
+verify:["A→B→A 切換端點後，舊回應是否仍會被拒絕？","草稿修改、登入或作用範圍變更後，舊審查是否失效？","提交前保存失敗、配額不足或版本衝突時，是否確實阻止 IC05？","失聯後是否只查詢原 intentId，並將兩種未知狀態分開呈現？"],
+questions:["四個入口能否支援真實工作而不造成重複頁面？","Work Locator 顯示資訊是否足夠但不冒充全域總表？","IndexedDB 的瀏覽器清除、逐出與多分頁競爭如何告知使用者？"],
+models:[["M09｜工作台組成","model-workbench-shell.svg"],["M10-A｜畫面與查詢","model-frontend-view-query.svg"],["M10-B｜草稿與審查","model-frontend-draft-review.svg"],["M10-C｜提交與查詢","model-frontend-submit-lookup.svg"],["M11-A/B｜提交與恢復","models.html"]],
+sourceSections:["§3 工作台資訊架構與畫面組成","§4 前端狀態模型與資料契約","§5 核心互動流程","§15 前後端契約收斂"]
+},
+verification:{
+label:"驗證與證據",short:"V&V",file:"verification.md",formal:"V&V v7",review:"由 V&V v7 範圍裁剪",
+title:"我們憑什麼相信設計有效？",
+lead:"跨越需求、架構、詳細設計與前端，確認每項承諾如何被檢查、證據能支持到哪裡，以及哪些仍未執行。",
+problem:"只寫出設計，不能證明它在真實環境中有效；只跑過一個隔離原型，也不能代表產品已驗收。若沒有獨立核對依據，產品自己宣告成功也可能只是重複自己的說法。V&V 要明確指出驗證對象、判準、證據來源、適用範圍與目前狀態。",
+scenario:"針對一次實際變更，先固定 WHW 版本、Hosting、Runtime、適配實作、使用者身份及作用範圍。設計檢查確認契約完整；隔離試驗確認某個機制可行；正式產品驗證則在指定候選版本及代表環境中執行正例、反例、部分成功與失聯恢復，再用獨立方式核對目標資源實際狀態。每個結果都附上來源與限制。",
+flow:[
+["固定驗證對象","記錄原件、build、依賴、Runtime／SAPI、配置、身份、作用範圍及版本。"],
+["設計級核對","確認需求、架構、資料、介面與狀態契約一致；只能證明設計內部一致性。"],
+["隔離可行性試驗","使用明確 fixture 驗證某個機制；結論只適用於該試驗條件。"],
+["正式產品驗證","使用真實候選版本與代表環境，覆蓋正例、反例、部分成功、失聯及恢復。"],
+["獨立核對與保存","以不依賴產品自身宣告的 oracle 確認實際效果，保存預期、實際結果、來源及適用限制。"],
+["誠實呈現狀態","PASS、FAIL、NOT_RUN、BLOCKED、UNKNOWN 與 HISTORICAL 各自有意義，不互相代換。"]
+],
+rationale:["不同驗證層級回答不同問題，不能把靜態核對或原型試驗升格成產品驗收。","每項證據都要綁定具體版本、環境、身份與作用範圍，避免錯誤重用。","獨立 oracle 用來避免只由產品自己宣告成功。","未知與受阻是有效結果，不能為了讓報告看起來完整而推定通過或失敗。"],
+limits:["V&V 是橫跨四個工程領域的驗證責任，不是第五個設計層。","Check 出現在追溯矩陣，只表示既有驗收責任有定位，不代表已通過。","歷史試驗只支持原版本／環境／範圍，不能代表目前產品驗收。","目前產品尚未實作；本輪網站與模型更新不產生產品驗收證據。"],
+terms:[["Oracle","獨立於產品自身宣告的核對依據，例如直接讀取目標系統實際狀態。"],["Fixture","隔離的測試環境或資料，用來安全執行有副作用的驗證。"],["PASS／FAIL","指定判準下的符合或不符合；不是對整個產品的籠統評價。"],["NOT_RUN／BLOCKED","尚未執行／因條件受阻；兩者都不是 PASS。"],["UNKNOWN","目前證據不足以確認；不能擅自當成 FAIL 或成功。"],["HISTORICAL","特定舊版本與環境留下的歷史試驗證據。"]],
+detail:"V&V §3 保留正式需求—設計—Check 追溯；§4 定義驗證場景與獨立判準；§5 說明已保存的有限可行性證據與適用限制；§6 明列未決與實作接受邊界。既有 Check 與固定交付標準不因審查網站改版而變更。",
+verify:["每項需求是否有設計承接與驗證方法？","測試是否有可獨立確認的 oracle，而不是只讀產品自己的狀態？","證據是否綁定指定版本、環境、身份、scope 及依賴？","已規劃、已執行、歷史試驗、受阻與未知是否清楚分開？"],
+questions:["目前哪些結論只達到設計級或隔離試驗？","哪些 Check 尚未執行或受阻，是否有清楚原因？","每個重要外部效果是否有可用的獨立核對方法？"],
+models:[["V01｜需求追溯","model-vv-traceability.svg"],["V02｜證據層級","model-vv-evidence.svg"]],
+sourceSections:["§1 驗證策略","§3 需求—設計—驗證追溯","§4 驗證場景與獨立判準","§5 可行性證據及限制","§6 未決與實作接受邊界"],
+cross:true
+}
 };
-const keys=Object.keys(areas),params=new URLSearchParams(location.search),active=areas[params.get("area")]?params.get("area"):"product";
-const a=areas[active];
+const keys=Object.keys(areas),params=new URLSearchParams(location.search),active=areas[params.get("area")]?params.get("area"):"product",a=areas[active];
 document.title=a.label+"｜WHW 工程審查";
 document.getElementById("domain-title").textContent=a.label+"（"+a.short+"）";
 document.getElementById("domain-lead").textContent=a.lead;
 document.getElementById("domain-tabs").innerHTML=keys.map(k=>'<a class="'+(k===active?'active':'')+'" href="domain.html?area='+k+'">'+areas[k].label+'</a>').join("");
-const list=(items)=>'<ul class="domain-list">'+items.map(x=>'<li>'+x+'</li>').join("")+'</ul>';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ul=(xs,cl="plain-list")=>'<ul class="'+cl+'">'+xs.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>';
+const flow=xs=>'<div class="flow">'+xs.map(x=>'<article><h3>'+esc(x[0])+'</h3><p>'+esc(x[1])+'</p></article>').join("")+'</div>';
+const terms=xs=>'<div class="term-grid">'+xs.map(x=>'<div class="term"><b>'+esc(x[0])+'</b><span>'+esc(x[1])+'</span></div>').join("")+'</div>';
+const models=xs=>'<div class="model-inline">'+xs.map(x=>'<a href="'+(x[1].endsWith(".html")?x[1]:'models.html#'+x[1].replace(".svg",""))+'">'+esc(x[0])+' →</a>').join("")+'</div>';
+const source=a.file;
+const formalFile=a.file;
+const formalLink='document.html?file=../'+formalFile;
+const reviewLink='document.html?file='+source;
 document.getElementById("domain-content").innerHTML=
-'<section class="domain-panel"><span class="tag">'+(a.cross?'跨層責任':'工程審查領域')+'</span><h2>這個領域要回答什麼？</h2><p>'+a.purpose+'</p><div class="domain-callout"><b>主要閱讀問題：</b>'+a.lead+'</div></section>'+
-'<section class="domain-panel"><h2>主要責任</h2>'+list(a.responsibility)+'</section>'+
-'<section class="domain-panel"><h2>需要避免的誤解</h2>'+list(a.not)+'</section>'+
-'<section class="domain-panel"><h2>人工審查時要問的問題</h2>'+list(a.questions)+'</section>'+
-'<section class="domain-panel"><h2>工程來源與視覺模型</h2><div class="domain-grid"><div class="domain-card"><h3>對應模型</h3><p>'+a.model+'</p></div><div class="domain-card"><h3>來源與狀態</h3><p>本頁是審查導覽摘要；詳細條款、正式狀態與工程識別仍以審查文件及 Library /WHW/ 權威為準。</p></div></div><div class="domain-links">'+a.sources.map(s=>'<a href="'+(s[1].startsWith("models.html")?s[1]:'document.html?file='+s[1])+'">'+s[0]+' →</a>').join("")+'</div></section>'+
-'<div class="domain-callout warn"><b>審查狀態提醒：</b>本領域目前呈現的是 Native 審查候選，不代表正式規格已被替換、產品已實作或驗證已通過。Native-only 與既有部署決策及 FR10／P03／V05 的差異，請一併查看 <a href="decisions.html">待裁決事項</a>。</div>';
+'<section class="domain-panel"><span class="tag">'+(a.cross?'跨層驗證責任':'工程審查領域')+'</span><h2>1｜這是什麼？</h2><p>'+esc(a.problem)+'</p><div class="domain-callout"><b>本領域要回答：</b>'+esc(a.lead)+'</div></section>'+
+'<section class="domain-panel"><h2>2｜問題從哪裡來？</h2><p>'+esc(a.scenario)+'</p><h3>3｜從一項真實工作看完整流程</h3>'+flow(a.flow)+'</section>'+
+'<section class="domain-panel"><h2>4｜為什麼採用這種設計？</h2>'+ul(a.rationale)+'</section>'+
+'<section class="domain-panel"><h2>5｜失敗與邊界</h2>'+ul(a.limits)+'</section>'+
+'<section class="domain-panel"><h2>6｜圖表與白話關係</h2><p>圖表是來源文件的視覺切面，不取代原始契約。每張圖都附有標題、替代文字與可讀文字摘要；若要查完整欄位或條件，請進入對應文件。</p>'+models(a.models)+'</section>'+
+'<section class="domain-panel"><h2>7｜常見名詞</h2>'+terms(a.terms)+'</section>'+
+'<section class="domain-panel"><h2>8｜工程細節（需要時再展開）</h2><details class="engineering"><summary>查看本領域的工程識別、資料或契約定位</summary><p>'+esc(a.detail)+'</p><p><b>來源章節：</b>'+a.sourceSections.map(esc).join("；")+'</p></details></section>'+
+'<section class="domain-panel"><h2>9｜如何驗證？目前能說到哪裡？</h2>'+ul(a.verify)+
+'<div class="domain-callout warn"><b>目前狀態：</b>本頁呈現的是 2026-12-13 Native 人工審查候選內容。文件與模型不是產品實作證明；V&amp;V 的既有 Check 不因出現在頁面上而代表通過。</div></section>'+
+'<section class="domain-panel"><h2>10｜工程來源與權威狀態</h2><div class="source-box"><dl>'+
+'<dt>正式工程來源</dt><dd>Library /WHW/'+esc(formalFile)+'（'+esc(a.formal)+'；正式工程原件／待整體人工審查）</dd>'+
+'<dt>審查閱讀副本</dt><dd>Library /WHW/native-review/'+esc(source)+'（2026-12-13；'+esc(a.review)+'；非正式權威）</dd>'+
+'<dt>公開閱讀副本</dt><dd>GitHub Pages `gh-pages`／native-review/'+esc(source)+'（由 Library 審查副本衍生）</dd>'+
+'<dt>來源同步狀態</dt><dd>五份審查文件逐字同步狀態另見 <a href="sources.html">來源與版本</a>；若未明示同步完成，不能推定內容相同。</dd>'+
+'<dt>本頁引用章節</dt><dd>'+a.sourceSections.map(esc).join("；")+'</dd>'+
+'</dl><div class="source-links"><a href="'+reviewLink+'">閱讀 Native 審查文件 →</a><a href="sources.html">查看版本與權威說明 →</a></div></div></section>'+
+'<section class="domain-panel"><h2>11｜需要人工判斷的問題</h2>'+ul(a.questions,"question-list")+
+'<div class="domain-callout warn"><b>決策邊界：</b>本頁不替人工審查者作出裁決。涉及 Native-only、既有兩種部署配置、FR10、P03、V05 或其他正式義務時，請一併閱讀 <a href="decisions.html">待裁決事項</a>，未決項目維持原正式基準。</div></section>';
 </script></body></html>
