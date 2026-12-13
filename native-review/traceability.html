@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WHW｜跨層追溯</title><link rel="stylesheet" href="../site.css">
+<style>
+.trace-intro{background:#edf4f8;border:1px solid #d5e2ec;border-radius:12px;padding:15px;margin:16px 0}
+.trace-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+.trace{width:100%;min-width:920px;border-collapse:collapse;font-size:13px}
+.trace th,.trace td{border-bottom:1px solid #e0e7ed;padding:11px 12px;text-align:left;vertical-align:top;line-height:1.6}
+.trace th{background:#244e6d;color:#fff;position:sticky;top:0}
+.trace tr:nth-child(even) td{background:#f7f9fb}
+.trace td:first-child{font-weight:750;color:#24445f;white-space:nowrap}
+.trace a{font-weight:650}
+.trace-note{font-size:12px;color:var(--muted)}
+.trace-alert{background:#fff5df;border-left:4px solid #c89c3c;padding:12px 14px;border-radius:8px;margin:16px 0}
+</style></head><body>
+<header class="top"><a href="index.html">WHW｜Native 人工審查</a><small>跨層追溯</small></header>
+<div class="layout"><aside><nav class="side-nav"><div class="nav-group"><b>審查導覽</b><a href="index.html">審查首頁</a><a href="workflow-review.html">端到端工作示範</a><a href="domain.html?area=product">五個工程領域</a><a href="traceability.html" aria-current="page">跨層追溯</a><a href="decisions.html">待裁決事項</a><a href="models.html">視覺模型與驗證圖</a></div></nav></aside>
+<main><h1>跨層追溯</h1><p>這張索引把一項使用者工作連到需求、系統責任、詳細設計、前端互動及既有驗收責任。它用來找到應該閱讀的來源，不代表各項 Check 已通過。</p>
+<div class="trace-intro"><b>怎麼閱讀：</b>先從左側的使用者工作開始，橫向看各工程領域如何承接。某個格子若只標示文件而沒有精確段落，代表它提供的是閱讀入口，不應推定該文件已完整解決該責任。V&amp;V 的正式需求—設計—Check 對照仍以 V&amp;V §3 為準。</div>
+<div class="trace-wrap"><table class="trace">
+<thead><tr><th>使用者工作／問題</th><th>產品需求</th><th>系統責任</th><th>詳細設計</th><th>前端互動</th><th>驗證責任</th></tr></thead>
+<tbody>
+<tr><td>部署與首次連入</td><td><a href="document.html?file=requirements.md">FR01／FR02</a></td><td><a href="document.html?file=system-architecture.md">部署前提、環境責任</a></td><td><a href="document.html?file=detailed-design.md">端點上下文、環境資料</a></td><td><a href="document.html?file=frontend-design.md">首次啟動、上下文更新</a></td><td><a href="document.html?file=verification.md">CK29／CK30</a></td></tr>
+<tr><td>能力辨識與使用</td><td><a href="document.html?file=requirements.md">FR03／FR08</a></td><td><a href="document.html?file=system-architecture.md">能力成長流程</a></td><td><a href="document.html?file=detailed-design.md">能力、證據、發布及資源狀態</a></td><td><a href="document.html?file=frontend-design.md">能力驗證及返回原工作</a></td><td><a href="document.html?file=verification.md">CK30／CK33／CK21</a></td></tr>
+<tr><td>資源觀測與比較</td><td><a href="document.html?file=requirements.md">FR04／FR05</a></td><td><a href="document.html?file=system-architecture.md">資源及外部服務責任</a></td><td><a href="document.html?file=detailed-design.md">資源、比較、操作契約</a></td><td><a href="document.html?file=frontend-design.md">觀測、分頁、比較</a></td><td><a href="document.html?file=verification.md">CK31／CK36</a></td></tr>
+<tr><td>審查與受控變更</td><td><a href="document.html?file=requirements.md">FR06</a></td><td><a href="document.html?file=system-architecture.md">端點、授權、外部資源權威</a></td><td><a href="document.html?file=detailed-design.md">ReviewedPlan、intent、原子提交</a></td><td><a href="document.html?file=frontend-design.md">審查與提交</a></td><td><a href="document.html?file=verification.md">CK32／CK34</a></td></tr>
+<tr><td>結果核對與恢復</td><td><a href="document.html?file=requirements.md">FR07</a></td><td><a href="document.html?file=system-architecture.md">資料權威及失敗邊界</a></td><td><a href="document.html?file=detailed-design.md">逐目標結果、回執、恢復</a></td><td><a href="document.html?file=frontend-design.md">原身份查詢與 RecoveryDraft</a></td><td><a href="document.html?file=verification.md">CK32／CK34</a></td></tr>
+<tr><td>工作台與跨情境接續</td><td><a href="document.html?file=requirements.md">FR09</a></td><td><a href="document.html?file=system-architecture.md">邏輯元件責任</a></td><td><a href="document.html?file=detailed-design.md">工作台契約與保存</a></td><td><a href="document.html?file=frontend-design.md">Shell、狀態及互動</a></td><td><a href="document.html?file=verification.md">CK34／CK35</a></td></tr>
+<tr><td>異質環境與維護</td><td><a href="document.html?file=requirements.md">FR11／FR12</a></td><td><a href="document.html?file=system-architecture.md">外部適配、部署與維護</a></td><td><a href="document.html?file=detailed-design.md">操作契約、適配與保存條件</a></td><td><a href="document.html?file=frontend-design.md">診斷、工作查詢與接續</a></td><td><a href="document.html?file=verification.md">CK19／CK21／CK09／CK36</a></td></tr>
+</tbody></table></div>
+<div class="trace-alert"><b>FR10 的特殊狀態：</b>Native 審查副本未納入 FR10。正式需求、相關 Check、依賴與固定交付仍依原權威保留，必須在整體人工審查中明確裁決；不可因本索引未列入就視為取消。</div>
+<h2>視覺追溯</h2><p><a href="models.html#vv-models">V01｜需求—設計—既有驗收追溯矩陣</a> · <a href="models.html#vv-models">V02｜驗證層級與證據狀態</a></p>
+<p class="trace-note">本頁為靜態閱讀索引。若詳細段落、資料契約或測試結果有歧義，回到對應文件及正式權威，不以本頁摘要取代原文。</p>
+<footer class="footer"><a href="index.html">返回首頁</a> · <a href="decisions.html">查看待裁決事項</a></footer>
+</main></div></body></html>
