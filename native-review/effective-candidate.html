@@ -1,0 +1,282 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="index,follow"><title>跨文件有效候選視圖｜WHW</title><link rel="stylesheet" href="../site.css"><style>
+.guide-hero{background:linear-gradient(135deg,#173c59,#2b668e);color:#fff;border-radius:15px;padding:22px 26px;margin:14px 0 18px}
+.guide-hero h1{color:#fff;margin:.25em 0;font-size:clamp(1.7rem,3vw,2.25rem)}.guide-hero p{color:#e5eff6;line-height:1.7;margin:.4em 0}
+.guide-content{background:#fff;border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,34px);line-height:1.8}
+.guide-content h1{display:none}.guide-content h2{margin:2em 0 .65em;padding-bottom:.4em;border-bottom:1px solid #dbe5ec;color:#24445f;scroll-margin-top:70px}
+.guide-content h3{margin:1.5em 0 .5em;color:#315a78;scroll-margin-top:70px}
+.guide-content table{display:block;overflow-x:auto;border-collapse:collapse;width:100%;font-size:13px;margin:16px 0}
+.guide-content th,.guide-content td{border:1px solid #dce5ec;padding:9px 11px;text-align:left;vertical-align:top;min-width:100px}
+.guide-content th{background:#edf3f8;color:#24445f}.guide-content tr:nth-child(even) td{background:#f8fafb}
+.guide-content blockquote{margin:16px 0;padding:12px 16px;border-left:4px solid #6e96b3;background:#f2f6f9;color:#3c566b}
+.guide-content code{background:#eef2f6;border-radius:4px;padding:2px 4px;overflow-wrap:anywhere}
+.guide-content ul,.guide-content ol{padding-left:1.5em}.guide-content li{margin:.4em 0}
+.guide-content a{font-weight:650}.guide-footer{margin-top:20px;padding:15px;border-top:1px solid var(--line);color:var(--muted)}
+@media(max-width:700px){.guide-content{padding:16px}}
+</style></head><body><header class="top"><a href="index.html">WHW｜人工審查</a><small>跨文件有效候選視圖</small></header><div class="layout"><aside><nav class="side-nav" aria-label="審查導覽"><div class="nav-group"><b>人工審查流程</b>
+<a href="index.html">審查首頁</a><a href="review-path.html">完整閱讀路徑</a><a href="workflow-review.html">端到端工作示範</a><a href="effective-candidate.html">跨文件有效候選</a></div>
+<div class="nav-group"><b>五個工程審查領域</b>
+<a href="domain.html?area=product">產品與需求</a><a href="domain.html?area=architecture">系統架構</a><a href="domain.html?area=design">詳細設計</a><a href="domain.html?area=frontend">前端與互動</a><a href="domain.html?area=verification">驗證與證據</a></div>
+<div class="nav-group"><b>跨層審查工具</b><a href="traceability.html">跨層追溯</a><a href="decisions.html">待裁決事項</a><a href="sources.html">來源與版本</a><a href="models.html">視覺模型與驗證圖</a></div>
+<div class="nav-group"><b>工程來源文件</b>
+<a href="document.html?file=requirements.md">SRS 原文</a><a href="document.html?file=system-architecture.md">SAD 原文</a><a href="document.html?file=detailed-design.md">SDD 原文</a><a href="document.html?file=frontend-design.md">SDD-FE 原文</a><a href="document.html?file=verification.md">V&amp;V 原文</a></div></nav></aside><main><div class="guide-hero"><div class="eyebrow">WHW｜Native 人工審查候選</div><h1>跨文件有效候選視圖</h1><p>以完整脈絡、清楚責任及精確來源支援人工審查；本頁不代表正式核可或產品驗收。</p></div><article class="guide-content"><h1 id="whw跨文件有效候選視圖-r2">WHW｜跨文件有效候選視圖 R2</h1>
+<p><strong>日期：</strong> 2026-12-13<br>
+<strong>性質：</strong> 跨文件閱讀整合；不是新規格、正式核定或取代來源文件。<br>
+<strong>涵蓋來源：</strong> SAD §8、SDD §11、SDD-FE §15、V&amp;V §9–§10，以及 Library <code>/WHW/</code> 的 <code>contracts.schema.json</code>、<code>frontend-contracts.schema.json</code> 結構對照。</p>
+<blockquote>
+<p><strong>先看狀態：</strong> 以下整理的是目前可從來源文件讀出的有效設計候選。SDD §11 明確優先於 SDD 較早候選敘述；SDD-FE §15 明確優先於 SDD-FE 較早候選敘述。這個頁面只幫助讀者理解優先關係，不會把候選變成已採用設計。產品實作及 C02 仍暫停；P0／P1 對應的產品測試仍為 NOT_RUN。</p>
+</blockquote>
+<h2 id="1-如何判斷哪一段目前優先">1. 如何判斷哪一段目前優先</h2>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>目前有效閱讀規則</th>
+<th>責任定位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SRS v4</td>
+<td>定義產品問題、需求及本次 Native 審查範圍；FR10 未納入副本不等於正式取消</td>
+<td>產品承諾與需求邊界</td>
+</tr>
+<tr>
+<td>SAD v5 §8</td>
+<td>提供 P0 跨層安全與資源權威的架構摘要</td>
+<td>元件責任、部署與信任邊界</td>
+</tr>
+<tr>
+<td>SDD v7 §11</td>
+<td>明確優先於 SDD 較早候選敘述，控制 P0-01～P0-04 的端點／資料／操作契約細節</td>
+<td>後端權威、資料生命週期、操作身份與恢復</td>
+</tr>
+<tr>
+<td>SDD-FE v7 §15</td>
+<td>明確優先於 SDD-FE 較早候選敘述，控制前端如何保存、顯示及安全呼叫</td>
+<td>使用者互動、本地狀態、同源 API 與工作接續</td>
+</tr>
+<tr>
+<td>V&amp;V v7 §9–§10</td>
+<td>對應既有 Check 與 FE-T 案例，不新增 Check 或測試分母</td>
+<td>驗證方法、證據範圍及狀態</td>
+</tr>
+</tbody>
+</table>
+<p><strong>閱讀時的優先順序：</strong> 先讀 SAD 理解系統責任；涉及端點事實、資料權威或外部效果時，以 SDD §11 的詳細規則為準；涉及瀏覽器狀態、畫面與前端請求時，以 SDD-FE §15 的前端規則為準；是否已被證明，最後回到 V&amp;V 的驗證狀態與獨立證據。</p>
+<p>較早段落不會整段失效。只有與較新收斂內容不一致的部分，才由明示的優先條款取代；其餘資料模型、設計背景與未衝突條件仍可閱讀。</p>
+<h2 id="2-p0-跨層契約收斂">2. P0 跨層契約收斂</h2>
+<p>P0-01～P0-04 是端到端安全與一致性的重要契約。每項都要同時理解端點責任、前端責任與驗證界線。</p>
+<h3 id="p0-01本地來源比較與內容暫存">P0-01｜本地來源、比較與內容暫存</h3>
+<p><strong>要解決的問題：</strong> 使用者想把本地檔案與 Hosting 上的資源比較，並在明確選擇後更新目標。不能把瀏覽器選到的檔案摘要誤認為端點已驗證的內容，也不能在比較時就改動目標。</p>
+<p><strong>目前有效候選規則：</strong></p>
+<ol>
+<li>本地來源只由使用者明確選取建立；不掃描未選路徑，不把未選項目推定為刪除。<code>LocalSourceRef</code> 是本次選取的暫時身份，記錄實際 bytes 的 length／SHA-256 與必要來源描述；檔名、路徑、大小或修改時間本身不能證明內容相同。</li>
+<li>本地 SHA-256 只作比較提示，不是端點證據、授權或可執行內容。遠端若沒有可信內容摘要，必須讀取獲授權的實際內容比較；取不到就保留 UNKNOWN，不以 size／mtime 推定相同。</li>
+<li>只有在使用者確認差異、明確把來源映射到目標並納入草稿後，才暫存真正需要新增／替換的 bytes。暫存前先把 <code>StageRequestRef</code> 保存到 DC07，再以 multipart 傳送原始 bytes；不得以 base64／JSON 包裝檔案內容。</li>
+<li><code>stageRequestId</code> 綁定同一來源、目標、metadata 與 bytes。端點必須從實際收到的 bytes 重算 length／SHA-256，檢查 instance、scope、target、授權、操作限制及容量。相同 ID／相同內容重送應回傳同一引用；相同 ID 綁定不同內容必須衝突。</li>
+<li>暫存不會修改目標資源。端點回傳 <code>StagedContentRef</code> 後，ReviewRequest／ReviewedPlan 必須綁定與 Comparison、草稿目標相符的暫存內容；只有被 Review 引用的內容能進入工作。</li>
+<li>未 staging 的本地檔案在重新載入後需重新選取並核對；已 staging 的 bytes 由端點私有保存。未決工作仍引用的內容不得清理；所有引用責任結束後才依端點保留政策回收，不虛構固定 TTL。</li>
+<li>目前只定義有界單次 multipart 傳輸，不宣稱分段／串流效能已驗證。</li>
+</ol>
+<p><strong>前端如何承接：</strong> <code>LocalSourceRef</code>、<code>StageRequestRef</code> 與 <code>StagedContentBinding</code> 是瀏覽器側草稿／暫存狀態；使用者明確選檔後才可建立。若檔案不可讀或無摘要，不得暫存。stage 前先保存 request reference；上傳後把本地請求狀態轉成端點回傳的暫存引用。重新載入時，未暫存檔案要求重新選取，已暫存內容則只保留端點引用。</p>
+<p><strong>需要分清的三種資料：</strong></p>
+<table>
+<thead>
+<tr>
+<th>名稱</th>
+<th>由誰建立／保存</th>
+<th>用途</th>
+<th>不能被誤認為</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>LocalSourceRef</code>／<code>LocalContentDescriptor</code></td>
+<td>瀏覽器由使用者明確選檔產生；本地只保存必要 metadata</td>
+<td>本地檔案身份與唯讀比較提示</td>
+<td>端點驗證證據、授權或已上傳內容</td>
+</tr>
+<tr>
+<td><code>StageRequestRef</code></td>
+<td>瀏覽器先保存到 DC07；<code>stageRequestId</code> 同時定位端點 staging 請求</td>
+<td>在失聯或 reload 時辨識原暫存請求</td>
+<td>目標已修改或暫存已成功</td>
+</tr>
+<tr>
+<td><code>StagedContentRef</code></td>
+<td>Native 端點在核對實際 bytes 並私有保存後回傳</td>
+<td>供 Review／工作引用已暫存內容</td>
+<td>瀏覽器本地摘要或目標已套用結果</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Schema 邊界核對：</strong> <code>frontend-contracts.schema.json</code> 的本地 <code>StageRequestRef</code> 含 <code>clientState</code>，它是瀏覽器保存／接續狀態；<code>contracts.schema.json</code> 的端點 <code>ContentStageRequest</code> 不含 <code>clientState</code>，而 <code>stageRequestId</code> 由 URL 路徑承載。不可把本地欄位誤送成端點 wire 欄位。這是本次讀回 schema 後確認的邊界，不代表實際 HTTP 已測試。</p>
+<p><strong>來源：</strong> SAD §8.1；SDD §11.1；SDD-FE §15.1；V&amp;V §9 P0-01。<br>
+<strong>驗證映射：</strong> CK31／CK32／CK35、FE-T12；產品測試 NOT_RUN。</p>
+<h3 id="p0-02不可信內容的預覽安全">P0-02｜不可信內容的預覽安全</h3>
+<p><strong>要解決的問題：</strong> 本地與遠端檔案可能含有 HTML、SVG、JavaScript 或其他主動內容。若在 WHW 同源頁面直接執行，檔案內容可能取得工作台所在來源的權限上下文。</p>
+<p><strong>目前有效候選規則：</strong></p>
+<ul>
+<li>本地與遠端 bytes 一律視為不可信。</li>
+<li>文字只能以 text node／<code>textContent</code> 顯示，不使用 <code>innerHTML</code> 或任意 Markdown／HTML renderer。</li>
+<li>只有 PNG／JPEG／GIF／WebP 等明確 allowlist 且通過 bytes signature 核對的點陣圖，可用 <code>&lt;img&gt;</code> 顯示；離開視圖或取消選取時撤銷 object URL。</li>
+<li>SVG、HTML、JavaScript、XML、PDF／Office、audio／video、未知或無法確認格式，只顯示 metadata 或安全下載，不在 WHW 同源環境執行。</li>
+<li>禁止 iframe／object／embed、文件導覽、inline script 與 active preview。CSP 至少禁止 object／frame；內容下載預設 attachment、<code>application/octet-stream</code>、<code>nosniff</code>，且重新核對 instance／scope／目前讀取授權。</li>
+<li>未來若需要主動網頁預覽，必須另有隔離 origin、sandbox、CSP、憑證隔離與網路政策，重新審查。</li>
+</ul>
+<p><strong>範圍釐清：</strong> 本審查網站為了閱讀 WHW 自己的受控工程 Markdown 文件而產生的靜態頁面，與 WHW 產品中「預覽使用者／遠端資源內容」是兩個不同情境。產品預覽契約仍禁止把不可信資源內容交給同源 Markdown／HTML renderer。</p>
+<p><strong>來源：</strong> SAD §8.3；SDD §11.2；SDD-FE §15.2；V&amp;V §9 P0-02。<br>
+<strong>驗證映射：</strong> CK35、FE-T12；產品測試 NOT_RUN。</p>
+<h3 id="p0-03由端點簽發工作意圖身份">P0-03｜由端點簽發工作意圖身份</h3>
+<p><strong>要解決的問題：</strong> 提交回應可能遺失；若前端自行產生新身份或盲目重送，可能讓同一個審查計畫產生重複效果。</p>
+<p><strong>目前有效候選規則：</strong></p>
+<ol>
+<li>IC04 建立 ReviewedPlan 時，Native 端點為精確 <code>(instance, scope, planId, revision)</code> 預留穩定 <code>intentId</code> 與伺服器端 <code>idempotencyIdentity</code>。這是可查詢的身份預留，不代表已建立 ExecutionIntent、已提交或已產生外部效果。</li>
+<li>同一 plan revision 必須回傳同一組身份；同 tuple 配不同 intentId，或同 intentId 配不同 tuple，均拒絕 CONFLICT。</li>
+<li><code>intentId</code> 是前端提交前保存與之後查詢的工作身份；<code>idempotencyIdentity</code> 是端點產生的 opaque canonical 去重身份。後者不是 client input、credential 或 bearer token，兩者不可混用。</li>
+<li>前端不得自行產生或替換 intentId。必須先將 ReviewedPlan 的 intentId、planId／revision、instance／scope 等資訊寫入 DC07 <code>PendingWorkRef</code> 並完成保存，再呼叫 IC05。</li>
+<li><code>ExecutionIntent</code> 使用端點生成的 <code>idempotencyIdentity</code>；SubmitRequest 只帶 endpoint-issued intentId 及原 PlanRef。IC06 永遠查詢原 intentId。</li>
+<li>逾時或 reload 後不自動重送，只查詢原 intentId。<code>NOT_FOUND</code> 只有在端點 ledger 可讀且完整性已確認時才能表示不存在；ledger 讀取或信任失敗不能當作不存在。</li>
+</ol>
+<p><strong>前端如何承接：</strong> ReviewedPlan 必須帶 endpoint-issued intentId；前端只保存並使用，不負責生成。DC07 保存失敗時不得提交。回應未知時保持原引用，查詢原工作；不得建立新身份來「重試」。</p>
+<p><strong>來源：</strong> SDD §11.3；SDD-FE §15.3；V&amp;V §9 P0-03。<br>
+<strong>驗證映射：</strong> CK32／CK34、FE-T06／FE-T07；產品測試 NOT_RUN。</p>
+<h3 id="p0-04認證上下文變更與畫面失效">P0-04｜認證上下文變更與畫面失效</h3>
+<p><strong>要解決的問題：</strong> 同一個端點可能切換登入主體或有效授權；如果舊畫面資料與舊審查仍被使用，可能把上一個身份看到的資料或權限帶到下一個身份。</p>
+<p><strong>目前有效候選規則：</strong></p>
+<ul>
+<li>IC01 EndpointContext 提供非秘密 <code>authContextGeneration</code>。</li>
+<li>當有效 principal 或會影響可見資源／操作／權限的授權上下文改變時，端點輪替 generation；單純 credential refresh、但有效主體與授權未變時，可以保持 generation。</li>
+<li>ViewToken 與 ReviewedBinding 必須綁定 generation。有效身份／授權上下文變更時，前端立即推進 <code>viewEpoch</code>，清除或標示為 stale 的授權敏感資料投影及 ReviewedBinding，並重新取得 IC01。</li>
+<li><code>PendingWorkRef</code> 保留原 instance／scope／intentId；IC06 由端點依目前登入主體重新授權。DC07 不保存 credential、session secret 或 principal token。</li>
+</ul>
+<p><strong>來源：</strong> SAD §8.2；SDD §11.4；SDD-FE §15.4；V&amp;V §9 P0-04。<br>
+<strong>驗證映射：</strong> CK34、FE-T01／FE-T02；產品測試 NOT_RUN。</p>
+<h2 id="3-p1-跨層互動與保存收斂">3. P1 跨層互動與保存收斂</h2>
+<h3 id="p1-01work-locator-只呈現本工作區已保存的工作引用">P1-01｜Work Locator 只呈現本工作區已保存的工作引用</h3>
+<p><strong>目前有效候選規則：</strong> Work Locator 只計算目前 DC07 已成功保存的 <code>PendingWorkRef</code>。每筆狀態只取自最新可得 IC06 結果與本地 lookup 狀態。未查詢、查詢失敗、authContextGeneration 改變或引用遺失時顯示待查／未知。不得稱為端點待處理總數、全域未決工作數，也不建立新的工作清冊 API。</p>
+<p><strong>來源：</strong> SDD-FE §15.6；V&amp;V §10 P1-01。<br>
+<strong>驗證映射：</strong> CK34、FE-T08；產品測試 NOT_RUN。</p>
+<h3 id="p1-02native-api-client-僅安全呼叫同源-api">P1-02｜Native API Client 僅安全呼叫同源 API</h3>
+<p><strong>目前有效候選規則：</strong></p>
+<ul>
+<li><code>apiBasePath</code> 由可信 Native bootstrap／configuration 提供，包含實際安裝子路徑；不得硬編碼網站根目錄或固定 <code>/api</code>，不得接受使用者輸入任意 URL。</li>
+<li>每個解析後 URL 都核對 origin 與 API path containment。</li>
+<li>fetch 使用 <code>credentials: same-origin</code>；request 使用 <code>redirect: error</code>；不得將 cookie、Authorization 或 CSRF token 放在 URL、query、referrer 或一般持久化資料。</li>
+<li>若實際採 cookie authentication，所有會改變狀態的請求都要帶 session-bound CSRF header；token 取得失敗或缺少時 fail closed。此候選不選定認證產品或 token 格式。</li>
+<li>同源路徑不依賴 CORS；CORS 不是授權機制，HTTPS、身份與 scope 仍須分別驗證。</li>
+</ul>
+<p><strong>來源：</strong> SAD §5.1／§8.2；SDD-FE §15.7；V&amp;V §10 P1-02。<br>
+<strong>驗證映射：</strong> CK29／CK34、FE-T02；產品測試 NOT_RUN。</p>
+<h3 id="p1-03native-固定目前部署端點scope-不可越權">P1-03｜Native 固定目前部署端點，scope 不可越權</h3>
+<p><strong>目前有效候選規則：</strong> Native 工作台固定綁定目前部署端點，不提供部署目標／端點 selector。使用者只可在同一端點明確供應且授權的 scope 範圍內切換。FE-T01 中的 endpoint A→B→A 是隔離測試注入的上下文變更，不是產品提供的端點切換功能。</p>
+<p><strong>來源：</strong> SAD §2.1／§2.2；SDD-FE §15.8；V&amp;V §10 P1-03。<br>
+<strong>驗證映射：</strong> CK34／CK35、FE-T01；產品測試 NOT_RUN。</p>
+<h3 id="p1-04dc07-多筆工作引用各自保存不互相覆蓋">P1-04｜DC07 多筆工作引用各自保存，不互相覆蓋</h3>
+<p><strong>目前有效候選規則：</strong></p>
+<ul>
+<li><code>DraftView</code> 以 <code>draftRef</code> 為記錄 key；<code>PendingWorkRef</code> 以 <code>(instance, scope, intentId)</code> 為 key。每筆記錄有獨立 <code>recordRevision</code>，與草稿內容 <code>revision</code> 及 ReviewedPlan <code>planRevision</code> 分開。</li>
+<li>更新在單一原子 readwrite transaction 內執行 compare-and-set：讀取目前記錄、核對預期 <code>recordRevision</code>，成功後才寫入下一版。同 key 的 stale write 回報衝突；不同 key 的寫入不得互相覆蓋。</li>
+<li><code>WorkspaceSnapshot</code> 只作讀取／匯出聚合，不是持久化寫入單位。IndexedDB 是 V01 首選候選；<code>localStorage</code> 不作工作引用／草稿權威庫。</li>
+<li>IC05 前確認交易完成並讀回核對 endpoint／scope／intentId／planId／planRevision。交易失敗、配額不足、不可用、衝突未解或讀回不符，一律不得送出。</li>
+<li>IndexedDB 可能被瀏覽器逐出或使用者清除，不是永久保存保證。引用遺失時必須顯示未知，不得推定工作沒有發生。</li>
+</ul>
+<p><strong>來源：</strong> SDD §9.4；SDD-FE §4.7／§15.9；V&amp;V §10 P1-04。<br>
+<strong>驗證映射：</strong> CK32／CK34／CK35、FE-T06／FE-T07／FE-T08；產品測試 NOT_RUN。</p>
+<h2 id="4-跨文件責任矩陣">4. 跨文件責任矩陣</h2>
+<table>
+<thead>
+<tr>
+<th>收斂項目</th>
+<th>架構責任</th>
+<th>後端／資料契約</th>
+<th>前端承接</th>
+<th>驗證映射</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P0-01 本地來源與 staging</td>
+<td>SAD §8.1</td>
+<td>SDD §11.1</td>
+<td>SDD-FE §15.1</td>
+<td>CK31／32／35；FE-T12</td>
+</tr>
+<tr>
+<td>P0-02 不可信內容預覽</td>
+<td>SAD §8.3</td>
+<td>SDD §11.2</td>
+<td>SDD-FE §15.2</td>
+<td>CK35；FE-T12</td>
+</tr>
+<tr>
+<td>P0-03 intent identity</td>
+<td>—</td>
+<td>SDD §11.3</td>
+<td>SDD-FE §15.3</td>
+<td>CK32／34；FE-T06／07</td>
+</tr>
+<tr>
+<td>P0-04 認證上下文</td>
+<td>SAD §8.2</td>
+<td>SDD §11.4</td>
+<td>SDD-FE §15.4</td>
+<td>CK34；FE-T01／02</td>
+</tr>
+<tr>
+<td>P1-01 Work Locator</td>
+<td>—</td>
+<td>—</td>
+<td>SDD-FE §15.6</td>
+<td>CK34；FE-T08</td>
+</tr>
+<tr>
+<td>P1-02 API Client 安全傳輸</td>
+<td>SAD §5.1／§8.2（身份／安全背景）</td>
+<td>—</td>
+<td>SDD-FE §15.7</td>
+<td>CK29／34；FE-T02</td>
+</tr>
+<tr>
+<td>P1-03 Native endpoint／scope</td>
+<td>SAD §2.1／§2.2</td>
+<td>—</td>
+<td>SDD-FE §15.8</td>
+<td>CK34／35；FE-T01</td>
+</tr>
+<tr>
+<td>P1-04 DC07 多筆保存</td>
+<td>—</td>
+<td>SDD §9.4</td>
+<td>SDD-FE §4.7／§15.9</td>
+<td>CK32／34／35；FE-T06／07／08</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-目前仍未解決或不能推定的事項">5. 目前仍未解決或不能推定的事項</h2>
+<ol>
+<li><strong>Native-only 是否正式取代兩種部署配置：</strong> 仍待人工裁決；R13 RC4 A02 的既有基準未變更。</li>
+<li><strong>FR10／P03／V05 與既有下游義務：</strong> 不得因 Native 審查副本未包含而取消；需逐項確認保留、重定義、延後或取消。</li>
+<li><strong>真實 Hosting、Runtime、認證與發布配置：</strong> 尚未全部選定或完成代表環境驗證；<code>apiBasePath</code> 的可信 bootstrap 來源也不是任意使用者輸入。</li>
+<li><strong>IndexedDB 正式採用與耐久性：</strong> 目前是首選候選，不是已完成瀏覽器矩陣驗證或永久保存承諾。</li>
+<li><strong>完整 wire schema、API 路由、資料庫欄位與授權配置：</strong> 不得由概念模型或靜態 schema 候選推定已正式定案。</li>
+<li><strong>產品測試：</strong> P0／P1 對應的正式產品測試維持 NOT_RUN；既有歷史實驗只支持其原本的版本、環境與範圍。</li>
+<li><strong>實作授權：</strong> 本視圖不解除產品實作與 C02 暫停狀態。</li>
+</ol>
+<h2 id="6-來源定位">6. 來源定位</h2>
+<ul>
+<li><a href="document.html?file=system-architecture.md#2-%E9%83%A8%E7%BD%B2%E8%A6%96%E5%9C%96%E8%88%87%E4%BE%9D%E8%B3%B4%E6%96%B9%E5%90%91">SAD §2 部署與依賴</a>、<a href="document.html?file=system-architecture.md#5-%E5%AE%89%E5%85%A8%E9%83%A8%E7%BD%B2%E8%88%87%E9%81%8B%E8%A1%8C%E6%9E%B6%E6%A7%8B">SAD §5 身份與安全</a>、<a href="document.html?file=system-architecture.md#8-p0-%E8%B7%A8%E5%B1%A4%E5%AE%89%E5%85%A8%E8%88%87%E5%85%A7%E5%AE%B9%E5%A5%91%E7%B4%84%E6%94%B6%E6%96%82%E5%80%99%E9%81%B8">SAD §8 P0 收斂</a>。</li>
+<li><a href="document.html?file=detailed-design.md#94-dc07-%E5%A4%9A%E5%B7%A5%E4%BD%9C%E8%A8%98%E9%8C%84%E5%8F%8A%E4%B8%A6%E8%A1%8C%E4%BF%9D%E5%AD%98%E5%A5%91%E7%B4%84p1-04">SDD §9.4 DC07 保存</a>、<a href="document.html?file=detailed-design.md#11-%E5%89%8D%E5%BE%8C%E7%AB%AF%E5%A5%91%E7%B4%84%E6%94%B6%E6%96%8212-candidate%E5%84%AA%E5%85%88%E6%96%BC%E6%9C%AC%E6%96%87%E4%BB%B6%E8%BC%83%E6%97%A9%E5%80%99%E9%81%B8%E6%95%98%E8%BF%B0">SDD §11 P0 收斂</a>。</li>
+<li><a href="document.html?file=frontend-design.md#47-dc07-%E8%A8%98%E9%8C%84%E4%BF%9D%E5%AD%98%E8%88%87%E4%B8%A6%E8%A1%8C%E5%AF%AB%E5%85%A5">SDD-FE §4.7 前端保存</a>、<a href="document.html?file=frontend-design.md#15-%E5%89%8D%E5%BE%8C%E7%AB%AF%E5%A5%91%E7%B4%84%E6%94%B6%E6%96%82sdd-fe-12-candidate%E5%84%AA%E5%85%88%E6%96%BC%E8%BC%83%E6%97%A9%E5%80%99%E9%81%B8%E6%95%98%E8%BF%B0">SDD-FE §15 前後端收斂</a>。</li>
+<li><a href="document.html?file=verification.md#9-p0-%E5%A5%91%E7%B4%84%E6%94%B6%E6%96%82%E7%9A%84%E9%A9%97%E8%AD%89%E8%BF%BD%E6%BA%AF%E6%97%A2%E6%9C%89-check%E4%B8%8D%E6%96%B0%E5%A2%9E">V&amp;V §9 P0 追溯</a>、<a href="document.html?file=verification.md#10-p1-%E8%B7%A8%E5%B1%A4%E6%94%B6%E6%96%82%E7%9A%84%E9%A9%97%E8%AD%89%E8%BF%BD%E6%BA%AF%E6%97%A2%E6%9C%89-check%E4%B8%8D%E6%96%B0%E5%A2%9E">V&amp;V §10 P1 追溯</a>。</li>
+</ul>
+<h2 id="7-讀完這份視圖後要能回答">7. 讀完這份視圖後要能回答</h2>
+<ul>
+<li>哪些規則由端點負責，哪些由瀏覽器負責？</li>
+<li>哪些狀態是本地保存，哪些是端點事實？</li>
+<li>哪些失敗必須保留未知，而不能推定不存在或自動重試？</li>
+<li>P0／P1 的每項規則由哪份來源文件主責、由哪些既有 Check 驗證？</li>
+<li>哪些內容仍是候選、未選定或 NOT_RUN？</li>
+</ul>
+<p>若仍有歧義，回到對應來源段落，不由本摘要自行補定。任何正式裁決都必須回寫 Library <code>/WHW/</code> 權威文件與受影響的既有義務。</p>
+</article><footer class="guide-footer"><a href="index.html">審查首頁</a> · <a href="review-path.html">完整閱讀路徑</a> · <a href="effective-candidate.html">跨文件有效候選</a> · <a href="decisions.html">待裁決事項</a></footer></main></div></body></html>
