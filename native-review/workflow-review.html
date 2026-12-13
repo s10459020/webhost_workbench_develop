@@ -148,7 +148,7 @@
 </div>
 <details class="demo-source"><summary>工程追溯：產品問題與部署責任</summary>
 <ul>
-<li><a href="document.html?file=requirements.md#1-問題使用者與成功價值">SRS §1｜問題、使用者與成功價值</a><small>產品問題、三類工作對象、Native 方向與產品排除事項。</small></li>
+<li><a href="document.html?file=requirements.md#1-問題、使用者與成功價值">SRS §1｜問題、使用者與成功價值</a><small>產品問題、三類工作對象、Native 方向與產品排除事項。</small></li>
 <li><a href="document.html?file=system-architecture.md#21-native-部署前提">SAD §2.1｜Native 部署前提</a><small>既有 Hosting 必要能力、同源部署與離線邊界。</small></li>
 <li><a href="document.html?file=system-architecture.md#22-邏輯分層與部署單位">SAD §2.2｜邏輯分層與部署單位</a><small>邏輯責任不等於獨立程序或服務；實際拓撲待選型。</small></li>
 <li><a href="document.html?file=system-architecture.md#51-授權及身份">SAD §5.1｜授權及身份</a><small>身份、授權、私有資料與同源安全邊界。</small></li>
@@ -168,12 +168,12 @@
 <div class="demo-callout good"><b>這一步的輸出：</b>一份帶有來源、實例、作用範圍及未知狀態的環境摘要。它讓後續能力查詢與資源觀測有明確上下文，但本身不授予任何新權限。</div>
 <details class="demo-source"><summary>工程追溯：啟動、環境與端點上下文</summary>
 <ul>
-<li><a href="document.html?file=requirements.md#whw-fr01啟動與部署辨識">SRS｜啟動與部署辨識</a></li>
-<li><a href="document.html?file=requirements.md#whw-fr02環境理解">SRS｜環境理解</a></li>
+<li><a href="document.html?file=requirements.md#whw-fr01｜啟動與部署辨識">SRS｜啟動與部署辨識</a></li>
+<li><a href="document.html?file=requirements.md#whw-fr02｜環境理解">SRS｜環境理解</a></li>
 <li><a href="document.html?file=system-architecture.md#41-一般工作流程">SAD §4.1｜一般工作流程</a></li>
 <li><a href="document.html?file=system-architecture.md#43-native-端點及外部資源的資料權威">SAD §4.3｜Native 端點及外部資源的資料權威</a></li>
-<li><a href="document.html?file=detailed-design.md#1-領域資訊模型描述概念不是資料庫欄位或-api-路由">SDD §1｜領域資訊模型</a><small>端點上下文、環境觀測與資源引用的概念責任。</small></li>
-<li><a href="document.html?file=verification.md#ck29可部署入口">V&amp;V｜部署入口驗證判準</a><small>真實 build、SAPI、子路徑、私有資料與認證保護等要求。</small></li>
+<li><a href="document.html?file=detailed-design.md#1-領域資訊模型（描述概念，不是資料庫欄位或-api-路由）">SDD §1｜領域資訊模型</a><small>端點上下文、環境觀測與資源引用的概念責任。</small></li>
+<li><a href="document.html?file=verification.md#ck29｜可部署入口">V&amp;V｜部署入口驗證判準</a><small>真實 build、SAPI、子路徑、私有資料與認證保護等要求。</small></li>
 </ul>
 </details>
 </section>
@@ -190,10 +190,10 @@
 <p>若缺少能力，或證據已過期，WHW 應清楚呈現缺口與限制。未知操作不得自行執行；副作用驗證必須使用隔離測試環境，不可以 CLI 測試結果無條件推論 Web 執行情況。</p>
 <details class="demo-source"><summary>工程追溯：能力、適配與證據</summary>
 <ul>
-<li><a href="document.html?file=requirements.md#whw-fr03能力辨識與驗證">SRS｜能力辨識與驗證</a></li>
+<li><a href="document.html?file=requirements.md#whw-fr03｜能力辨識與驗證">SRS｜能力辨識與驗證</a></li>
 <li><a href="document.html?file=system-architecture.md#3-邏輯元件責任">SAD §3｜邏輯元件責任</a><small>能力、適配、工作執行及基礎設施責任分離。</small></li>
 <li><a href="document.html?file=system-architecture.md#42-能力成長流程">SAD §4.2｜能力成長流程</a></li>
-<li><a href="document.html?file=detailed-design.md#6-能力證據發布及資源狀態">SDD §6｜能力、證據、發布及資源狀態</a></li>
+<li><a href="document.html?file=detailed-design.md#6-能力、證據、發布及資源狀態">SDD §6｜能力、證據、發布及資源狀態</a></li>
 <li><a href="document.html?file=verification.md#3-需求設計驗證追溯">V&amp;V §3｜需求—設計—驗證追溯</a></li>
 </ul>
 </details>
@@ -226,11 +226,11 @@
 </figure>
 <details class="demo-source"><summary>工程追溯：資源觀測、比較與草稿</summary>
 <ul>
-<li><a href="document.html?file=requirements.md#whw-fr04資源觀測與預覽">SRS｜資源觀測與預覽</a>、<a href="document.html?file=requirements.md#whw-fr05比較與工作準備">比較與工作準備</a></li>
-<li><a href="document.html?file=detailed-design.md#1-領域資訊模型描述概念不是資料庫欄位或-api-路由">SDD §1｜領域資訊模型</a><small>資源觀測、比較、草稿及已審查計畫的概念邊界。</small></li>
-<li><a href="document.html?file=detailed-design.md#2-介面契約候選輸入檢查條件輸出">SDD §2｜介面契約候選</a></li>
-<li><a href="document.html?file=frontend-design.md#52-資源觀測分頁與比較">SDD-FE §5.2｜資源觀測、分頁與比較</a></li>
-<li><a href="document.html?file=verification.md#ck31資源與比較">V&amp;V｜資源與比較驗證判準</a></li>
+<li><a href="document.html?file=requirements.md#whw-fr04｜資源觀測與預覽">SRS｜資源觀測與預覽</a>、<a href="document.html?file=requirements.md#whw-fr05｜比較與工作準備">比較與工作準備</a></li>
+<li><a href="document.html?file=detailed-design.md#1-領域資訊模型（描述概念，不是資料庫欄位或-api-路由）">SDD §1｜領域資訊模型</a><small>資源觀測、比較、草稿及已審查計畫的概念邊界。</small></li>
+<li><a href="document.html?file=detailed-design.md#2-介面契約候選（輸入-→-檢查條件-→-輸出）">SDD §2｜介面契約候選</a></li>
+<li><a href="document.html?file=frontend-design.md#52-資源觀測、分頁與比較">SDD-FE §5.2｜資源觀測、分頁與比較</a></li>
+<li><a href="document.html?file=verification.md#ck31｜資源與比較">V&amp;V｜資源與比較驗證判準</a></li>
 </ul>
 </details>
 </section>
@@ -263,13 +263,13 @@
 <div class="demo-callout danger"><b>不可跳過的保護：</b>如果本地工作引用保存失敗，前端不得呼叫提交端點。若提交請求已送出但回應遺失，狀態是「尚未確認」，不是「確定失敗」；不能直接再建立一個新身份重送。</div>
 <details class="demo-source"><summary>工程追溯：計畫生命週期、intent 身份與提交條件</summary>
 <ul>
-<li><a href="document.html?file=requirements.md#whw-fr06審查與受控變更">SRS｜審查與受控變更</a></li>
+<li><a href="document.html?file=requirements.md#whw-fr06｜審查與受控變更">SRS｜審查與受控變更</a></li>
 <li><a href="document.html?file=detailed-design.md#511-計畫的生命週期">SDD §5.1.1｜計畫的生命週期</a></li>
 <li><a href="document.html?file=detailed-design.md#512-意圖與實際效果">SDD §5.1.2｜意圖與實際效果</a></li>
-<li><a href="document.html?file=detailed-design.md#52-原子邊界並發及重送">SDD §5.2｜原子邊界、並發及重送</a></li>
-<li><a href="document.html?file=detailed-design.md#113-intentid-與-idempotencyidentity-p0-03">SDD §11.3｜端點簽發的 intentId</a></li>
+<li><a href="document.html?file=detailed-design.md#52-原子邊界、並發及重送">SDD §5.2｜原子邊界、並發及重送</a></li>
+<li><a href="document.html?file=detailed-design.md#113-intentid-與-idempotencyidentity（p0-03）">SDD §11.3｜端點簽發的 intentId</a></li>
 <li><a href="document.html?file=frontend-design.md#54-審查與提交">SDD-FE §5.4｜審查與提交</a></li>
-<li><a href="document.html?file=verification.md#ck32安全變更與回復">V&amp;V｜安全變更與回復驗證判準</a></li>
+<li><a href="document.html?file=verification.md#ck32｜安全變更與回復">V&amp;V｜安全變更與回復驗證判準</a></li>
 </ul>
 </details>
 </section>
@@ -290,9 +290,9 @@
 <details class="demo-source"><summary>工程追溯：效果前置條件、逐目標結果與一致性</summary>
 <ul>
 <li><a href="document.html?file=detailed-design.md#512-意圖與實際效果">SDD §5.1.2｜意圖與實際效果</a></li>
-<li><a href="document.html?file=detailed-design.md#52-原子邊界並發及重送">SDD §5.2｜原子邊界、並發及重送</a></li>
+<li><a href="document.html?file=detailed-design.md#52-原子邊界、並發及重送">SDD §5.2｜原子邊界、並發及重送</a></li>
 <li><a href="document.html?file=system-architecture.md#41-一般工作流程">SAD §4.1｜一般工作流程</a></li>
-<li><a href="document.html?file=verification.md#4-驗證場景與獨立判準已設計尚未執行">V&amp;V §4｜驗證場景與獨立判準</a></li>
+<li><a href="document.html?file=verification.md#4-驗證場景與獨立判準（已設計，尚未執行）">V&amp;V §4｜驗證場景與獨立判準</a></li>
 </ul>
 </details>
 </section>
@@ -337,12 +337,12 @@
 <div class="demo-callout danger"><b>不可做的事：</b>不能因為瀏覽器逾時、重新載入、程序重啟或回執暫時讀不到，就推定目標沒有改變。也不能拿目前檔案內容相同，反推過去一定由這次工作成功寫入。</div>
 <details class="demo-source"><summary>工程追溯：失聯、查詢、核對與恢復</summary>
 <ul>
-<li><a href="document.html?file=requirements.md#whw-fr07結果核對與恢復">SRS｜結果核對與恢復</a></li>
+<li><a href="document.html?file=requirements.md#whw-fr07｜結果核對與恢復">SRS｜結果核對與恢復</a></li>
 <li><a href="document.html?file=detailed-design.md#512-意圖與實際效果">SDD §5.1.2｜意圖與實際效果</a></li>
-<li><a href="document.html?file=detailed-design.md#52-原子邊界並發及重送">SDD §5.2｜中斷與重送</a></li>
-<li><a href="document.html?file=frontend-design.md#55-查詢核對與恢復">SDD-FE §5.5｜查詢、核對與恢復</a></li>
-<li><a href="document.html?file=frontend-design.md#8-錯誤未知與狀態訊息契約">SDD-FE §8｜錯誤、未知與狀態訊息</a></li>
-<li><a href="document.html?file=verification.md#ck32安全變更與回復">V&amp;V｜安全變更與回復</a>、<a href="document.html?file=verification.md#ck34真實-native-工作台">真實 Native 工作台</a></li>
+<li><a href="document.html?file=detailed-design.md#52-原子邊界、並發及重送">SDD §5.2｜中斷與重送</a></li>
+<li><a href="document.html?file=frontend-design.md#55-查詢、核對與恢復">SDD-FE §5.5｜查詢、核對與恢復</a></li>
+<li><a href="document.html?file=frontend-design.md#8-錯誤、未知與狀態訊息契約">SDD-FE §8｜錯誤、未知與狀態訊息</a></li>
+<li><a href="document.html?file=verification.md#ck32｜安全變更與回復">V&amp;V｜安全變更與回復</a>、<a href="document.html?file=verification.md#ck34｜真實-native-工作台">真實 Native 工作台</a></li>
 </ul>
 </details>
 </section>
@@ -366,7 +366,7 @@
 <ul>
 <li><a href="document.html?file=verification.md#1-驗證策略">V&amp;V §1｜驗證策略與證據層級</a></li>
 <li><a href="document.html?file=verification.md#3-需求設計驗證追溯">V&amp;V §3｜需求—設計—驗證追溯</a></li>
-<li><a href="document.html?file=verification.md#4-驗證場景與獨立判準已設計尚未執行">V&amp;V §4｜驗證場景與獨立判準（已設計、尚未執行）</a></li>
+<li><a href="document.html?file=verification.md#4-驗證場景與獨立判準（已設計，尚未執行）">V&amp;V §4｜驗證場景與獨立判準（已設計、尚未執行）</a></li>
 <li><a href="document.html?file=verification.md#5-已保存的可行性證據及適用限制">V&amp;V §5｜歷史可行性證據及適用限制</a></li>
 </ul>
 </details>
