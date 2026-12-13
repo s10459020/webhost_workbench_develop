@@ -1,0 +1,134 @@
+digraph context {
+graph [bgcolor="white", pad="0.25", nodesep="0.35", ranksep="0.6", fontname="Noto Sans CJK TC", fontsize=16]; node [fontname="Noto Sans CJK TC", fontsize=11, shape=box, style="rounded,filled", fillcolor="#F0F5FA", color="#557089", margin="0.16,0.10"]; edge [fontname="Noto Sans CJK TC", fontsize=10, color="#51687C", arrowsize=.7];
+rankdir=LR; user [label="操作者\n工作目的、選取",shape=oval]; provider [label="環境提供者\n既定授權與作用域",shape=oval]; maint [label="工程維護者\n適配與可信發布",shape=oval]; subgraph cluster_whw {label="WHW 系統邊界"; color="#8BA5BA"; explore [label="環境探索\nFR01–03"]; grow [label="能力建構\nFR08"]; work [label="工作環境整合\nFR04–07 / 09–12"]; explore -> work [label="觀測與證據"]; work -> grow [label="缺口"]; grow -> explore [label="發布後重驗"]; } target [label="合法資源／服務",shape=folder]; user -> explore; user -> work; provider -> explore [label="既定限制"]; maint -> grow; work -> target [label="有界操作"];
+}
+
+digraph architecture {
+graph [bgcolor="white", pad="0.25", nodesep="0.35", ranksep="0.6", fontname="Noto Sans CJK TC", fontsize=16]; node [fontname="Noto Sans CJK TC", fontsize=11, shape=box, style="rounded,filled", fillcolor="#F0F5FA", color="#557089", margin="0.16,0.10"]; edge [fontname="Noto Sans CJK TC", fontsize=10, color="#51687C", arrowsize=.7];
+rankdir=TB; ui [label="AC01 Workbench\n草稿、選取、投影"]; subgraph cluster_endpoint {label="Native Endpoint（邏輯單體）"; labelloc=b; labeljust=l; color="#8BA5BA"; env [label="AC02 Environment"]; cap [label="AC03 Capability"]; res [label="AC04 Resources"]; work [label="AC05 Work"]; grow [label="AC06 Growth"]; ad [label="AC07 Adapter"]; infra [label="AC08 Infrastructure"]; {rank=same;env;cap;res;work;grow} {rank=same;ad;infra} env -> cap [constraint=false]; cap -> work [constraint=false]; res -> work [label="比較",constraint=false]; grow -> cap [constraint=false]; env -> ad; cap -> ad; res -> ad; work -> ad [label="IC08"]; grow -> ad; work -> infra [label="IC09"]; grow -> infra; } ui -> env [label="IC01"]; ui -> cap [label="IC02"]; ui -> res [label="IC03"]; ui -> work [label="IC04–06"]; maintainer [label="工程維護者（受限管理）",shape=oval]; maintainer -> grow [label="IC07",style=dashed]; ad -> target [label="具名原生操作"]; infra -> priv [label="私有保存"]; target [label="合法資源／服務",shape=folder]; priv [label="私有工作資料",shape=cylinder];
+}
+
+digraph deployment {
+graph [bgcolor="white", pad="0.25", nodesep="0.35", ranksep="0.6", fontname="Noto Sans CJK TC", fontsize=16]; node [fontname="Noto Sans CJK TC", fontsize=11, shape=box, style="rounded,filled", fillcolor="#F0F5FA", color="#557089", margin="0.16,0.10"]; edge [fontname="Noto Sans CJK TC", fontsize=10, color="#51687C", arrowsize=.7];
+rankdir=TB; browser [label="使用者瀏覽器",shape=component]; subgraph cluster_host {label="既有 Web Hosting（Native 信任邊界）"; color="#8BA5BA"; web [label="既有 Web Server\nHTTP / HTTPS",shape=component]; subgraph cluster_public {label="公開 Web root / 子路徑"; assets [label="WHW Workbench 靜態資產"]; entry [label="WHW 同源 API 入口（受保護）"]; } subgraph cluster_private {label="Hosting 私有執行／保存區"; runtime [label="既有 Runtime\n執行 WHW 後端 / AC02–08"]; data [label="私有配置、證據、工作回執\n發布及恢復資料",shape=cylinder]; } web -> assets [label="提供網頁"]; web -> entry [label="路由至 API"]; entry -> runtime [label="認證、授權、作用範圍"]; runtime -> data [label="持久化"]; } browser -> assets [label="同源 HTTPS 載入"]; browser -> entry [label="同源受保護請求"]; runtime -> resources [label="具名適配／合法範圍"]; resources [label="Hosting 可存取的檔案／外部服務",shape=folder];
+}
+
+digraph domain {
+graph [bgcolor="white", pad="0.25", nodesep="0.35", ranksep="0.6", fontname="Noto Sans CJK TC", fontsize=16]; node [fontname="Noto Sans CJK TC", fontsize=11, shape=box, style="rounded,filled", fillcolor="#F0F5FA", color="#557089", margin="0.16,0.10"]; edge [fontname="Noto Sans CJK TC", fontsize=10, color="#51687C", arrowsize=.7];
+rankdir=TB; node [shape=record,style=filled]; ctx [label="{DM01 / DC01|EndpointContext}"]; op [label="{DM02 / DC02|OperationContract}"]; ad [label="{DM03 / DC03|AdapterImplementation}"]; rl [label="{DM04 / DC03|DEM · TS · RL}"]; ev [label="{DM05 / DC04|Evidence}"]; snap [label="{DM06 / DC05|Snapshot / ResourceRef}"]; cmp [label="{DM07|Comparison}"]; draft [label="{DM08 / DC07|Draft}"]; plan [label="{DM08 / DC06|ReviewedPlan}"]; intent [label="{DM09 / DC06|ExecutionIntent}"]; rec [label="{DM09 / DC06|TargetReceipt}"]; recon [label="{DM10 / DC06|Reconciliation / Recovery}"]; ws [label="{DM11 / DC07|WorkspaceState}"]; op -> ad [label="實現 0..n",dir=none]; rl -> op [label="精確引用"]; rl -> ad; ev -> ctx; ev -> op; ev -> ad; ev -> rl; snap -> ctx [label="觀測範圍"]; cmp -> snap [label="來源 2..n"]; draft -> cmp; plan -> draft [label="固定 revision"]; plan -> ev [label="證據引用"]; intent -> plan [label="同 review 至多一個取得權利"]; intent -> rec [label="逐目標 1..n"]; recon -> intent [label="核對原工作"]; recon -> draft [label="恢復新草稿",style=dashed]; ws -> draft; ws -> intent [label="引用，非效果權威"];
+}
+
+digraph execution {
+graph [bgcolor="white", pad="0.25", nodesep="0.35", ranksep="0.6", fontname="Noto Sans CJK TC", fontsize=16]; node [fontname="Noto Sans CJK TC", fontsize=11, shape=box, style="rounded,filled", fillcolor="#F0F5FA", color="#557089", margin="0.16,0.10"]; edge [fontname="Noto Sans CJK TC", fontsize=10, color="#51687C", arrowsize=.7];
+rankdir=TB; start [label="AC01 草稿 → IC04 審查"]; review [label="AC05 保存 ReviewedPlan\n無資源效果"]; valid [label="實例、授權、證據、前置符合？",shape=diamond]; commit [label="AC08 原子提交\n消費 review + 保存唯一 intent"]; marker [label="逐目標資源鎖＋重核條件\nAC08 保存 ATTEMPTING"]; effect [label="AC05 核對當前授權／適用／前置\nAC07 逐目標效果"]; save [label="AC05 保存逐目標回執"]; summary [label="推導 COMPLETED / FAILED /\nPARTIAL / UNKNOWN"]; stop [label="拒絕／查原身份\n不得產生新效果",fillcolor="#FCEEE8"]; unknown [label="失聯或回執不確定\nIC06 查原 intent／核對",fillcolor="#FFF3D5"]; start -> review -> valid; valid -> commit [label="符合"]; valid -> stop [label="不符或未知"]; commit -> marker [label="已確認提交"]; marker -> effect [label="marker 已確認保存"]; marker -> unknown [label="保存或活性不確定"]; commit -> stop [label="失敗／提交不明"]; effect -> save; effect -> unknown [label="中斷"]; save -> summary [label="可靠回執"]; save -> unknown [label="保存不明"]; unknown -> summary [label="有足夠核對證據"]; unknown -> unknown [label="不足：保留未決"];
+}
+
+digraph growth {
+graph [bgcolor="white", pad="0.25", nodesep="0.35", ranksep="0.6", fontname="Noto Sans CJK TC", fontsize=16]; node [fontname="Noto Sans CJK TC", fontsize=11, shape=box, style="rounded,filled", fillcolor="#F0F5FA", color="#557089", margin="0.16,0.10"]; edge [fontname="Noto Sans CJK TC", fontsize=10, color="#51687C", arrowsize=.7];
+rankdir=LR; gap [label="DEM\n工作缺口"]; op [label="OP / AD / TS\n契約、實作、獨立 oracle"]; gate [label="可信且相容？",shape=diamond]; rl [label="RL 活動切換\n新 generation"]; ev [label="EV 消費環境重驗"]; cs [label="CS 依已知契約消費"]; reject [label="拒絕候選\n保留原活動版本",fillcolor="#FCEEE8"]; gap -> op -> gate; gate -> rl [label="通過"]; gate -> reject [label="不通過"]; rl -> ev -> cs [label="有效證據＋實際條件"]; ev -> gap [label="缺口仍存在",constraint=false];
+}
+
+digraph wireframe {
+graph [bgcolor="white", pad="0.25", nodesep="0.35", ranksep="0.6", fontname="Noto Sans CJK TC", fontsize=16]; node [fontname="Noto Sans CJK TC", fontsize=11, shape=box, style="rounded,filled", fillcolor="#F0F5FA", color="#557089", margin="0.16,0.10"]; edge [fontname="Noto Sans CJK TC", fontsize=10, color="#51687C", arrowsize=.7];
+rankdir=TB; node [shape=plain]; screen [label=<<TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="10" COLOR="#8BA5BA"><TR><TD COLSPAN="3" BGCOLOR="#DCE8F2"><B>WHW ｜ 端點 / 實例 / 作用域 / 連線狀態</B></TD></TR><TR><TD ROWSPAN="3" ALIGN="LEFT" BGCOLOR="#F0F5FA">環境<BR/>能力<BR/><B>資源</B><BR/>工作</TD><TD ALIGN="LEFT"><B>來源</B><BR/>選取與版本</TD><TD ALIGN="LEFT"><B>目標</B><BR/>觀測與版本</TD></TR><TR><TD COLSPAN="2" ALIGN="LEFT">資源清冊／比較差異<BR/>部分清冊與未知明示<BR/>□ 選擇擬變更項目</TD></TR><TR><TD COLSPAN="2" ALIGN="LEFT">工作摘要：效果、前置、限制<BR/>[準備審查]　[核對未決工作]</TD></TR><TR><TD COLSPAN="3" ALIGN="LEFT">窄畫面：來源／目標分面，保留選取與工作引用</TD></TR></TABLE>>];
+}
+
+digraph plan_state {
+graph [bgcolor="white", pad="0.25", nodesep="0.35", ranksep="0.6", fontname="Noto Sans CJK TC", fontsize=16]; node [fontname="Noto Sans CJK TC", fontsize=11, shape=box, style="rounded,filled", fillcolor="#F0F5FA", color="#557089", margin="0.16,0.10"]; edge [fontname="Noto Sans CJK TC", fontsize=10, color="#51687C", arrowsize=.7];
+rankdir=TB; init [shape=point]; DRAFT; REVIEWED; CONSUMED [shape=doublecircle,style=filled]; init -> DRAFT; DRAFT -> REVIEWED [label="review / 端點保存有效審查"];REVIEWED -> CONSUMED [label="submit / 原子取得唯一 intent"];REVIEWED -> DRAFT [label="edit / 新 revision（舊審查不再適用）"];note [shape=note,label="STALE / REVOKED 為拒絕原因
+提交不明：查原身份，不自動重送"]; REVIEWED -> note [style=dashed,arrowhead=none];
+}
+
+digraph workbench {
+graph [bgcolor="white", pad="0.25", nodesep="0.35", ranksep="0.55", fontname="Noto Sans CJK TC", fontsize=16, labelloc=t, label="M09｜Workbench Shell 與情境元件"];
+node [fontname="Noto Sans CJK TC", fontsize=10, shape=box, style="rounded,filled", fillcolor="#F0F5FA", color="#557089", margin="0.14,0.09"];
+edge [fontname="Noto Sans CJK TC", fontsize=9, color="#51687C", arrowsize=.7];
+rankdir=TB;
+user [label="操作者",shape=oval];
+shell [label="AC01 Workbench Shell\n不持有端點效果權威",penwidth=2];
+header [label="FE-C01 Endpoint Context\ninstance / scope / connection projection"];
+nav [label="FE-C02 Primary Navigation\nEnvironment · Capability · Resources · Work"];
+locator [label="FE-C10 Work Locator\n原 intent 引用與未決工作入口"];
+main [label="Main Region\n當前情境內容"];
+subgraph cluster_views { label="四個情境入口（非固定順序）"; color="#8BA5BA";
+env [label="Environment\nFE-C03 / IC01"];
+cap [label="Capability\nFE-C06 / IC02, IC07"];
+res [label="Resources\nFE-C03–05 / IC03 observe/compare/stage/read, IC04\nLocal file picker + explicit target mapping"];
+work [label="Work\nFE-C07–11 / IC04–06, IC10"];
+{rank=same; env; cap; res; work;}
+}
+status [label="FE-C12 Status Region\n文字化 loading / partial / unknown / error"];
+endpoint [label="Native Endpoint AC02–08\nIC01–09",shape=component,fillcolor="#EAF3EA"];
+local [label="DC07 Workspace Store\n草稿／選取／工作引用",shape=cylinder,fillcolor="#FFF4DC"];
+user -> shell;
+shell -> header; shell -> nav; shell -> locator; shell -> main; shell -> status;
+nav -> env; nav -> cap; nav -> res; nav -> work;
+main -> env [style=dashed]; main -> cap [style=dashed]; main -> res [style=dashed]; main -> work [style=dashed];
+header -> endpoint [label="IC01 context"];
+env -> endpoint [label="觀測"];
+cap -> endpoint [label="目錄／驗證"];
+res -> endpoint [label="清冊／比較／審查"];
+work -> endpoint [label="審查／提交／查詢"];
+work -> local [label="工作引用"];
+res -> local [label="選取／草稿"];
+status -> main [style=dashed,label="結果投影"];
+}
+
+digraph frontend_state {
+graph [bgcolor="white", pad="0.25", nodesep="0.28", ranksep="0.5", fontname="Noto Sans CJK TC", fontsize=15, labelloc=t, label="M10｜前端狀態所有權與轉移"];
+node [fontname="Noto Sans CJK TC", fontsize=9, shape=box, style="rounded,filled", fillcolor="#F0F5FA", color="#557089", margin="0.12,0.07"];
+edge [fontname="Noto Sans CJK TC", fontsize=8, color="#51687C", arrowsize=.65];
+rankdir=LR;
+subgraph cluster_view {label="View / Endpoint"; color="#8BA5BA"; v0 [label="No Endpoint"]; v1 [label="Resolving"]; v2 [label="Ready\nauthContextGeneration bound"]; v3 [label="Unknown / Failed",fillcolor="#FFF4DC"]; v0 -> v1; v1 -> v2 [label="IC01 valid + auth generation"]; v1 -> v3 [label="insufficient/error"]; v2 -> v1 [label="endpoint/scope/auth context change\nepoch++ + projections stale"]; v3 -> v1 [label="retry / change"]}
+subgraph cluster_query {label="Query Channel"; color="#8BA5BA"; q0 [label="IDLE"]; q1 [label="LOADING"]; q2 [label="READY"]; q3 [label="PARTIAL",fillcolor="#FFF4DC"]; q4 [label="FAILED",fillcolor="#FCEEE8"]; q0 -> q1; q1 -> q2 [label="complete + current token"]; q1 -> q3 [label="partial + current token"]; q1 -> q4 [label="failure"]; q1 -> q1 [label="new generation\nold superseded"]}
+subgraph cluster_draft {label="Draft / Review"; color="#8BA5BA"; d0 [label="EMPTY"]; d1 [label="EDITING\nrevision n"]; d2 [label="REVIEWING"]; d3 [label="REVIEWED\nbound revision + endpoint-issued intentId"]; d4 [label="STALE / REJECTED",fillcolor="#FFF4DC"]; d0 -> d1; d1 -> d2 [label="IC04 request"]; d2 -> d3 [label="matching response\nintentId reserved for plan revision"]; d2 -> d1 [label="edit/new revision"]; d3 -> d1 [label="edit/new revision"]; d3 -> d4 [label="context/precondition changed"]; d4 -> d1 [label="revise/re-observe"]}
+subgraph cluster_local_source {label="Local Source / Content Staging"; color="#8BA5BA"; ls0 [label="User-selected File\nLocalSourceRef"]; ls1 [label="Digest comparison hint\nnot endpoint evidence"]; ls2 [label="Explicit target mapping\nDraft includes difference"]; ls3 [label="StageRequestRef\nDC07 saved first"]; ls4 [label="IC03 multipart PUT\nendpoint re-hash"]; ls5 [label="StagedContentRef\nprivate immutable bytes"]; ls6 [label="RESELECT_REQUIRED\nreload before staging",fillcolor="#FFF4DC"]; ls0 -> ls1 [label="length/SHA-256"]; ls1 -> ls2 [label="user confirms difference"]; ls2 -> ls3 [label="stageRequestId"]; ls3 -> ls4 [label="same ID retry only"]; ls4 -> ls5 [label="hash/length verified"]; ls0 -> ls6 [label="reload before stage"]; ls6 -> ls0 [label="reselect + hash match"]}
+ls2 -> d1 [label="explicit source/target enters Draft"]; ls5 -> d2 [label="immutable staged refs enter Review"];
+subgraph cluster_submit {label="Client Submission / Server Lookup（分離）"; color="#8BA5BA"; s0 [label="NOT_SUBMITTED"]; s1 [label="REF_PERSISTED"]; s2 [label="DISPATCHING"]; s3 [label="UNCONFIRMED",fillcolor="#FFF4DC"]; s4 [label="LOOKUP_REQUIRED"]; s5 [label="IN_PROGRESS"]; s6 [label="RECORDED"]; s7 [label="UNRESOLVED",fillcolor="#FFF4DC"]; s0 -> s1 [label="save reference OK"]; s0 -> s0 [label="save fails\nno dispatch"]; s1 -> s2 [label="IC05"]; s2 -> s5 [label="IC06 / IN_PROGRESS"]; s2 -> s6 [label="IC05/06 RECORDED"]; s2 -> s3 [label="transport unknown"]; s3 -> s4 [label="reload/re-entry"]; s4 -> s5 [label="lookup"]; s4 -> s6 [label="lookup"]; s4 -> s7 [label="lookup"]; s7 -> s4 [label="reconcile original intent"]}
+}
+
+digraph submit_reconcile {
+graph [bgcolor="white", pad="0.25", nodesep="0.32", ranksep="0.48", fontname="Noto Sans CJK TC", fontsize=15, labelloc=t, label="M11｜提交前保存定位與失聯後原身份核對"];
+node [fontname="Noto Sans CJK TC", fontsize=9, shape=box, style="rounded,filled", fillcolor="#F0F5FA", color="#557089", margin="0.13,0.08"];
+edge [fontname="Noto Sans CJK TC", fontsize=8, color="#51687C", arrowsize=.65];
+rankdir=TB;
+wb [label="Workbench\nFE-C09/10"];
+store [label="DC07 Local Workspace Store",shape=cylinder,fillcolor="#FFF4DC"];
+ep [label="Native Endpoint AC05/08",shape=component,fillcolor="#EAF3EA"];
+ad [label="AC07 Adapter / Resource",shape=folder];
+ep -> wb [label="IC04 ReviewedPlan\n(intentId + immutable content refs)"];
+wb -> store [label="1. save PendingWorkRef\n(endpoint-issued intentId, plan, endpoint)"];
+store -> wb [label="2. durable save confirmed"];
+wb -> ep [label="3. IC05 SubmitRequest\n(same identity)"];
+ep -> ep [label="4. authorize + recheck +\natomic intent commit"];
+ep -> ad [label="5. execute per target"];
+ad -> ep [label="6. observed target facts"];
+ep -> wb [label="7. receipt or transport unknown"];
+wb -> ep [label="8. IC06 lookup same intent\nafter timeout/reload"];
+ep -> wb [label="9. IN_PROGRESS / RECORDED / UNRESOLVED"];
+wb -> wb [label="10. render known facts +\nunresolved obligations; no blind resend"];
+}
+
+digraph responsive_wireframe {
+graph [bgcolor="white", pad="0.25", nodesep="0.35", ranksep="0.55", fontname="Noto Sans CJK TC", fontsize=15, labelloc=t, label="M12｜Wide 與 Narrow 工作台結構線框"];
+node [shape=plain, fontname="Noto Sans CJK TC", fontsize=9];
+edge [style=invis];
+wide [label=<<TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" COLOR="#8BA5BA">
+<TR><TD COLSPAN="3" BGCOLOR="#DCE8F2"><B>WHW / Endpoint / Instance / Scope / Connection</B></TD></TR>
+<TR><TD COLSPAN="3" BGCOLOR="#F0F5FA">Environment　 Capability　 <B>Resources</B>　 Work　　未決工作定位</TD></TR>
+<TR><TD WIDTH="125" HEIGHT="80" ALIGN="LEFT"><B>來源 Source</B><BR/>Endpoint A<BR/>Observation / Version<BR/>Selected refs</TD><TD WIDTH="125" ALIGN="LEFT"><B>目標 Target</B><BR/>Endpoint A / Scope<BR/>Observation / Version<BR/>Selected refs</TD><TD WIDTH="145" ALIGN="LEFT"><B>Details</B><BR/>Resource facts<BR/>Differences / Unknowns<BR/>Completeness</TD></TR>
+<TR><TD COLSPAN="3" ALIGN="LEFT"><B>Work Summary</B>　Effect / Targets / Preconditions / Limits<BR/>[Save Draft]　[Review Plan]　[Locate Pending Work]</TD></TR>
+<TR><TD COLSPAN="3" ALIGN="LEFT">Status region: text + semantic state, not color alone</TD></TR>
+</TABLE>>];
+narrow [label=<<TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" COLOR="#8BA5BA">
+<TR><TD BGCOLOR="#DCE8F2"><B>WHW / Endpoint / Scope</B></TD></TR>
+<TR><TD>Environment　Capability<BR/><B>Resources</B>　Work</TD></TR>
+<TR><TD ALIGN="LEFT"><B>Source</B><BR/>Endpoint / Version / Selection</TD></TR>
+<TR><TD ALIGN="LEFT"><B>Target</B><BR/>Endpoint / Version / Selection</TD></TR>
+<TR><TD ALIGN="LEFT"><B>Differences / Unknowns</B><BR/>One item at a time; source and target stay labelled</TD></TR>
+<TR><TD ALIGN="LEFT"><B>Work Summary</B><BR/>Effect / Targets / Preconditions / Limits</TD></TR>
+<TR><TD>[Save Draft]</TD></TR><TR><TD>[Review Plan]</TD></TR><TR><TD>[Locate Pending Work]</TD></TR>
+<TR><TD>Status region: text + semantic state</TD></TR>
+</TABLE>>];
+{rank=same; wide; narrow;}
+}

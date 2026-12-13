@@ -11,3 +11,8 @@ Static GitHub Pages review site hosted from the `gh-pages` branch of `s10459020/
 
 ## Authority
 Library `/WHW/` remains authoritative for formal project decisions and engineering originals. This Pages branch is a public review presentation derived from those sources. Public display does not approve the architecture, pass product acceptance, or authorize product implementation / C02.
+
+
+## Native-only review candidate
+
+An independent human-review presentation is available at [`native-review/`](native-review/). It contains five Native-only review copies and M01–M12 SVG models. These files do not replace the authoritative Library `/WHW/` originals or approve product direction / implementation.
