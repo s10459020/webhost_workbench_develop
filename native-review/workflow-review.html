@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="WHW 端到端人工審查示範：從既有 Hosting、環境辨識、資源比較、受控變更到結果核對與恢復。">
+<title>端到端工作示範｜WHW 人工審查</title>
+<link rel="stylesheet" href="../site.css">
+<style>
+:root{--demo-blue:#245b86;--demo-deep:#173c59;--demo-green:#28745e;--demo-amber:#946515;--demo-red:#9b4545}
+.demo-hero{background:linear-gradient(135deg,#153a57,#245b86);color:#fff;border-radius:16px;padding:clamp(22px,4vw,42px);margin:12px 0 22px}
+.demo-hero h1{color:#fff;font-size:clamp(2rem,4vw,2.8rem);margin:.35em 0}
+.demo-hero p{max-width:850px;color:#e7f0f7;font-size:1.05rem}
+.demo-kicker{font-size:12px;letter-spacing:.12em;font-weight:800;color:#c5d9e8}
+.demo-badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.demo-badge{display:inline-flex;border:1px solid #ffffff55;background:#ffffff12;border-radius:999px;padding:5px 11px;font-size:12px}
+.demo-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin:18px 0}
+.demo-meta>div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}
+.demo-meta b{display:block;color:#173c59;font-size:13px}
+.demo-meta span{color:var(--muted);font-size:13px}
+.demo-callout{padding:14px 16px;border-radius:10px;background:#edf4f8;border:1px solid #d5e2ec;margin:15px 0}
+.demo-callout.warn{background:#fff5dc;border-color:#e8d39b;color:#624b1a}
+.demo-callout.danger{background:#fff0ef;border-color:#e6c3c0;color:#713b36}
+.demo-callout.good{background:#edf7f2;border-color:#c8e2d4;color:#245d49}
+.demo-toc{display:flex;flex-wrap:wrap;gap:7px;margin:16px 0 26px}
+.demo-toc a{font-size:13px;text-decoration:none;background:#fff;border:1px solid var(--line);padding:6px 10px;border-radius:999px}
+.demo-section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:clamp(17px,3vw,28px);margin:18px 0;scroll-margin-top:75px}
+.demo-section h2{margin:0 0 12px}
+.demo-section h3{margin:1.25em 0 .45em}
+.demo-lead{font-size:1.04rem;color:#30495e}
+.demo-stephead{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.demo-num{flex:0 0 42px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#e8f1f8;color:#245b86;font-size:18px;font-weight:850}
+.demo-stephead h2{border:0;padding:0;margin:0}
+.demo-stephead small{display:block;color:var(--muted);font-size:12px;font-weight:650}
+.demo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:11px;margin:13px 0}
+.demo-card{background:#f7f9fb;border:1px solid #e0e7ee;border-radius:10px;padding:13px}
+.demo-card h3{font-size:15px;margin:0 0 5px}
+.demo-card p{margin:0;font-size:14px;color:#536575}
+.demo-list{padding-left:1.3em}
+.demo-list li{margin:.45em 0}
+.demo-flow{border:1px solid var(--line);background:#f8fafc;border-radius:12px;padding:12px;margin:15px 0;overflow-x:auto}
+.demo-flow svg{display:block;width:100%;min-width:720px;height:auto}
+.demo-flow figcaption{font-size:13px;color:var(--muted);padding:7px 4px 0}
+.demo-lanes{border:1px solid var(--line);border-radius:12px;overflow-x:auto;margin:15px 0}
+.demo-lanes svg{display:block;width:100%;min-width:850px;height:auto;background:#fff}
+.demo-lanes figcaption{padding:9px 12px;background:#f8fafc;color:var(--muted);font-size:13px}
+.demo-table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px}
+.demo-table th,.demo-table td{border:1px solid var(--line);padding:9px 10px;vertical-align:top;text-align:left}
+.demo-table th{background:#edf3f8;color:#24445f}
+.demo-table code,.demo-inline-code{background:#eef2f6;border-radius:4px;padding:2px 5px;font-size:.92em}
+.demo-status{display:inline-block;padding:3px 8px;border-radius:999px;font-size:12px;font-weight:750;background:#edf0f3;color:#4d5c68}
+.demo-status.candidate{background:#fff2d6;color:#795712}
+.demo-status.notrun{background:#f2eafa;color:#654b83}
+.demo-status.known{background:#e8f3ed;color:#286348}
+.demo-source{border-top:1px solid #e3e9ef;margin-top:17px;padding-top:12px}
+.demo-source summary{cursor:pointer;font-weight:750;color:#234c6c}
+.demo-source ul{padding-left:1.25em}
+.demo-source li{margin:.45em 0;font-size:14px}
+.demo-source a{font-weight:650}
+.demo-source small{display:block;color:var(--muted);font-weight:400}
+.demo-note{font-size:13px;color:var(--muted)}
+.demo-key{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.demo-key span{display:inline-flex;align-items:center;gap:5px}
+.demo-dot{width:9px;height:9px;border-radius:50%;display:inline-block;background:#245b86}
+.demo-dot.green{background:#28745e}.demo-dot.amber{background:#d09b32}.demo-dot.gray{background:#8b98a4}
+.demo-questions{background:#f7f9fb;border-radius:10px;padding:14px 16px;margin-top:14px}
+.demo-questions h3{margin:0 0 8px;font-size:16px}
+.demo-questions ol{margin:0;padding-left:1.35em}
+.demo-questions li{margin:.4em 0}
+.demo-footer{border-top:1px solid var(--line);padding:20px 0;margin-top:28px;color:var(--muted);font-size:13px}
+.demo-progress{height:4px;background:#dce6ee;position:sticky;top:52px;z-index:4}
+.demo-progress>span{display:block;height:100%;width:0;background:#4b91bd;transition:width .12s linear}
+.demo-toplink{position:fixed;right:18px;bottom:18px;background:#173c59;color:#fff;text-decoration:none;border-radius:999px;padding:9px 13px;box-shadow:0 3px 14px #173c5930;font-size:13px}
+.demo-toplink:focus-visible,.demo-toc a:focus-visible,.demo-source a:focus-visible{outline:3px solid #e0a62b;outline-offset:2px}
+@media(max-width:880px){.demo-progress{top:0}.demo-section{padding:17px}.demo-table{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.demo-progress>span{transition:none}}
+</style>
+</head>
+<body>
+<header class="top"><a href="index.html">WHW｜Native 人工審查</a><small>端到端工作示範・R2</small></header>
+<div class="demo-progress" aria-hidden="true"><span id="progress"></span></div>
+<div class="layout">
+<aside>
+<nav class="side-nav" aria-label="審查網站導覽">
+<div class="nav-group"><b>審查導覽</b>
+<a href="index.html">Native 審查首頁</a>
+<a href="workflow-review.html" aria-current="page">端到端工作示範</a>
+<a href="document.html?file=README-Native-Review.md">審查範圍與決策</a>
+<a href="models.html">視覺模型 M01–M12</a>
+<a href="../index.html">返回 WHW 主審查網站</a></div>
+<div class="nav-group"><b>五個工程審查領域</b>
+<a href="document.html?file=requirements.md">產品與需求（SRS）</a>
+<a href="document.html?file=system-architecture.md">系統架構（SAD）</a>
+<a href="document.html?file=detailed-design.md">詳細設計（SDD）</a>
+<a href="document.html?file=frontend-design.md">前端與互動（SDD-FE）</a>
+<a href="document.html?file=verification.md">驗證與證據（V&amp;V）</a></div>
+</nav>
+</aside>
+<main id="top">
+<div class="demo-hero">
+<div class="demo-kicker">WHW｜人工大審查示範頁 01</div>
+<h1>從陌生 Hosting 到安全確認一次變更</h1>
+<p>用一個完整情境，理解 WHW 如何辨識既有環境、確認能力、比較資源、準備變更、交由端點審查與執行，最後核對結果；也檢查逾時或失聯時，系統如何避免重複操作。</p>
+<div class="demo-badges"><span class="demo-badge">R2 端到端閱讀驗證</span><span class="demo-badge">Native-only 審查候選</span><span class="demo-badge">不是產品實作或驗收</span></div>
+</div>
+<div class="demo-callout warn"><b>先釐清狀態：</b>本頁是依五份 Native 審查文件編寫的解說與追溯示範。Native-only 仍是待人工裁決的候選方向；頁面中的流程圖是設計解說，不是現有產品畫面或已執行流程。V&amp;V 所列正式產品測試情境目前尚未因此執行。</div>
+<div class="demo-meta">
+<div><b>本頁要回答</b><span>整套設計如何連成一個可理解、可檢查的工作故事？</span></div>
+<div><b>主要工作對象</b><span>既有 Hosting、環境資訊、資源與服務</span></div>
+<div><b>設計權威邊界</b><span>瀏覽器保存草稿；Native 端點裁決授權、審查、效果與工作紀錄</span></div>
+<div><b>驗證狀態</b><span><span class="demo-status candidate">設計候選</span> <span class="demo-status notrun">產品測試未執行</span></span></div>
+</div>
+<h2>閱讀路徑</h2>
+<nav class="demo-toc" aria-label="本頁章節">
+<a href="#story">情境與系統位置</a><a href="#environment">01 環境辨識</a><a href="#capability">02 能力確認</a><a href="#resources">03 資源與比較</a><a href="#review">04 審查與提交</a><a href="#execute">05 執行與結果</a><a href="#recovery">06 失聯與恢復</a><a href="#verification">驗證與證據</a><a href="#review-check">人工審查問題</a>
+</nav>
+
+<section class="demo-section" id="story">
+<div class="demo-stephead"><div class="demo-num">起</div><div><small>先建立共同背景</small><h2>這次要解決什麼問題？</h2></div></div>
+<p class="demo-lead">假設使用者接手一個陌生的網站 Hosting。使用者已經有合法的部署與操作範圍，但不清楚這個環境實際提供什麼能力、哪些資源可以處理，以及修改後如何確認結果。</p>
+<p>傳統做法可能需要分別摸索環境、檔案、服務和部署工具。WHW 的目的不是提供任意主機管理能力，而是把完成一項具體工作的必要資訊與受控步驟組織起來：先理解，再準備；先審查，再執行；最後以實際證據核對。</p>
+<div class="demo-callout"><b>本頁的示例任務：</b>使用者希望更新網站中的一個已選取檔案。為了讓流程容易理解，以下以「本地來源檔案」與「Hosting 上的目標檔案」作為示意。檔名、內容與操作結果都是解說假設，不代表 WHW 已支援某個特定 Hosting、Runtime 或檔案操作實作。</div>
+<h3>WHW 位於哪裡？</h3>
+<figure class="demo-flow">
+<svg viewBox="0 0 960 330" role="img" aria-labelledby="arch-title arch-desc">
+<title id="arch-title">WHW Native 部署責任示意</title><desc id="arch-desc">既有 Hosting 提供 Web Server 和後端 Runtime。WHW 工作台與 Native 後端位於同一部署及同源入口。瀏覽器連線到工作台，工作台透過同源 API 向 Native 端點提出工作。目標資源由 Hosting 或其合法適配器提供。</desc>
+<rect x="18" y="22" width="924" height="284" rx="16" fill="#eef3f7" stroke="#b9cbd9" stroke-width="2"/>
+<text x="42" y="52" font-size="17" font-weight="700" fill="#24445f">既有 Web Hosting（部署前提）</text>
+<rect x="42" y="82" width="170" height="76" rx="10" fill="#fff" stroke="#9fb3c3"/><text x="127" y="111" text-anchor="middle" font-size="14" font-weight="700" fill="#24445f">Web Server</text><text x="127" y="134" text-anchor="middle" font-size="12" fill="#5f7182">提供 HTTP／HTTPS</text>
+<rect x="42" y="180" width="170" height="76" rx="10" fill="#fff" stroke="#9fb3c3"/><text x="127" y="209" text-anchor="middle" font-size="14" font-weight="700" fill="#24445f">後端 Runtime</text><text x="127" y="232" text-anchor="middle" font-size="12" fill="#5f7182">實際版本待選型</text>
+<rect x="270" y="82" width="250" height="174" rx="12" fill="#e7f1f8" stroke="#5c8eaf" stroke-width="2"/>
+<text x="395" y="110" text-anchor="middle" font-size="15" font-weight="700" fill="#24445f">WHW Native 部署</text>
+<rect x="292" y="128" width="206" height="48" rx="8" fill="#fff" stroke="#8daec4"/><text x="395" y="157" text-anchor="middle" font-size="14" fill="#24445f">工作台（瀏覽器介面）</text>
+<rect x="292" y="190" width="206" height="48" rx="8" fill="#fff" stroke="#8daec4"/><text x="395" y="219" text-anchor="middle" font-size="14" fill="#24445f">Native 後端端點</text>
+<rect x="594" y="82" width="310" height="76" rx="10" fill="#fff" stroke="#9fb3c3"/><text x="749" y="111" text-anchor="middle" font-size="14" font-weight="700" fill="#24445f">私有工作資料</text><text x="749" y="134" text-anchor="middle" font-size="12" fill="#5f7182">配置、證據、回執、恢復資料</text>
+<rect x="594" y="180" width="310" height="76" rx="10" fill="#fff" stroke="#9fb3c3"/><text x="749" y="209" text-anchor="middle" font-size="14" font-weight="700" fill="#24445f">合法目標資源／外部服務</text><text x="749" y="232" text-anchor="middle" font-size="12" fill="#5f7182">由原生系統持有資料權威</text>
+<path d="M212 120 H270" stroke="#557d9c" stroke-width="2.5" fill="none"/><path d="M212 218 H270" stroke="#557d9c" stroke-width="2.5" fill="none"/>
+<path d="M395 176 V190" stroke="#245b86" stroke-width="2.5"/><path d="M498 214 H560 V120 H594" stroke="#28745e" stroke-width="2.5" fill="none"/><path d="M498 214 H594" stroke="#28745e" stroke-width="2.5" fill="none"/>
+<text x="540" y="103" text-anchor="middle" font-size="11" fill="#28745e">保存</text><text x="548" y="204" text-anchor="middle" font-size="11" fill="#28745e">受控操作</text>
+<text x="42" y="286" font-size="12" fill="#5f7182">Hosting 提供 Web 能力與執行條件；WHW 不安裝或管理 Web Server／Runtime。</text>
+</svg>
+<figcaption>圖 1｜部署責任示意。這是依架構文件重繪的閱讀圖，不是已驗證的實際部署拓撲；實際 Runtime、目錄、資料庫與權限配置仍待選型及實證。</figcaption>
+</figure>
+<div class="demo-grid">
+<div class="demo-card"><h3>Hosting 負責</h3><p>提供網頁傳輸、後端程式執行條件，以及 WHW 已獲授權的資源存取與私有資料保存條件。</p></div>
+<div class="demo-card"><h3>WHW 負責</h3><p>理解環境、整理能力與資源資訊、管理工作流程，並在授權及前置條件成立時提出受控操作。</p></div>
+<div class="demo-card"><h3>外部服務負責</h3><p>FTP、資料庫或其他專業服務仍由各自原生系統持有資料權威；WHW 不宣稱跨系統原子交易。</p></div>
+</div>
+<details class="demo-source"><summary>工程追溯：產品問題與部署責任</summary>
+<ul>
+<li><a href="document.html?file=requirements.md#1-問題使用者與成功價值">SRS §1｜問題、使用者與成功價值</a><small>產品問題、三類工作對象、Native 方向與產品排除事項。</small></li>
+<li><a href="document.html?file=system-architecture.md#21-native-部署前提">SAD §2.1｜Native 部署前提</a><small>既有 Hosting 必要能力、同源部署與離線邊界。</small></li>
+<li><a href="document.html?file=system-architecture.md#22-邏輯分層與部署單位">SAD §2.2｜邏輯分層與部署單位</a><small>邏輯責任不等於獨立程序或服務；實際拓撲待選型。</small></li>
+<li><a href="document.html?file=system-architecture.md#51-授權及身份">SAD §5.1｜授權及身份</a><small>身份、授權、私有資料與同源安全邊界。</small></li>
+</ul>
+</details>
+</section>
+
+<section class="demo-section" id="environment">
+<div class="demo-stephead"><div class="demo-num">01</div><div><small>第一次連入環境</small><h2>先辨識環境，不急著操作</h2></div></div>
+<p class="demo-lead">使用者從合法入口開啟 WHW。第一件事不是列出所有檔案，而是確認「我目前連到哪個 WHW 部署、它實際運行在哪裡、允許我工作的範圍是什麼」。</p>
+<ol class="demo-list">
+<li><b>確認部署入口：</b>瀏覽器透過既有 Hosting 提供的 HTTP／HTTPS 入口開啟工作台。</li>
+<li><b>辨識端點：</b>WHW 需要辨認目前部署實例、版本、實際執行環境及其來源。</li>
+<li><b>取得作用範圍：</b>端點提供目前合法可觀測或操作的範圍；「技術上連得到」不代表「獲准操作」。</li>
+<li><b>保留未知：</b>若某個版本、設定或環境資訊無法取得，必須標成未知或資訊不足，不可把空白當成不存在，也不可假裝連線成功。</li>
+</ol>
+<div class="demo-callout good"><b>這一步的輸出：</b>一份帶有來源、實例、作用範圍及未知狀態的環境摘要。它讓後續能力查詢與資源觀測有明確上下文，但本身不授予任何新權限。</div>
+<details class="demo-source"><summary>工程追溯：啟動、環境與端點上下文</summary>
+<ul>
+<li><a href="document.html?file=requirements.md#whw-fr01啟動與部署辨識">SRS｜啟動與部署辨識</a></li>
+<li><a href="document.html?file=requirements.md#whw-fr02環境理解">SRS｜環境理解</a></li>
+<li><a href="document.html?file=system-architecture.md#41-一般工作流程">SAD §4.1｜一般工作流程</a></li>
+<li><a href="document.html?file=system-architecture.md#43-native-端點及外部資源的資料權威">SAD §4.3｜Native 端點及外部資源的資料權威</a></li>
+<li><a href="document.html?file=detailed-design.md#1-領域資訊模型描述概念不是資料庫欄位或-api-路由">SDD §1｜領域資訊模型</a><small>端點上下文、環境觀測與資源引用的概念責任。</small></li>
+<li><a href="document.html?file=verification.md#ck29可部署入口">V&amp;V｜部署入口驗證判準</a><small>真實 build、SAPI、子路徑、私有資料與認證保護等要求。</small></li>
+</ul>
+</details>
+</section>
+
+<section class="demo-section" id="capability">
+<div class="demo-stephead"><div class="demo-num">02</div><div><small>確認工作是否可做</small><h2>能力存在，不等於目前可以執行</h2></div></div>
+<p class="demo-lead">環境摘要建立後，使用者查看完成這次工作所需的能力。WHW 必須把幾件容易混淆的事分開：系統是否宣告支援、是否有實作、是否有驗證證據，以及證據在目前環境與版本下是否仍適用。</p>
+<div class="demo-grid">
+<div class="demo-card"><h3>有能力描述</h3><p>知道操作是什麼、輸入輸出、效果、錯誤與必要條件。</p></div>
+<div class="demo-card"><h3>有適配實作</h3><p>有實際程式提供該操作；不能只因為文件或檔案存在就推定可用。</p></div>
+<div class="demo-card"><h3>有驗證證據</h3><p>證據需指出環境、版本、作用範圍、判準與結果。</p></div>
+<div class="demo-card"><h3>目前條件適用</h3><p>目前身份、環境與版本仍符合證據條件，才可判斷適用。</p></div>
+</div>
+<p>若缺少能力，或證據已過期，WHW 應清楚呈現缺口與限制。未知操作不得自行執行；副作用驗證必須使用隔離測試環境，不可以 CLI 測試結果無條件推論 Web 執行情況。</p>
+<details class="demo-source"><summary>工程追溯：能力、適配與證據</summary>
+<ul>
+<li><a href="document.html?file=requirements.md#whw-fr03能力辨識與驗證">SRS｜能力辨識與驗證</a></li>
+<li><a href="document.html?file=system-architecture.md#3-邏輯元件責任">SAD §3｜邏輯元件責任</a><small>能力、適配、工作執行及基礎設施責任分離。</small></li>
+<li><a href="document.html?file=system-architecture.md#42-能力成長流程">SAD §4.2｜能力成長流程</a></li>
+<li><a href="document.html?file=detailed-design.md#6-能力證據發布及資源狀態">SDD §6｜能力、證據、發布及資源狀態</a></li>
+<li><a href="document.html?file=verification.md#3-需求設計驗證追溯">V&amp;V §3｜需求—設計—驗證追溯</a></li>
+</ul>
+</details>
+</section>
+
+<section class="demo-section" id="resources">
+<div class="demo-stephead"><div class="demo-num">03</div><div><small>理解要修改的對象</small><h2>觀測、選取、比較，才形成工作草稿</h2></div></div>
+<p class="demo-lead">使用者選擇這次要處理的資源。WHW 先取得有界觀測，再讓使用者明確指定本地來源與目標，建立比較結果及尚未執行的草稿。</p>
+<ol class="demo-list">
+<li><b>限定查詢：</b>使用者指定查詢範圍與條件。端點回傳觀測來源、完整性、分頁資訊、錯誤及未知。</li>
+<li><b>識別資源：</b>選取依資源身分、端點實例與作用範圍識別，不只依檔名。相同名稱可能是不同資源。</li>
+<li><b>選取來源與目標：</b>使用者明確選擇要送出的本地內容及目標資源。未選取項目不會自動成為刪除或更新對象。</li>
+<li><b>比較實際內容：</b>同大小、同修改時間不足以證明內容相同；比較結果若已過期，必須重新觀測。</li>
+<li><b>建立草稿：</b>草稿說明使用者想做什麼，但尚未取得端點審查，也尚未產生任何目標效果。</li>
+</ol>
+<div class="demo-callout"><b>示例（僅為解說）：</b>使用者選擇本地的 <code>about.html</code>，並指定 Hosting 中的一個目標檔案。比較結果顯示內容有差異。這只會形成一份待審查的變更草稿，不會因為檔案被選取或比較完成就自動上傳。</div>
+<figure class="demo-flow">
+<svg viewBox="0 0 960 235" role="img" aria-labelledby="compare-title compare-desc">
+<title id="compare-title">從資源觀測到變更草稿</title><desc id="compare-desc">使用者指定查詢範圍，Native 端點回傳有界觀測；使用者明確選取本地來源和目標，系統比較實際內容後建立草稿。草稿仍未審查、未執行。</desc>
+<defs><marker id="arr1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="#557d9c"/></marker></defs>
+<g font-family="system-ui,sans-serif">
+<rect x="20" y="60" width="170" height="100" rx="12" fill="#fff" stroke="#9fb3c3"/><text x="105" y="93" text-anchor="middle" font-size="15" font-weight="700" fill="#24445f">限定觀測</text><text x="105" y="117" text-anchor="middle" font-size="12" fill="#5f7182">範圍、來源、完整性</text><text x="105" y="137" text-anchor="middle" font-size="12" fill="#5f7182">未知與分頁</text>
+<rect x="270" y="60" width="170" height="100" rx="12" fill="#fff" stroke="#9fb3c3"/><text x="355" y="93" text-anchor="middle" font-size="15" font-weight="700" fill="#24445f">明確選取</text><text x="355" y="117" text-anchor="middle" font-size="12" fill="#5f7182">本地來源</text><text x="355" y="137" text-anchor="middle" font-size="12" fill="#5f7182">目標資源</text>
+<rect x="520" y="60" width="170" height="100" rx="12" fill="#fff" stroke="#9fb3c3"/><text x="605" y="93" text-anchor="middle" font-size="15" font-weight="700" fill="#24445f">內容比較</text><text x="605" y="117" text-anchor="middle" font-size="12" fill="#5f7182">來源身分與內容</text><text x="605" y="137" text-anchor="middle" font-size="12" fill="#5f7182">差異與過期判斷</text>
+<rect x="770" y="60" width="170" height="100" rx="12" fill="#eaf4ef" stroke="#6da78b" stroke-width="2"/><text x="855" y="93" text-anchor="middle" font-size="15" font-weight="700" fill="#245d49">工作草稿</text><text x="855" y="117" text-anchor="middle" font-size="12" fill="#416c58">使用者擁有</text><text x="855" y="137" text-anchor="middle" font-size="12" fill="#416c58">尚未審查／執行</text>
+<path d="M190 110 H265 M440 110 H515 M690 110 H765" stroke="#557d9c" stroke-width="2.5" marker-end="url(#arr1)"/>
+<text x="480" y="203" text-anchor="middle" font-size="13" fill="#5f7182">每一步都保留來源與上下文；條件改變時，舊觀測或比較結果可能失效。</text>
+</g></svg>
+<figcaption>圖 2｜從觀測到草稿。這張圖只說明工作關係，不代表每項能力必然對應獨立頁面或服務。</figcaption>
+</figure>
+<details class="demo-source"><summary>工程追溯：資源觀測、比較與草稿</summary>
+<ul>
+<li><a href="document.html?file=requirements.md#whw-fr04資源觀測與預覽">SRS｜資源觀測與預覽</a>、<a href="document.html?file=requirements.md#whw-fr05比較與工作準備">比較與工作準備</a></li>
+<li><a href="document.html?file=detailed-design.md#1-領域資訊模型描述概念不是資料庫欄位或-api-路由">SDD §1｜領域資訊模型</a><small>資源觀測、比較、草稿及已審查計畫的概念邊界。</small></li>
+<li><a href="document.html?file=detailed-design.md#2-介面契約候選輸入檢查條件輸出">SDD §2｜介面契約候選</a></li>
+<li><a href="document.html?file=frontend-design.md#52-資源觀測分頁與比較">SDD-FE §5.2｜資源觀測、分頁與比較</a></li>
+<li><a href="document.html?file=verification.md#ck31資源與比較">V&amp;V｜資源與比較驗證判準</a></li>
+</ul>
+</details>
+</section>
+
+<section class="demo-section" id="review">
+<div class="demo-stephead"><div class="demo-num">04</div><div><small>從草稿進入正式受控工作</small><h2>端點審查，然後保存可查詢的工作身份</h2></div></div>
+<p class="demo-lead">工作草稿不能直接修改目標。使用者必須把明確的目標、內容與預期效果交給 Native 端點審查；只有端點接受並保存審查版本後，才有可供提交的權威計畫。</p>
+<div class="demo-grid">
+<div class="demo-card"><h3>草稿（Draft）</h3><p>由工作台保存，記錄使用者正在編輯的選擇與內容版本。修改後舊審查可能不再適用。</p></div>
+<div class="demo-card"><h3>已審查計畫（ReviewedPlan）</h3><p>由端點保存，綁定目標、效果、內容、前置條件、作用範圍與授權關聯。</p></div>
+<div class="demo-card"><h3>執行意圖（Intent）</h3><p>端點簽發可查詢的唯一身份；先保存這個身份，才可提出執行請求。</p></div>
+</div>
+<p>審查畫面不能只問「確定嗎？」。它必須讓使用者看清楚實際目標、將發生的效果、目標數、可能的刪除或不可逆項目、前置條件及拒絕風險。</p>
+<figure class="demo-flow">
+<svg viewBox="0 0 960 275" role="img" aria-labelledby="review-title review-desc">
+<title id="review-title">審查計畫與提交前保存身份</title><desc id="review-desc">工作台把草稿交給 Native 端點審查。端點建立 ReviewedPlan 並簽發 intentId。工作台將 intentId 與 plan、instance、scope 等資訊保存到本地工作記錄。只有保存成功後，才可送出執行請求。</desc>
+<defs><marker id="arr2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="#557d9c"/></marker></defs>
+<g font-family="system-ui,sans-serif">
+<rect x="20" y="65" width="180" height="92" rx="12" fill="#fff" stroke="#9fb3c3"/><text x="110" y="99" text-anchor="middle" font-size="15" font-weight="700" fill="#24445f">工作草稿</text><text x="110" y="124" text-anchor="middle" font-size="12" fill="#5f7182">明確目標與效果</text>
+<rect x="270" y="65" width="180" height="92" rx="12" fill="#eaf2f8" stroke="#6e9ab7" stroke-width="2"/><text x="360" y="99" text-anchor="middle" font-size="15" font-weight="700" fill="#24445f">端點審查</text><text x="360" y="124" text-anchor="middle" font-size="12" fill="#5f7182">產生 ReviewedPlan</text>
+<rect x="520" y="65" width="180" height="92" rx="12" fill="#fff7e5" stroke="#d6b66d" stroke-width="2"/><text x="610" y="99" text-anchor="middle" font-size="15" font-weight="700" fill="#765719">保存工作引用</text><text x="610" y="124" text-anchor="middle" font-size="12" fill="#80652c">intentId／PendingWorkRef</text>
+<rect x="770" y="65" width="170" height="92" rx="12" fill="#eaf4ef" stroke="#6da78b" stroke-width="2"/><text x="855" y="99" text-anchor="middle" font-size="15" font-weight="700" fill="#245d49">允許提交</text><text x="855" y="124" text-anchor="middle" font-size="12" fill="#416c58">送出 IC05</text>
+<path d="M200 111 H265 M450 111 H515 M700 111 H765" stroke="#557d9c" stroke-width="2.5" marker-end="url(#arr2)"/>
+<rect x="520" y="190" width="180" height="55" rx="9" fill="#fff0ef" stroke="#d49b96"/><text x="610" y="213" text-anchor="middle" font-size="13" font-weight="700" fill="#8b403b">保存失敗</text><text x="610" y="232" text-anchor="middle" font-size="11" fill="#8b403b">不得提交</text>
+<path d="M610 157 V185" stroke="#b15b55" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="355" y="220" text-anchor="middle" font-size="12" fill="#5f7182">端點簽發穩定 intentId；工作台不得自行編造或替換。</text>
+</g></svg>
+<figcaption>圖 3｜關鍵保護順序：先取得端點簽發的工作身份，再成功保存工作引用，最後才送出執行請求。</figcaption>
+</figure>
+<div class="demo-callout danger"><b>不可跳過的保護：</b>如果本地工作引用保存失敗，前端不得呼叫提交端點。若提交請求已送出但回應遺失，狀態是「尚未確認」，不是「確定失敗」；不能直接再建立一個新身份重送。</div>
+<details class="demo-source"><summary>工程追溯：計畫生命週期、intent 身份與提交條件</summary>
+<ul>
+<li><a href="document.html?file=requirements.md#whw-fr06審查與受控變更">SRS｜審查與受控變更</a></li>
+<li><a href="document.html?file=detailed-design.md#511-計畫的生命週期">SDD §5.1.1｜計畫的生命週期</a></li>
+<li><a href="document.html?file=detailed-design.md#512-意圖與實際效果">SDD §5.1.2｜意圖與實際效果</a></li>
+<li><a href="document.html?file=detailed-design.md#52-原子邊界並發及重送">SDD §5.2｜原子邊界、並發及重送</a></li>
+<li><a href="document.html?file=detailed-design.md#113-intentid-與-idempotencyidentity-p0-03">SDD §11.3｜端點簽發的 intentId</a></li>
+<li><a href="document.html?file=frontend-design.md#54-審查與提交">SDD-FE §5.4｜審查與提交</a></li>
+<li><a href="document.html?file=verification.md#ck32安全變更與回復">V&amp;V｜安全變更與回復驗證判準</a></li>
+</ul>
+</details>
+</section>
+
+<section class="demo-section" id="execute">
+<div class="demo-stephead"><div class="demo-num">05</div><div><small>執行不是單一成功／失敗旗標</small><h2>先保存意圖，再逐目標產生效果與回執</h2></div></div>
+<p class="demo-lead">只有在端點重新確認身份、授權、作用範圍、版本、目標內容及其他必要條件後，才可執行。端點必須先持久保存執行意圖，之後才嘗試目標操作，並分別記錄每個目標的結果。</p>
+<table class="demo-table">
+<thead><tr><th>目標結果</th><th>代表意思</th><th>不可誤讀為</th></tr></thead>
+<tbody>
+<tr><td><code>APPLIED</code></td><td>有證據確認預期效果已發生。</td><td>不能只靠 HTTP 200 或成功訊息推定。</td></tr>
+<tr><td><code>NOT_APPLIED</code></td><td>有足夠證據確認預期效果沒有發生。</td><td>單純逾時或錯誤不足以判定。</td></tr>
+<tr><td><code>UNKNOWN</code></td><td>目前無法確認效果。</td><td>不等於失敗，也不能清除未決責任。</td></tr>
+</tbody>
+</table>
+<p>整體工作結果由逐目標事實與未決責任推導。可能是全部完成、全部確認失敗、部分成功，或仍有未知。跨多個外部資源不保證全域原子交易或自動回滾。</p>
+<div class="demo-callout good"><b>真正的成功判準：</b>不是「提交 API 回傳成功」，而是有足夠證據確認每個目標的實際效果，並保留可追溯的工作結果。</div>
+<details class="demo-source"><summary>工程追溯：效果前置條件、逐目標結果與一致性</summary>
+<ul>
+<li><a href="document.html?file=detailed-design.md#512-意圖與實際效果">SDD §5.1.2｜意圖與實際效果</a></li>
+<li><a href="document.html?file=detailed-design.md#52-原子邊界並發及重送">SDD §5.2｜原子邊界、並發及重送</a></li>
+<li><a href="document.html?file=system-architecture.md#41-一般工作流程">SAD §4.1｜一般工作流程</a></li>
+<li><a href="document.html?file=verification.md#4-驗證場景與獨立判準已設計尚未執行">V&amp;V §4｜驗證場景與獨立判準</a></li>
+</ul>
+</details>
+</section>
+
+<section class="demo-section" id="recovery">
+<div class="demo-stephead"><div class="demo-num">06</div><div><small>最重要的失敗路徑</small><h2>逾時或失聯時，查原工作，不盲目重送</h2></div></div>
+<p class="demo-lead">假設使用者按下提交後，瀏覽器沒有收到回應。此時瀏覽器無法知道端點是否已完成工作。安全設計不是猜測成功或失敗，而是保留原工作身份，重新查詢端點權威。</p>
+<figure class="demo-lanes">
+<svg viewBox="0 0 1000 445" role="img" aria-labelledby="lane-title lane-desc">
+<title id="lane-title">提交回應遺失後的核對與恢復泳道圖</title><desc id="lane-desc">工作台將端點簽發的 intentId 保存為 PendingWorkRef 後送出提交。若回應遺失，前端標記 UNCONFIRMED。重新載入後恢復工作引用，以相同 instance、scope、intentId 查詢原工作。端點回傳已記錄回執則顯示逐目標結果；若未能證明完整結果則顯示 UNRESOLVED。只有查明情況後，才可建立新的恢復草稿、重新審查並產生新工作身份。不得盲目重送。</desc>
+<rect x="0" y="0" width="1000" height="445" fill="#fff"/>
+<rect x="0" y="0" width="170" height="445" fill="#edf3f8"/>
+<g font-family="system-ui,sans-serif" fill="#24445f" font-size="14" font-weight="700">
+<text x="18" y="44">使用者／工作台</text><text x="18" y="190">本地工作記錄</text><text x="18" y="315">Native 端點</text>
+</g>
+<g stroke="#b8c9d7" stroke-width="1.5" stroke-dasharray="5 5"><path d="M170 60 V420"/><path d="M495 60 V420"/><path d="M820 60 V420"/></g>
+<g font-family="system-ui,sans-serif">
+<rect x="205" y="78" width="255" height="58" rx="9" fill="#eaf2f8" stroke="#6e9ab7"/><text x="332" y="102" text-anchor="middle" font-size="13" font-weight="700" fill="#24445f">送出提交請求</text><text x="332" y="121" text-anchor="middle" font-size="11" fill="#5f7182">使用已保存的 intentId</text>
+<rect x="525" y="78" width="260" height="58" rx="9" fill="#fff7e5" stroke="#d6b66d"/><text x="655" y="102" text-anchor="middle" font-size="13" font-weight="700" fill="#765719">端點先保存意圖，再嘗試效果</text><text x="655" y="121" text-anchor="middle" font-size="11" fill="#80652c">逐目標記錄結果</text>
+<path d="M460 106 H520 M655 136 V166" stroke="#557d9c" stroke-width="2" fill="none"/>
+<rect x="205" y="166" width="255" height="55" rx="9" fill="#fff0ef" stroke="#d49b96"/><text x="332" y="189" text-anchor="middle" font-size="13" font-weight="700" fill="#8b403b">回應遺失</text><text x="332" y="207" text-anchor="middle" font-size="11" fill="#8b403b">前端：UNCONFIRMED</text>
+<rect x="205" y="250" width="255" height="55" rx="9" fill="#edf3f8" stroke="#9fb3c3"/><text x="332" y="273" text-anchor="middle" font-size="13" font-weight="700" fill="#24445f">重新載入／恢復引用</text><text x="332" y="291" text-anchor="middle" font-size="11" fill="#5f7182">不重新建立執行身份</text>
+<rect x="525" y="250" width="260" height="55" rx="9" fill="#eaf2f8" stroke="#6e9ab7"/><text x="655" y="273" text-anchor="middle" font-size="13" font-weight="700" fill="#24445f">以原身份查詢 IC06</text><text x="655" y="291" text-anchor="middle" font-size="11" fill="#5f7182">相同 instance／scope／intentId</text>
+<path d="M332 221 V245 M460 278 H520" stroke="#557d9c" stroke-width="2" fill="none"/>
+<rect x="525" y="338" width="260" height="70" rx="9" fill="#edf7f2" stroke="#8bb9a0"/><text x="655" y="362" text-anchor="middle" font-size="13" font-weight="700" fill="#245d49">回傳可確認回執</text><text x="655" y="382" text-anchor="middle" font-size="11" fill="#416c58">顯示逐目標事實與摘要</text><text x="655" y="398" text-anchor="middle" font-size="11" fill="#416c58">歷史結果與目前觀測分開</text>
+<rect x="205" y="338" width="255" height="70" rx="9" fill="#fff7e5" stroke="#d6b66d"/><text x="332" y="362" text-anchor="middle" font-size="13" font-weight="700" fill="#765719">仍無法確認？</text><text x="332" y="382" text-anchor="middle" font-size="11" fill="#80652c">顯示已知事實與未決範圍</text><text x="332" y="398" text-anchor="middle" font-size="11" fill="#80652c">UNRESOLVED，不等於失敗</text>
+<path d="M655 305 V333 M525 373 H465" stroke="#557d9c" stroke-width="2" fill="none"/>
+<path d="M332 408 V425 H655 V413" stroke="#28745e" stroke-width="2" fill="none" stroke-dasharray="4 4"/>
+<text x="505" y="438" text-anchor="middle" font-size="11" fill="#28745e">確認未決責任後，才可另建恢復草稿 → 新審查 → 新意圖</text>
+</g></svg>
+<figcaption>圖 4｜回應遺失後的安全接續。前端未確認（UNCONFIRMED）與端點未能完整證明結果（UNRESOLVED）是不同狀態。</figcaption>
+</figure>
+<table class="demo-table">
+<thead><tr><th>狀態</th><th>實際意思</th><th>安全下一步</th></tr></thead>
+<tbody>
+<tr><td><code>UNCONFIRMED</code></td><td>瀏覽器尚未確認提交結果。</td><td>保留原工作身份，查詢原工作。</td></tr>
+<tr><td><code>RECORDED</code></td><td>端點有可讀取的工作回執。</td><td>檢視逐目標事實；需要時再做當前觀測核對。</td></tr>
+<tr><td><code>UNRESOLVED</code></td><td>端點找到原意圖，但無法證明完整回執或工作狀態。</td><td>保留已知事實與未知範圍；不當成失敗，也不自動重送。</td></tr>
+<tr><td><code>RecoveryDraft</code></td><td>依核對結果建立的新恢復工作草稿。</td><td>使用新 revision、重新審查並取得新的工作身份；原歷史不覆寫。</td></tr>
+</tbody>
+</table>
+<div class="demo-callout danger"><b>不可做的事：</b>不能因為瀏覽器逾時、重新載入、程序重啟或回執暫時讀不到，就推定目標沒有改變。也不能拿目前檔案內容相同，反推過去一定由這次工作成功寫入。</div>
+<details class="demo-source"><summary>工程追溯：失聯、查詢、核對與恢復</summary>
+<ul>
+<li><a href="document.html?file=requirements.md#whw-fr07結果核對與恢復">SRS｜結果核對與恢復</a></li>
+<li><a href="document.html?file=detailed-design.md#512-意圖與實際效果">SDD §5.1.2｜意圖與實際效果</a></li>
+<li><a href="document.html?file=detailed-design.md#52-原子邊界並發及重送">SDD §5.2｜中斷與重送</a></li>
+<li><a href="document.html?file=frontend-design.md#55-查詢核對與恢復">SDD-FE §5.5｜查詢、核對與恢復</a></li>
+<li><a href="document.html?file=frontend-design.md#8-錯誤未知與狀態訊息契約">SDD-FE §8｜錯誤、未知與狀態訊息</a></li>
+<li><a href="document.html?file=verification.md#ck32安全變更與回復">V&amp;V｜安全變更與回復</a>、<a href="document.html?file=verification.md#ck34真實-native-工作台">真實 Native 工作台</a></li>
+</ul>
+</details>
+</section>
+
+<section class="demo-section" id="verification">
+<div class="demo-stephead"><div class="demo-num">✓</div><div><small>回到工程證據</small><h2>如何知道這個設計值得信任？</h2></div></div>
+<p class="demo-lead">設計有完整敘述，不代表產品已經實作；有靜態檢查或歷史試驗，也不代表真實 Hosting、HTTP、身份授權、瀏覽器互動及資源效果已經驗收。</p>
+<h3>需求到設計，再到驗證</h3>
+<table class="demo-table">
+<thead><tr><th>工作承諾</th><th>設計承接</th><th>主要驗證責任</th><th>本次能確認的狀態</th></tr></thead>
+<tbody>
+<tr><td>辨識部署與環境</td><td>SAD 部署與環境責任；SDD 端點上下文</td><td>CK29、CK30</td><td><span class="demo-status candidate">設計已定位</span> <span class="demo-status notrun">產品驗證未執行</span></td></tr>
+<tr><td>確認能力與證據</td><td>SAD 能力責任；SDD 能力、適配與證據</td><td>CK30、CK33、CK21</td><td><span class="demo-status candidate">設計已定位</span> <span class="demo-status notrun">產品驗證未執行</span></td></tr>
+<tr><td>觀測資源與比較</td><td>SDD 資源、比較與草稿；SDD-FE 觀測互動</td><td>CK31</td><td><span class="demo-status candidate">設計已定位</span> <span class="demo-status notrun">產品驗證未執行</span></td></tr>
+<tr><td>審查與受控變更</td><td>SDD 計畫、意圖與效果；SDD-FE 提交流程</td><td>CK32、CK34</td><td><span class="demo-status candidate">設計已定位</span> <span class="demo-status notrun">產品驗證未執行</span></td></tr>
+<tr><td>結果核對與恢復</td><td>SDD 效果及恢復；SDD-FE 查詢與接續</td><td>CK32、CK34</td><td><span class="demo-status candidate">設計已定位</span> <span class="demo-status notrun">產品驗證未執行</span></td></tr>
+</tbody>
+</table>
+<div class="demo-callout warn"><b>證據界線：</b>V&amp;V 文件明確把設計級核對、隔離可行性試驗及正式產品驗證分開。歷史研究中的局部 PASS 只能支持其指定環境與範圍；不能替代 Native 真實 Hosting、正常瀏覽器及獨立資源核對。上表的「設計已定位」只表示追溯責任可找到，不表示通過驗收。</div>
+<details class="demo-source"><summary>工程追溯：驗證策略與覆蓋關係</summary>
+<ul>
+<li><a href="document.html?file=verification.md#1-驗證策略">V&amp;V §1｜驗證策略與證據層級</a></li>
+<li><a href="document.html?file=verification.md#3-需求設計驗證追溯">V&amp;V §3｜需求—設計—驗證追溯</a></li>
+<li><a href="document.html?file=verification.md#4-驗證場景與獨立判準已設計尚未執行">V&amp;V §4｜驗證場景與獨立判準（已設計、尚未執行）</a></li>
+<li><a href="document.html?file=verification.md#5-已保存的可行性證據及適用限制">V&amp;V §5｜歷史可行性證據及適用限制</a></li>
+</ul>
+</details>
+</section>
+
+<section class="demo-section" id="review-check">
+<div class="demo-stephead"><div class="demo-num">?</div><div><small>示範頁的人工審查入口</small><h2>現在應該檢查哪些問題？</h2></div></div>
+<p class="demo-lead">這個示範頁的目的不是請審查者直接接受方案，而是讓審查者看清楚設計及其代價，再針對真正未決的部分作判斷。</p>
+<div class="demo-questions">
+<h3>產品與部署</h3>
+<ol>
+<li>既有 Hosting 必須提供哪些最低能力？目前描述是否足夠具體？</li>
+<li>將 WHW 限定為單一 Native 同源部署，是否涵蓋所有必要使用情境？</li>
+<li>本地草稿僅供重新載入及短暫中斷後接續，是否符合實際需求？</li>
+</ol>
+</div>
+<div class="demo-questions">
+<h3>工作流程與責任</h3>
+<ol>
+<li>環境觀測、能力適用性、使用者授權及實際效果，是否被清楚分開？</li>
+<li>草稿、已審查計畫、執行意圖、逐目標回執及恢復工作，是否有足夠清楚的責任與保存邊界？</li>
+<li>失聯後查詢原工作、保留未知及建立新恢復工作的設計，是否能涵蓋必要失敗情境？</li>
+</ol>
+</div>
+<div class="demo-questions">
+<h3>正式基準衝突（不能由本頁自行決定）</h3>
+<ol>
+<li>Native-only 是否正式取代原本「一個產品、兩種部署配置」方向？</li>
+<li>原 FR10、P03、V05 及其 Task／Check／依賴／固定交付，應保留、重定義、延後還是取消？</li>
+<li>如果決策尚未成熟，哪些原有義務必須維持不變，直到補足證據？</li>
+</ol>
+</div>
+<div class="demo-callout danger"><b>決策邊界：</b>本頁無權取消 FR10／P03／V05，也不修改任何正式 Goal、Target、Task、Check、依賴或固定交付。這些事項必須在完整人工大審查中，對照正式權威逐項裁決。</div>
+</section>
+
+<section class="demo-section" id="coverage">
+<div class="demo-stephead"><div class="demo-num">↗</div><div><small>從示範頁進入完整審查</small><h2>五個工程審查領域</h2></div></div>
+<div class="demo-grid">
+<div class="demo-card"><h3>產品與需求（SRS）</h3><p>確認問題、使用者情境、需求、成功價值與產品邊界。</p><a href="document.html?file=requirements.md">開啟需求文件 →</a></div>
+<div class="demo-card"><h3>系統架構（SAD）</h3><p>確認部署、元件責任、依賴方向、身份及安全邊界。</p><a href="document.html?file=system-architecture.md">開啟架構文件 →</a></div>
+<div class="demo-card"><h3>詳細設計（SDD）</h3><p>確認資料、介面、狀態、一致性、保存及恢復。</p><a href="document.html?file=detailed-design.md">開啟詳細設計 →</a></div>
+<div class="demo-card"><h3>前端與互動（SDD-FE）</h3><p>確認工作台、狀態所有權、非同步互動與錯誤呈現。</p><a href="document.html?file=frontend-design.md">開啟前端設計 →</a></div>
+<div class="demo-card"><h3>驗證與證據（V&amp;V）</h3><p>確認驗證方法、獨立證據、適用範圍與未執行責任。</p><a href="document.html?file=verification.md">開啟驗證文件 →</a></div>
+</div>
+<div class="demo-note">層級提醒：SDD-FE 是 SDD 的前端子規格；V&amp;V 橫跨需求與各設計領域，不是第五個設計層。</div>
+</section>
+
+<footer class="demo-footer">
+<b>來源與版本</b><br>
+本頁根據 GitHub Pages <code>gh-pages</code> 上的 Native 審查副本編寫，來源日期為 2026-12-13。正式工程權威仍位於 Library <code>/WHW/</code>；Native 審查副本及本網站均非正式規格權威。GitHub Pages 公開、靜態檢查通過或本頁閱讀完成，不代表架構核可、產品驗收或實作授權。<br><br>
+<a href="index.html">返回 Native 審查首頁</a> · <a href="../index.html">返回 WHW 主審查網站</a>
+</footer>
+</main>
+</div>
+<a class="demo-toplink" href="#top" aria-label="回到頁面頂端">回到頂端 ↑</a>
+<script>
+(function(){
+ const bar=document.getElementById('progress');
+ function update(){
+  const d=document.documentElement;
+  const max=d.scrollHeight-d.clientHeight;
+  bar.style.width=(max>0?Math.min(100,Math.max(0,d.scrollTop/max*100)):0)+'%';
+ }
+ addEventListener('scroll',update,{passive:true});addEventListener('resize',update);update();
+})();
+</script>
+</body>
+</html>
