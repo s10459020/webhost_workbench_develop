@@ -149,7 +149,7 @@ R13 Preview 交付與目前 `gh-pages` 審查網站是兩件不同的事。R13 P
 
 2026-12-13 GitHub 讀回結果：
 
-- `gh-pages` 分支存在，最新讀回 HEAD 為 `cc942217c6ab026f41ddb96241841b7969f9f1a5`，提交時間為 2026-12-13 04:32:07 UTC。
+- `gh-pages` 分支存在；本輪網站驗收起始 HEAD 為 `cc942217c6ab026f41ddb96241841b7969f9f1a5`，提交時間為 2026-12-13 04:32:07 UTC。
 - 分支根目錄有 `.nojekyll`；未找到 `CNAME`，亦未找到 Repository 內的 `.github/workflows/pages.yml`。
 - 五份核心 Markdown 文件與 Library 正式原件逐份比對，內容在忽略尾端換行差異後一致；12 個模型 SVG 與 `models.dot` 亦與 Library 一致。
 - 這證明 Repository 中存在完整的靜態網站輸出與對應文件資產，不證明 GitHub Pages 已設定或已成功部署。
