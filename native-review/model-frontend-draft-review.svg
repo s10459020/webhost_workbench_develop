@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+<title id="title">M10-B 草稿與審查狀態</title><desc id="desc">說明 Draft revision、端點 ReviewedPlan、上下文變更與再次審查的關係，並區分 recordRevision、viewEpoch、generation。</desc>
+<style>
+text{font-family:"Noto Sans CJK TC","Noto Sans",sans-serif;fill:#20384b}
+.title{font-size:27px;font-weight:750} .subtitle{font-size:15px;fill:#52697a}
+.label{font-size:18px;font-weight:750} .body{font-size:15px} .small{font-size:13px;fill:#52697a}
+.lane{fill:#f5f8fb;stroke:#d6e0e8;stroke-width:1.5} .box{fill:#fff;stroke:#7894a9;stroke-width:2}
+.blue{fill:#eaf2f8;stroke:#6e96b3;stroke-width:2} .green{fill:#eaf5ef;stroke:#6fa489;stroke-width:2}
+.amber{fill:#fff6e2;stroke:#d2b36b;stroke-width:2} .red{fill:#fff0ef;stroke:#c98b85;stroke-width:2}
+.arrow{stroke:#557d9c;stroke-width:2.6;fill:none;marker-end:url(#arrow)}
+.dash{stroke-dasharray:7 6} .chip{fill:#edf2f6;stroke:#d6e0e8} .white{fill:#fff}
+</style>
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#557d9c"/></marker></defs>
+<text x="40" y="48" class="title">M10-B｜草稿被修改後，舊審查為什麼不能繼續使用？</text>
+<text x="40" y="78" class="subtitle">草稿內容版本、端點審查結果與登入／作用範圍上下文各有不同生命週期。</text>
+<rect x="55" y="135" width="220" height="100" rx="10" class="blue"/><text x="165" y="170" text-anchor="middle" class="label">草稿 revision 1</text><text x="165" y="199" text-anchor="middle" class="small">使用者可編輯</text>
+<rect x="355" y="135" width="220" height="100" rx="10" class="amber"/><text x="465" y="170" text-anchor="middle" class="label">端點審查 IC04</text><text x="465" y="199" text-anchor="middle" class="small">綁定 endpoint／scope／revision</text>
+<rect x="655" y="135" width="220" height="100" rx="10" class="green"/><text x="765" y="170" text-anchor="middle" class="label">ReviewedPlan</text><text x="765" y="199" text-anchor="middle" class="small">端點權威的審查結果</text>
+<path d="M275 185 H350 M575 185 H650" class="arrow"/>
+<rect x="955" y="135" width="190" height="100" rx="10" class="red"/><text x="1050" y="170" text-anchor="middle" class="label">內容改變</text><text x="1050" y="199" text-anchor="middle" class="small">revision 2</text>
+<path d="M875 185 H950" class="arrow"/>
+<path d="M1050 235 V305 H165 V240" class="arrow dash"/>
+<rect x="55" y="350" width="500" height="110" rx="10" class="box"/><text x="305" y="387" text-anchor="middle" class="label">端點／scope／登入上下文改變</text><text x="305" y="417" text-anchor="middle" class="small">舊 Remote Projection 與 ViewToken 失效</text><text x="305" y="441" text-anchor="middle" class="small">原草稿保留其來源身分，不可套用到新上下文</text>
+<rect x="655" y="350" width="490" height="110" rx="10" class="amber"/><text x="900" y="387" text-anchor="middle" class="label">需要再次審查</text><text x="900" y="417" text-anchor="middle" class="small">重新觀測來源、條件與授權</text><text x="900" y="441" text-anchor="middle" class="small">用最新 revision 重新送 IC04</text>
+<path d="M555 405 H650" class="arrow"/>
+<rect x="250" y="530" width="700" height="75" rx="10" class="red"/><text x="600" y="561" text-anchor="middle" class="label">revision、recordRevision、viewEpoch、generation 不可互相代替</text><text x="600" y="585" text-anchor="middle" class="small">草稿內容改變使舊審查失效；保存競爭版本只防覆蓋；上下文世代只防舊回應。</text>
+<text x="55" y="660" class="small">畫面顯示 ReviewedPlan 只是端點結果的投影；前端不自行裁決審查是否仍有效。</text>
+</svg>
