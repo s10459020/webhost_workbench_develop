@@ -1,10 +1,22 @@
 # WHW｜軟體詳細設計（SDD）
 
-文件規範化版 6 · 2026-12-12 · 待整體人工審查的工程原件
+文件規範化版 7 · 2026-12-13 · 待整體人工審查的工程原件
 
-SE-I05。上游 [SRS](requirements.md)、[SAD](system-architecture.md) AC01–08、R13 RC4 B。承接原研究 R3–R12 的語意型別、資料責任、介面、狀態及操作契約；DM/DC/IC ID 原樣保留。本文是當前設計候選，不是已核定 wire schema 或已實作程式。具體資料庫欄位、實體目錄、API 路由、完整 schema 及授權配置尚未定；不可由原型擅自補作已核可規格。產品實作及 C02 暫停。
+> **這份文件回答：** 架構中的各項責任如何落實為資料概念、介面、工作狀態、操作前置條件、保存方式及安全限制。
+>
+> **建議讀法：** 先讀第 1–4 節了解資料與介面，再讀第 5–7 節了解工作一致性、能力證據及操作契約。第 8–10 節描述工作台與前端責任；第 11 節是較新的跨層收斂內容，明確優先於前面較早的候選敘述。
 
-## 1. 領域資訊模型（語意型別，非欄位/路由定案）
+本文件屬 SE-I05。上游為 [SRS](requirements.md)、[SAD](system-architecture.md) 的 AC01–08，以及 R13 RC4 B。
+
+本文件承接 R3–R12 研究中的領域概念、資料責任、介面、狀態及操作契約。DM／DC／IC 識別碼全部保留，供跨文件追溯。
+
+本文仍是待審設計候選，不是已核定的實際傳輸格式（wire schema），也不是已完成程式。資料庫欄位、實體目錄、API 路由、完整資料結構規格及授權配置尚未定案；不得把原型結果擅自提升為已核定規格。產品實作及 C02 仍暫停。
+
+**共通術語：** Environment、Endpoint、Scope、Capability、OP、AD、Evidence、Intent、Receipt 等名詞，依 [SRS 共通術語與閱讀約定](requirements.md) 使用。
+
+## 1. 領域資訊模型（描述概念，不是資料庫欄位或 API 路由）
+
+本節的 DM01–DM11 是用來區分 WHW 需要理解的概念。它們不表示實作時必須建立十一張資料表或十一個獨立物件。表中的 AC、OP、AD、EV 等縮寫依 SRS「共通術語與閱讀約定」使用。
 
 | ID／型別 | 最小語意及主責 | 關係／不變量 |
 |---|---|---|
@@ -20,7 +32,9 @@ SE-I05。上游 [SRS](requirements.md)、[SAD](system-architecture.md) AC01–08
 | DM10 Reconciliation/Recovery | AC05：歷史效果、當前觀測、未知範圍、合法核對/閉合結果及新恢復計畫 | 不從目前 bytes 推定歷史歸因；回復是新工作，檢查當前條件；刪除新增項只在合法且無衝突時 |
 | DM11 WorkspaceState/PortableWork | AC01：草稿、選取、觀測及跨端點工作引用、保存狀態 | 匯入不復活授權/連線/效果；草稿未持久化必須如實呈現；非中央效果台帳 |
 
-上述 cardinality 為概念約束，不是 SQL schema。實際 ID 格式、傳輸、持久化、上限及錯誤碼尚待設計。不將 Environment/Resources/Services 強迫同資料型別；服務透過 OP 專屬語意表達，ResourceRef 只用於具有資源身分的工作。
+上述 0..n、1..n 等數量關係，是概念上的限制，不是 SQL 資料庫結構。實際識別碼格式、傳輸格式、保存方式、容量上限及錯誤碼仍待設計。
+
+執行環境、資源與服務不應被強迫使用同一種資料型別。服務以各自操作契約（OP）的專業語意表達；`ResourceRef` 只用於具有資源身分的工作對象。
 
 ### 1.1 領域關係模型（M04）
 
@@ -30,9 +44,11 @@ SE-I05。上游 [SRS](requirements.md)、[SAD](system-architecture.md) AC01–08
 
 記錄框上段＝DM/DC 識別，下段＝語意型別；有向邊＝引用或供應關係，標記 0..n / 1..n / 2..n 為原語意基數（不是 SQL cardinality 定案）；虛線＝恢復建立新草稿。非 UML XMI 模型，不從圖推導未明示的所有權。
 
-## 2. 介面契約候選（輸入→判準→輸出）
+## 2. 介面契約候選（輸入 → 檢查條件 → 輸出）
 
-| ID | 消費者→供應者 | 請求及輸出 | 必要條件／拒絕 |
+IC01–IC10 是架構責任之間的邏輯介面識別碼，不是新增的 HTTP 路由或操作功能。表格用來回答：誰向誰提出什麼請求、供應者必須回傳什麼，以及哪些情況必須拒絕。
+
+| ID | 請求方→提供方 | 請求及輸出 | 必要條件／拒絕 |
 |---|---|---|---|
 | IC01 | AC01→AC02 | 明確端點與觀測需要→Context/摘要 | 入口、實例或契約不符可辨；不冒認成功 |
 | IC02 | AC01/04/05→AC03 | OP/Context/scope→描述與適用性；驗證請求→EV | 未知 OP 不執行；測試副作用隔離；證據與授權分開 |
@@ -45,13 +61,17 @@ SE-I05。上游 [SRS](requirements.md)、[SAD](system-architecture.md) AC01–08
 | IC09 | AC02–07→AC08 | 有界資料/通訊/持久化/安全請求→結果及失敗語意 | 私有資料隔離；工作根 containment；不宣稱跨檔/跨端原子性 |
 | IC10 | AC01↔本地持久化/合法端點 | WorkspaceState 匯入/匯出或跨端點引用 | 不恢復授權；部分結果維持端點身份；不要求中央服務 |
 
-IC 是邏輯介面，不是 HTTP route 或新增操作。AC05 的實際效果需要 AC03 的當前有效證據與 AC08 的獨立授權；讀歷史、觀測、核對的可用性不應因活動發布失效一概消失。實際可支援的操作仍按 catalog 及原驗收判準。
+**介面與授權邊界：** IC 是邏輯介面，不代表已選定 HTTP 路由，也不新增操作。
+
+AC05 若要產生實際效果，必須同時取得 AC03 對目前能力證據的有效判斷，以及 AC08 提供的獨立授權。讀取歷史紀錄、觀測資源及核對結果，不應只因某個活動發布版本失效就一概停用。實際可使用的操作仍依能力目錄（catalog）及原驗收判準決定。
 
 ## 3. 精簡領域資料模型
 
+前一節的 DM 是分析概念；本節 DC01–DC07 則說明實際資料由哪個責任部分管理。兩者不是一對一關係，也不要求每個概念各自建立資料表。
+
 R3 的十一個 DM 是分析時使用的語意分類，不要求十一種獨立儲存物件。實作優先以以下七組資料責任承接；子資訊只有在獨立權威或生命週期確有必要時才分開保存。
 
-| ID | 最小資料責任 | 必要內容 | 權威／消費者 |
+| ID | 最小資料責任 | 必要內容 | 權威／使用端 |
 |---|---|---|---|
 | DC01 EndpointContext | 一次端點識別與環境觀測 | 端點實例識別、作用域、runtime/build、相關配置條件、觀測來源與時間、未知／限制 | AC02；供 AC01/03/04/05 |
 | DC02 CapabilityDefinition | 可提供的操作能力 | 穩定 OP ID/版本、輸入輸出、效果、前後條件、錯誤、所需權限 | AC03；供 AC01/05/07 |
@@ -74,7 +94,7 @@ DC06 是同一工作生命週期的聚合，不表示計畫、意圖及回執必
 
 ## 4. 最小契約欄位群
 
-以下是語意必需欄位群，不定義 JSON key、SQL 欄位、HTTP 路由或序列化格式。只有當實際介面需要時才選擇具體表示。
+以下列出各種契約至少必須表達的資訊，以及資訊不足時必須拒絕的情況。這是語意要求，不是 JSON key、SQL 欄位、HTTP 路由或序列化格式的定案；只有在實際介面需要時，才選擇具體表示方式。
 
 | 契約 | 最低欄位群 | 必要拒絕條件 |
 |---|---|---|
@@ -82,16 +102,34 @@ DC06 是同一工作生命週期的聚合，不表示計畫、意圖及回執必
 | ExecutionIntent | intent identity、reviewed plan identity/revision、endpoint、principal/scope、idempotency identity、目標集合、建立時間 | 無有效審查、授權、實例、前置條件或必要證據時不得建立可執行意圖 |
 | TargetReceipt | intent/target identity、已知效果（applied/not-applied/unknown）、觀測結果、錯誤及來源、時間 | 不可把未知偽裝成失敗或成功；不可只保存總結果而丟失部分目標結果 |
 | Reconciliation | 原 intent/receipt 引用、目前觀測、未知範圍、核對結論及依據 | 不可只由目前內容推斷歷史執行者或效果；資訊不足時保持 unknown |
-| Evidence | OP/version、AD/build/release generation、endpoint/scope、與該驗證相關的環境條件、oracle、結果、來源及時間 | 無法證明與當前消費情境相符時不得視為有效；歷史證據仍可讀但不因此現行有效 |
+| Evidence | OP/version、AD/build/release generation、endpoint/scope、與該驗證相關的環境條件、oracle、結果、來源及時間 | 無法證明與目前使用情境相符時不得視為有效；歷史證據仍可讀但不因此現行有效 |
 | ResourceObservation | endpoint/scope、查詢條件、觀測時間、項目識別、每項觀測結果、整體完整性及分頁狀態 | 不完整清冊不可推定未列項目不存在；不可讀、無權限、錯誤及不存在需可區分 |
 
 ## 5. 工作狀態與一致性
 
+本節說明一項工作從草稿、審查、執行意圖到實際效果的生命週期。最重要的區別是：**審查完成不代表已提交；意圖已保存也不代表效果已發生。**
+
 ### 5.1 計畫、意圖及效果
 
-DRAFT → REVIEWED → CONSUMED。草稿由 AC01 持有，每次實質修改生成新 revision；端點保存完整 immutable reviewed revision、目標、內容、效果、必要條件及授權關聯。STALE/REVOKED 是拒絕原因，不另建工作流程。僅成功提交唯一意圖才消費審查；若保存結果不明，先查既有身份。
+#### 5.1.1 計畫的生命週期
 
-意圖保存及 IN_PROGRESS 是執行階段，不代表效果。逐目標記錄 APPLIED、NOT_APPLIED、UNKNOWN，並保留已知非預期效果、來源及核對義務。NOT_APPLIED 須有足夠無預期效果的證據，錯誤或逾時本身不足。終局或中斷後：
+`DRAFT → REVIEWED → CONSUMED` 表示同一個計畫版本的狀態變化：
+
+1. **DRAFT（草稿）：** 由 AC01（工作台）持有。每次實質修改都建立新的 `revision`。
+2. **REVIEWED（已審查）：** 端點保存完整、不可變的審查版本，包括目標、內容、預期效果、必要條件及授權關聯。
+3. **CONSUMED（已提交並消耗審查版本）：** 只有成功提交唯一執行意圖，才會消耗該審查版本。
+
+`STALE`（已過期）與 `REVOKED`（已撤銷）是拒絕原因，不另外建立工作流程。若保存結果不明，必須先查詢原有身份，不可直接建立另一個意圖。
+
+#### 5.1.2 意圖與實際效果
+
+意圖保存及 `IN_PROGRESS` 都只表示工作進入執行階段，不代表目標已經改變。每個目標分別記錄：
+
+- `APPLIED`：有證據確認預期效果已發生。
+- `NOT_APPLIED`：有足夠證據確認預期效果沒有發生。
+- `UNKNOWN`：目前無法確認效果。
+
+同時保留已知的非預期效果、證據來源及仍待核對的責任。單純收到錯誤或逾時，不足以判定 `NOT_APPLIED`。工作結束或中斷後，依下表整理整體結果：
 
 | 條件 | 總結 |
 |---|---|
@@ -100,9 +138,11 @@ DRAFT → REVIEWED → CONSUMED。草稿由 AC01 持有，每次實質修改生�
 | 至少一目標確認完成，其他未完成或未決 | PARTIAL（仍保留未知） |
 | 其他含未決效果 | UNKNOWN |
 
-所有目標尚未開始仍維持意圖/階段；重啟無活性證據不冒認仍在執行。實際回執保存失敗只將無法確認部分列未決，不覆寫既有可靠回執。總結從逐目標事實與未決責任推導，不設第二套狀態旗標。核對保留歷史與當前觀測差異；僅有當前內容吻合不足證明歷史執行歸因。補救／恢復必須是新審查工作。刪除新增檔案也需合法且無衝突。
+若所有目標都尚未開始，工作仍保留原意圖及執行階段；重新啟動程式後，若沒有可信的活性證據，不可宣稱工作仍在執行。若回執保存失敗，只把無法確認的部分列為未決，不得覆寫已可靠保存的回執。
 
-### 5.1.1 狀態與決策模型（M05、M06）
+整體結果必須由逐目標事實及未決責任推導，不另維護一個可能與明細矛盾的狀態旗標。核對時保留歷史紀錄與目前觀測的差異；目前內容相同，不足以證明過去是誰執行了什麼。補救或恢復必須建立新的審查工作。若恢復涉及刪除新增檔案，也必須確認操作合法且沒有衝突。
+
+### 5.1.3 狀態與決策模型（M05、M06）
 
 ![M05｜計畫 revision 狀態機](model-plan-state.svg)
 
@@ -112,7 +152,7 @@ DRAFT → REVIEWED → CONSUMED。草稿由 AC01 持有，每次實質修改生�
 
 *M06｜審查、原子意圖、效果及核對的活動流程。來源：[models.dot](models.dot)，Graphviz DOT；候選模型，非已實作事實。*
 
-狀態機圓點＝起點、雙圈＝該審查 revision 已消費（不是工作已完成）；邊為 event / guard。`contracts.schema.json` 的 `x-whw-review-protocol` 是相應可解析候選狀態模型；edit 轉移是新 revision，舊 revision 不復活。編輯指向新的 DRAFT revision，不改寫舊 review。活動流程菱形為判斷，框為行為，分支標明拒絕與未知；IC05 效果與回執不共交易。
+狀態機圓點＝起點、雙圈＝該審查 revision 已被提交使用（不是工作已完成）；邊為 event / guard。`contracts.schema.json` 的 `x-whw-review-protocol` 是相應可解析候選狀態模型；edit 轉移是新 revision，舊 revision 不復活。編輯指向新的 DRAFT revision，不改寫舊 review。活動流程菱形為判斷，框為行為，分支標明拒絕與未知；IC05 效果與回執不共交易。
 
 [work-summary.csv](work-summary.csv) 是 §5.1 終局/中斷後總結的候選決策表。令 n 為目標數（n≥1），a 為確認預期效果的目標數（0≤a≤n），u 為存在未決義務。全部未開始或仍有可靠活性時不套用此表。a=n 且 u=true 的邊界原文未明確區分是否為「其他」目標，候選保守映射 UNKNOWN；不得當作核定規則。資料關聯及狀態約束：
 
@@ -126,21 +166,87 @@ DRAFT → REVIEWED → CONSUMED。草稿由 AC01 持有，每次實質修改生�
 
 ### 5.2 原子邊界、並發及重送
 
-- 端點保存完整 ReviewedPlan/revision；同一審查版本只允許一個已取得執行權的 intent。審查消費與 intent 建立必須在同一可驗證原子提交中成立，不能由兩次獨立寫入或 client token 代替。不同 intent 爭用同一 review 時只允許一方取得權利；同一 intent 的重送只查既有資料，仍須核對現行讀取授權與身份，不因查詢而重新執行。
-- 交易/互斥只負責端點自己的權威資料，不涵蓋外部資源或服務。意圖已持久化才可嘗試效果；各目標結果獨立保存。進一步考慮每目標嘗試前持久化標記（可在既有 intent/receipt 中表達），避免把未嘗試目標與效果未知混淆。尚未證明標記、adapter 的效果及回執可原子耦合，不能宣稱 exactly-once。
-- 不應持有全域 ledger 寫入鎖橫跨長時間 I/O；唯一權利與資源衝突控制分離。不同 review/不同 intent 仍可能同時修改相同資源，需在實際資源作用域下採可信條件更新或有界互斥，並重核資源版本及授權。WHW 自身互斥不保證外部寫入者受約束；不能可靠控制時拒絕有風險的變更或明示適用限制。
-- 意圖提交前中斷且確認無持久化紀錄時，可重新審查/提交；提交後中斷不得因 lease 過期、程序死亡或重送而自動獲得新效果權。回執缺失視為未決，觀測與歷史歸因分離；只有具證據的核對可閉合，補救為新審查工作。不能用目前內容吻合冒認執行成功。保存未決資料及必要回復參照；有界清理只能在保留去重所需身份及未決義務下進行。
+本節中的「原子提交」是指：一組必須同時成立的端點資料更新，不能只成功一部分。端點內部的交易與互斥，不能保證外部資源或其他寫入者也參與同一交易。
 
-相同意圖重送先核對內容、身份、scope 與現行讀取授權；只查既有回執或未決核對入口，不產生新效果。不同內容冒用同一身份拒絕。若已知未開始且原契約容許重新執行，仍需保持唯一效果責任、重查全部條件；未知效果不得盲重送。原 R4/R5 一致性裁決：授權、有效證據、實例、版本、目標內容及 scope 在效果邊界重核；跨資源、跨端點無全域交易或原子回滾承諾。唯讀與核對仍需授權；若必要前置無法可靠保證則拒絕有副作用工作。
+**審查版本與唯一執行權**
+
+- 端點保存完整的 `ReviewedPlan` 及其 `revision`。同一審查版本最多只能有一個取得執行權的 `intent`。
+- 將審查版本標記為已使用，並建立意圖，必須在同一個可驗證的原子提交中完成；不能拆成兩次獨立寫入，也不能用客戶端 token 代替。
+- 若不同意圖同時爭用同一審查版本，只允許其中一個取得權利。同一意圖重送只能查詢既有資料，並重新核對目前讀取授權與身份，不得因查詢再次執行效果。
+
+**意圖、效果與回執**
+
+- 意圖必須先持久保存，之後才可嘗試效果；每個目標的結果分開保存。
+- 可進一步在每個目標嘗試前保存標記（可沿用既有 intent／receipt 表達），以區分「尚未嘗試」與「效果未知」。但目前尚未證明標記、適配實作的效果及回執可以原子耦合，因此不能宣稱 exactly-once（恰好一次）。
+- 不可在長時間 I/O 期間持有全域工作紀錄帳本（ledger）寫入鎖。唯一執行權與資源衝突控制必須分開處理。
+
+**不同工作同時修改相同資源**
+
+- 不同審查或不同意圖仍可能同時修改同一資源。必須依實際資源作用範圍採用可信的條件更新或有界互斥，並重新核對資源版本及授權。
+- WHW 自身的互斥機制不能約束不合作的外部寫入者。若無法可靠控制外部競爭，就拒絕有風險的變更，或明確說明適用限制。
+- 交易與互斥只保護端點自己的權威資料，不涵蓋外部資源或服務；跨資源及跨端點不承諾全域交易或原子回滾。
+
+**中斷與重送**
+
+- 若意圖提交前中斷，且已確認沒有持久化紀錄，可重新審查及提交。
+- 意圖提交後若中斷，不得因 lease 過期、程序死亡或客戶端重送而自動取得新的效果權。
+- 回執缺失一律保留未決責任。只有具證據的核對才能關閉未決狀態；補救必須建立新的審查工作。
+- 不能用目前內容吻合冒認歷史執行成功。未決資料及必要恢復引用必須保留；只有在去重身份及未決義務仍受保護時，才可進行有界清理。
+
+相同意圖重送時，先核對內容、身份、作用範圍及目前讀取授權；只查既有回執或未決核對入口，不產生新效果。不同內容若冒用同一身份，必須拒絕。若有證據確認尚未開始，且原契約允許重新執行，仍須保留唯一效果責任並重新檢查所有條件；效果未知時不得盲目重送。
+
+沿用 R4/R5 的一致性裁決：授權、有效證據、端點實例、版本、目標內容及作用範圍，都必須在產生效果前重新核對。唯讀及核對也需要授權；若無法可靠保證必要前置條件，就拒絕有副作用的工作。
 
 ## 6. 能力、證據、發布及資源狀態
 
-支援條件、實作存在、觀測證據及當前適用性不得混為一談。以現有 OP/AD/TS 契約標示必要觀測欄位與適用條件（例：實際 runtime/SAPI、loaded release、作用域、有效資源限制、驗證 oracle），不建立獨立全域規則引擎。證據引用當次操作及驗證版本、端點/實例/作用域、已觀測條件及來源；條件比較以操作實際需求為準，非整份環境摘要 hash。未知必要條件不等於相同；缺必要欄位不能由其他操作 PASS 補足。歷史證據保留；當前適用性為相符、已知不符或未知，不替代原四態能力語義。否定證據也須符合當前適用範圍，失效本身不代表操作失敗。
-最小重驗：先確認授權與必要條件，查找同 OP/實作/驗證語義及適用範圍的既有證據；若必要觀測均可信且相符，可依原驗證契約重用；已知不符或未知僅重新觀測涉及條件，必要時重跑該操作的驗證，不重跑全目錄。跨 runtime/端點不可因名稱相同而共用能力證據，若有明確可移植語義可重用測試方法而非結果。觀測與操作間可能有競爭，執行前須依風險重核；不能把快取、TTL 或證據當授權。敏感配置只保存必要非秘密值或受控引用。
+能力狀態不能只用一個「可用／不可用」欄位概括。至少要分開看以下四件事：
 
-Evidence 是不可變歷史觀測。原 R4 依消費條件推導 VALID/STALE/INVALID/UNKNOWN，R8 的相符/已知不符/未知表示適用性比較，不是另一套能力狀態。完整能力目錄、實作存在、支援條件、證據結果、適用性與執行授權分離。確定不支援或在相同條件代表失敗才判不可用；已知支援但缺實作可辨待適配；同條件有效成功、實作存在且無支援矛盾才支援可用判定；衝突、過期或資訊不足保留未知。上述四態技術判準是承接舊 R8 設計的整理候選；更早 R3 曾把未授權列為第四態，R13 RC2/RC4 則要求分離技術與執行適用性。具體列舉名稱、優先順序及對外映射仍待審定，不把未授權作技術成功或失敗；每個請求另核對實際授權。全清冊驗證分類及需求局部重驗並存，副作用測試只在授權隔離 fixture 中進行。
+1. **支援條件：** 這個環境是否具備該操作所需條件？
+2. **實作存在：** 是否有適用於該環境的適配實作？
+3. **驗證證據：** 是否有可追溯的實際驗證結果？
+4. **目前適用性：** 這份證據是否仍符合目前端點、版本、作用範圍及操作條件？
 
-R13 B 交付語意：DEM 需求、目的、缺口、環境及證據；OP 版本、輸入/輸出、效果與錯誤；AD profile、完整實作身份及依賴限制；TS 獨立已知結果、必要反例與安全範圍；RL 可信身份並引用精確 DEM/OP/AD/TS，核對完成才活動切換；EV 實際端點、完整 build/release、OP/version、context/scope/generation、來源及結果；CS 以已知契約請求精確目標，端點重新裁決。未知 operation 只可發現，不自動執行。發布描述不攜任意可執行內容，不改授權；拒絕保留原活動版本，安裝、切換或回退建立新 generation，不復活舊證據。完整 build 需涵蓋依賴與 Runtime 或等價可信身分。磁碟 hash 與實際 loaded identity 分離；無法核對保留未知。不得以自身回報或包內容摘要作為可信發布來源的唯一證據。
+使用既有 OP／AD／TS 契約標示必要觀測欄位與適用條件，例如實際執行環境與 SAPI、實際載入的發布版本、作用範圍、資源限制及獨立驗證依據。不新增獨立的全域規則引擎。
+
+證據必須引用當次操作與驗證版本、端點實例、作用範圍、已觀測條件及來源。條件比較只看該操作真正需要的條件，不以整份環境摘要的 hash 代替。必要條件未知，不代表條件相同；缺少必要欄位，也不能用其他操作的 `PASS` 補足。
+
+歷史證據必須保留。目前適用性只判斷為「相符」、「已知不符」或「未知」，不取代原有四態能力語意。否定證據同樣必須符合目前適用範圍；證據失效本身不代表操作失敗。
+
+**最小重驗方式：**
+
+1. 先確認目前授權及操作所需條件。
+2. 查找相同 OP、實作、驗證語意及適用範圍的既有證據。
+3. 若必要觀測可信且相符，依原驗證契約重用證據。
+4. 若條件已知不符或未知，只重新觀測受影響條件；必要時重跑該操作的驗證，不重跑整份目錄。
+
+不同執行環境或不同端點，不能只因名稱相同就共用能力證據。若操作具有明確可移植語意，可以重用測試方法，但不能直接重用原驗證結果。觀測與操作之間可能發生競爭，執行前仍須依風險重新核對。快取、TTL 或證據都不能代替授權。敏感設定只保存必要的非秘密值或受控引用。
+
+`Evidence` 是不可變的歷史觀測。R4 依使用條件推導 `VALID／STALE／INVALID／UNKNOWN`；R8 的「相符／已知不符／未知」則用來比較目前適用性，兩者不是另一套能力狀態。
+
+能力目錄、實作是否存在、環境是否支援、證據結果、目前適用性及執行授權，必須分開處理：
+
+- 確認環境不支援，或在相同條件下有代表性失敗證據，才可判定技術上不可用。
+- 已知環境支援但缺少實作時，可標示為待適配。
+- 只有在相同條件下有有效成功證據、實作存在且沒有支援矛盾時，才可支持「可用」判定。
+- 條件衝突、證據過期或資訊不足時，保留未知。
+
+上述四態技術判準，是整理舊 R8 設計所得的候選。更早的 R3 曾把「未授權」列為第四態；R13 RC2／RC4 則要求把技術能力與執行適用性分開。具體狀態名稱、優先順序及對外呈現仍待審查。未授權不能被當成技術成功或失敗；每次請求仍須另行核對實際授權。
+
+完整目錄驗證與依需求進行局部重驗可以並存。任何有副作用的測試，只能在已授權的隔離測試環境（fixture）中進行。
+
+R13 B 的交付要求下列資料彼此可追溯：
+
+- **DEM（需求／缺口）：** 說明目的、缺口、目標環境及相關證據。
+- **OP（操作契約）：** 說明版本、輸入、輸出、預期效果及錯誤。
+- **AD（適配實作）：** 說明適用 profile、完整實作身分、依賴及限制。
+- **TS（測試）：** 提供獨立可確認的結果、必要反例及安全範圍。
+- **RL（發布）：** 以可信身分引用精確的 DEM／OP／AD／TS；完成核對後才可切換活動版本。
+- **EV（驗證證據）：** 記錄實際端點、完整 build／release、OP 版本、context／scope／generation、來源及結果。
+- **CS：** 原件將它用於以已知契約請求精確目標，並由端點重新裁決；完整名稱尚未定義，因此保留 `CS` 不自行展開。
+
+未知操作只可被發現，不得自動執行。發布描述不能攜帶任意可執行內容，也不能改變授權。若發布遭拒，必須保留原活動版本。安裝、切換或回退都會建立新的 generation，不能讓舊 EV 自動恢復有效。
+
+完整 build 必須涵蓋依賴與 Runtime，或提供等價的可信身分。磁碟上的 hash 與程式實際載入的身分必須分開核對；無法確認時保留未知。不能只靠產品自身回報或套件內容摘要，作為可信發布來源的唯一證據。
 
 ResourceObservation 的整體 COMPLETE/PARTIAL/FAILED 與逐項存在、不可讀、錯誤、未知分離；部分清冊不推定缺失。WorkspaceState 的保存/未保存及匯入來源不等於工作執行狀態。匯入不恢復連線、登入、授權、審查或效果。
 
@@ -150,19 +256,39 @@ ResourceObservation 的整體 COMPLETE/PARTIAL/FAILED 與逐項存在、不可�
 
 *M07｜DEM → OP/AD/TS → RL → EV → CS。來源：[models.dot](models.dot)，Graphviz DOT；候選模型，非已實作事實。*
 
-候選拒絕保留原活動版本；活動發布與消費端重驗分開，不把可信來源或授權視為圖上箭頭自動成立。
+候選拒絕保留原活動版本；活動發布與使用端重新驗證分開，不把可信來源或授權視為圖上箭頭自動成立。
 
 ## 7. API 與操作宣告候選
 
-固定核心（環境、能力、工作審查/提交/核對、可信發布）與已註冊具名操作；IC08/09 為內部，IC10 部分為本地。具名操作不得繞過審查、授權，未知操作拒絕；不接受任意命令或目的地。
+本節說明系統如何描述操作、交換請求與結果，以及哪些條件必須由端點重新核對。以下都是候選規格，不代表正式 HTTP 路由或完整傳輸格式（wire schema）已核定。
 
-OP 的穩定 id、version、effect、input/output schema、必要條件引用、TS 驗證引用；AD 綁實作與實際 loaded identity，EV 依 §6 另保存證據。宣告不是執行授權、證據或完整 DSL。可由前端生成必要輸入約束，但伺服器重做權威驗證；未知版本不默認轉換。控制請求候選：operation/version/instance/scope/input；requestId 僅關聯，不作授權或冪等身份。操作結果與傳輸結果、實際工作效果分離；部分結果需逐目標保存且未知不可抹去。Schema 只能驗證結構，無法證實審查、有效證據或授權。授權與 scope 由可信端點判定，不信任 client 欄位。採最小共用 JSON 控制格式候選；大型內容使用按能力支援的二進位傳輸，綁 resource/revision/長度/hash 及實際授權，未經完整核對不得進入效果。避免每次回應附全 catalog；按需查詢或引用。尚未核定具體路由、HTTP 方法、媒體型別、schema dialect、大小及相容策略。
+### 操作範圍與宣告責任
 
-區分 UNSUPPORTED、VERSION_MISMATCH、STALE_INSTANCE、ACCESS_DENIED、INVALID_INPUT、NOT_FOUND、PRECONDITION_UNKNOWN/FAILED、STALE_REVIEW、CONFLICT、OUTCOME_UNKNOWN、INTERNAL_ERROR 等候選原因；NOT_FOUND 僅在合法有界觀測證實缺失，未知不可冒認不存在。錯誤碼與 HTTP 狀態不一對一；避免洩漏私有資訊。IC04 review 無資源效果；IC05 綁權威 review/revision/intent，§5 原子消費與持久化成功後才能產生效果；逾時先 IC06 查詢原身份，不能換新 intent 自動重試。既有意圖查詢不恢復寫授權；核對與恢復分開，恢復為新審查工作。前端只投影端點事實；端點切換拒絕舊回應更新當前畫面。
+- 固定核心能力包括環境觀測、能力查詢、工作審查／提交／核對及可信發布；另外只提供已註冊的具名操作。
+- IC08／09 是內部介面；IC10 部分屬於本地工作區。
+- 具名操作不得繞過審查或授權。未知操作必須拒絕；不接受任意命令或任意目的地。
+- OP 必須有穩定識別碼及版本，並描述效果、輸入／輸出資料結構、必要條件引用及 TS 驗證引用。AD 綁定實作及程式實際載入身分；EV 依 §6 另外保存證據。
+- 操作宣告本身不是執行授權、驗證證據或完整 DSL。前端可以依宣告產生輸入限制，但伺服器仍須重新執行權威驗證；未知版本不能默認轉換。
 
-回應示意（非已核定 wire）：操作結果、所需 data 或可分類 error；工作效果另由權威逐目標回執供應。完整輸出 schema 仍待定。
+### 請求、結果與錯誤
 
-### 7.1 可機器消費的契約候選
+控制請求候選欄位為 `operation`、`version`、`instance`、`scope`、`input`。`requestId` 只用來關聯請求，不是授權或冪等身份。
+
+操作處理結果、通訊傳輸結果及實際工作效果必須分開。部分結果要逐目標保存，未知不能被抹去。Schema 只能檢查資料結構，不能證明審查、有效證據或授權。授權與作用範圍由可信端點判定，不信任 client 欄位。
+
+控制資料採最小共用 JSON 格式候選；大型內容使用端點能力所支援的二進位傳輸，並綁定資源、版本、長度、hash 及實際授權。未完成核對前，內容不能進入效果流程。回應不必每次附上完整 catalog；按需求查詢或引用即可。具體路由、HTTP 方法、媒體型別、schema dialect、大小及相容策略仍未核定。
+
+候選錯誤原因包括 `UNSUPPORTED`、`VERSION_MISMATCH`、`STALE_INSTANCE`、`ACCESS_DENIED`、`INVALID_INPUT`、`NOT_FOUND`、`PRECONDITION_UNKNOWN／FAILED`、`STALE_REVIEW`、`CONFLICT`、`OUTCOME_UNKNOWN` 及 `INTERNAL_ERROR`。只有合法且完整的有界觀測能證明 `NOT_FOUND`；未知不能冒充不存在。錯誤碼與 HTTP 狀態不一對一，且不得洩漏私有資訊。
+
+### 審查、提交及恢復邊界
+
+IC04 審查不產生資源效果。IC05 必須綁定端點權威的 review、revision 及 intent；只有 §5 所述原子標記審查已使用並完成持久化後，才可產生效果。逾時後先由 IC06 查詢原身份，不得換新 intent 自動重試。
+
+查詢既有意圖不會恢復寫入授權。結果核對與恢復是兩種不同工作；恢復必須建立新的審查工作。前端只顯示端點事實；端點切換後，舊回應不得更新目前畫面。
+
+回應示意（非已核定傳輸格式）：操作結果、所需資料或可分類錯誤；實際工作效果另由權威逐目標回執供應。完整輸出 Schema 仍待定。
+
+### 7.1 可供機器讀取的契約候選
 
 - [contracts.schema.json](contracts.schema.json)：JSON Schema Draft 2020-12，涵蓋共用引用、環境、能力、資源、比較、審查、意圖、回執、核對、發布及工作區的結構候選。欄位名稱及 enum 是本輪具體化提案；只驗結構，不驗事實、身份、授權或信任鏈。OP 的 input/output schema 仍是物件容器，未定領域的完整個別 schema 保留缺口。
 - [openapi.json](openapi.json)：OpenAPI 3.1.0 的 IC01–06 十一個代表候選路由/操作，引用上述 schema，不重複定義；包括 P0 收斂後 IC03 multipart staging 與授權內容讀取兩條路由。route、method、HTTP 錯誤映射、認證 security scheme 仍未採用。無指定伺服器；不是產品可連線 API。IC07 管理發布、IC08/09 內部、IC10 本地／跨端保留邏輯介面；恢復是新審查工作；領域 OP 與 Binary 細節待定。
@@ -185,7 +311,7 @@ OP 的穩定 id、version、effect、input/output schema、必要條件引用、
 | IC09 | AuthorizationRequest / ExecutionIntent | AuthorizationAssessment / CommitOutcome |
 | IC10 | WorkspaceState | WorkspaceState（僅引用與草稿／選取） |
 
-技術狀態候選 `available/unavailable/adapter_gap/unknown` 與執行適用性 `eligible_read/requires_review/blocked/unknown` 分離；未授權不是技術失敗。此列舉候選不得覆蓋 §6 的歷史歧義，實際優先順序待核定。VerificationRequest 的 fixture 引用不是安全證明，端點須查實際隔離；發布審查與啟用分離：ReleaseReview 只給候選適用性，ReleaseActivationRequest 以權威 reviewRef、預期活動版本及 generation 重核，受控回退也需新的審查；ReleaseOutcome 的 activated 要求 active/loaded/generation 引用，仍須實際觀測。拒絕保留舊活動版本；未知須核對實際 loaded identity，不得盲目切換。WorkspaceState 明確不接收憑證或連線權威；引用內的資料內容仍需驗證。ObservationRequest 的游標必須由同一 query/snapshot/context 消費；Comparison 的至少兩個不同來源觀測不能單靠結構證實。BinaryContentRef 定義 resource/revision/長度/SHA-256/內容定位候選，hash 字串格式正確不等於內容驗證；實際媒體、串流及容量仍待定。WorkLookup 的 UNRESOLVED 分支表示端點已有原意圖但不足以證實活性或完整回執，不是前端 UNCONFIRMED，也不是失敗。原已記錄回執的逐目標未知繼續留在 RECORDED 分支。
+技術狀態候選 `available/unavailable/adapter_gap/unknown` 與執行適用性 `eligible_read/requires_review/blocked/unknown` 分離；未授權不是技術失敗。此列舉候選不得覆蓋 §6 的歷史歧義，實際優先順序待核定。VerificationRequest 的 fixture 引用不是安全證明，端點須查實際隔離；發布審查與啟用分離：ReleaseReview 只給候選適用性，ReleaseActivationRequest 以權威 reviewRef、預期活動版本及 generation 重核，受控回退也需新的審查；ReleaseOutcome 的 activated 要求 active/loaded/generation 引用，仍須實際觀測。拒絕保留舊活動版本；未知須核對實際 loaded identity，不得盲目切換。WorkspaceState 明確不接收憑證或連線權威；引用內的資料內容仍需驗證。ObservationRequest 的游標必須由由同一 query／snapshot／context 使用；Comparison 的至少兩個不同來源觀測不能單靠結構證實。BinaryContentRef 定義 resource/revision/長度/SHA-256/內容定位候選，hash 字串格式正確不等於內容驗證；實際媒體、串流及容量仍待定。WorkLookup 的 UNRESOLVED 分支表示端點已有原意圖但不足以證實活性或完整回執，不是前端 UNCONFIRMED，也不是失敗。原已記錄回執的逐目標未知繼續留在 RECORDED 分支。
 
 ### 7.3 跨物件約束與負例判定
 
@@ -197,7 +323,18 @@ JSON Schema 可拒絕重複字串目標、完全相同逐目標回執、UNKNOWN 
 
 ## 8. 工作台互動與非同步契約
 
-四個主要入口為候選而非固定視覺或新元件；共用目前端點、範圍、連線狀態及工作引用，不建立獨立管理中心。環境（FR01/02/12；IC01）：啟動、相關觀測、限制、診斷，未知與確定不支援分開。能力（FR03/08/11；IC02/07）：操作、實作、證據、適用性與缺口；受權限限制的發布/回退在相應情境，不以驗證取得授權。資源（FR04/05/10/11；IC03/04）：有來源的瀏覽、分頁、預覽、選取及比較，依工作需要顯示來源/目標；服務不強制樹狀表示。工作（FR06/07/09/12；IC04–06/10）：草稿、審查、執行、逐目標回執、核對、歷史與新的恢復計畫，必要未決責任在任何入口可定位。從資源直接準備工作，從缺能力直接返回原工作；不要求一律按四個頁面線性操作。桌面可並排比較，窄螢幕可逐面切換但必須保留來源/目標區別、選取及確認；鍵盤、焦點、深淺色、文字狀態及失敗提示承接 FR09/CK34/35，非本輪視覺實證。介面不可只靠色彩區分未知/失敗/成功。
+本節只描述工作台的資訊入口及互動責任，不規定最終視覺樣式，也不新增獨立元件或管理中心。
+
+#### 四個工作入口
+
+- **環境（FR01／02／12；IC01）：** 啟動工作台，查看目前端點、相關環境觀測、限制及診斷；未知與確定不支援必須分開。
+- **能力（FR03／08／11；IC02／07）：** 查看操作、實作、證據、適用性及能力缺口。發布或回退依相應權限處理；能力驗證不會授予執行授權。
+- **資源（FR04／05／10／11；IC03／04）：** 依來源瀏覽、分頁、預覽、選取及比較；依工作需要標示來源與目標。服務不必強制呈現為樹狀清單。
+- **工作（FR06／07／09／12；IC04–06／10）：** 管理草稿、審查、執行、逐目標回執、核對、歷史及新的恢復計畫。必要的未決工作應能從任何主要入口定位。
+
+入口是資訊分類，不是固定操作順序。使用者可以從資源比較直接準備工作；若發現能力不足，也可以先前往能力入口處理，再返回原工作。
+
+桌面可並排比較；窄螢幕可改為逐面查看，但必須保留來源與目標的區別、選取狀態及確認資訊。鍵盤、焦點、深淺色、文字狀態及失敗提示仍屬 FR09／CK34／35 的既有責任，尚未由本輪視覺設計證實。成功、未知及失敗不能只靠顏色區分。
 
 | 情境 | 客戶端行為及契約 | 必須保留的邊界 |
 |---|---|---|
@@ -206,7 +343,7 @@ JSON Schema 可拒絕重複字串目標、完全相同逐目標回執、UNKNOWN 
 | 準備與審查 | DC07 草稿經 IC04 成為端點權威 ReviewedPlan；顯示明確效果、目標、前置及限制 | 編輯會使對應審查不再適用於新草稿；不能以瀏覽器 digest 代替端點登記；畫面允許不等於執行授權 |
 | 執行/網路失聯 | IC05 送既有綁定身份，端點在效果前重核並持久化唯一 intent；失聯以同身份查詢 IC06 | 客戶端不把 HTTP 逾時當未執行、不換新身份自動重送；若連意圖保存亦不明，先查身份；未能證實未生效仍不得盲重送 |
 | 結果及恢復 | IC06 歷史回執、當前觀測並列，顯示每一目標及未決效果；恢復作新草稿→IC04/05 | PARTIAL 可有 UNKNOWN；歷史成功不保證現值；已知異常效果另保留核對義務；恢復不覆寫舊事實 |
-| 能力成長 | IC02 缺口→IC07 可信候選、驗證及切換→IC02 於實際消費環境重驗 | 不預建插件市場、任意程式安裝、全域求解器；能力成長回到原工作，不復活過期證據 |
+| 能力成長 | IC02 缺口→IC07 可信候選、驗證及切換→IC02 於實際使用環境重驗 | 不預建插件市場、任意程式安裝、全域求解器；能力成長回到原工作，不復活過期證據 |
 | reload/離線/跨端 | IC10 保存草稿及工作引用；重連先核端點，IC06 讀權威歷史 | 草稿保存與實際效果不同；不把 UI 進度、快取或匯入變成授權；跨端各自結果，不承諾全域交易 |
 
 客戶端只保存 DC07 自己的草稿、選取與必要引用；其他狀態是附來源的投影（端點、實例、觀測/契約版本、查詢條件），不另創產品領域狀態機。必要的 loading/empty/error/disconnected 是呈現狀態，不是能力或工作結論。並行請求使用所屬查詢/端點身份及目前視圖 revision 比對；取消網路請求不保證端點取消效果。寫入控制按當前狀態顯示，但真正安全判斷由端點完成。對未決效果保留查詢入口，無權讀取時如實限制。工作區可攜不含長期憑證、私有伺服器資料或可執行權威。快取僅在必要引用與有效性成立時重用，不預設背景輪詢、全域同步或離線寫入佇列。
@@ -225,7 +362,7 @@ JSON Schema 可拒絕重複字串目標、完全相同逐目標回執、UNKNOWN 
 
 ## 9. 儲存及安全設計落地條件
 
-DC06 審查消費與意圖建立必須共同原子提交；端點效果與回執不假定共交易。私有檔案或 SQLite 依 SAD §6 選一個可靠實作，無合格保障不開放修改。DC07 保存草稿和工作引用；V01 瀏覽器端首選候選為 IndexedDB 記錄級交易，或其他能提供相同記錄級原子更新與競爭檢查的合法儲存。每筆記錄有獨立 key/recordRevision；不以整體 WorkspaceSnapshot 作 last-write-wins。IC05 前必須完成 PendingWorkRef 交易及讀回核對；失敗即不得提交。不存長期憑證，資料不足明示。瀏覽器端儲存可能遭使用者清除或瀏覽器逐出，不宣稱永久保存；此為需在正式瀏覽器驗證及接受邊界中揭露的限制。認證/授權、私有隔離、合法工作根、可信發布及回退按 SAD §5–6；正式授權配置、wire、後端持久化 schema/鎖策略、身份編碼、可靠外部資源條件更新及跨端點可攜格式尚未核定。下游實作須依核可選型補充相應具體規格，並接受 [V&V](verification.md) 的原責任。
+DC06 將審查版本標記為已使用並建立意圖必須共同原子提交；端點效果與回執不假定共交易。私有檔案或 SQLite 依 SAD §6 選一個可靠實作，無合格保障不開放修改。DC07 保存草稿和工作引用；V01 瀏覽器端首選候選為 IndexedDB 記錄級交易，或其他能提供相同記錄級原子更新與競爭檢查的合法儲存。每筆記錄有獨立 key/recordRevision；不以整體 WorkspaceSnapshot 作 last-write-wins。IC05 前必須完成 PendingWorkRef 交易及讀回核對；失敗即不得提交。不存長期憑證，資料不足明示。瀏覽器端儲存可能遭使用者清除或瀏覽器逐出，不宣稱永久保存；此為需在正式瀏覽器驗證及接受邊界中揭露的限制。認證/授權、私有隔離、合法工作根、可信發布及回退按 SAD §5–6；正式授權配置、wire、後端持久化 schema/鎖策略、身份編碼、可靠外部資源條件更新及跨端點可攜格式尚未核定。下游實作須依核可選型補充相應具體規格，並接受 [V&V](verification.md) 的原責任。
 
 ### 9.1 DC06 私有檔案實作剖面（候選，首版可實作設計）
 
@@ -233,14 +370,33 @@ DC06 審查消費與意圖建立必須共同原子提交；端點效果與回執
 
 | 物理責任 | 權威資料／操作 | 持久性及限制 |
 |---|---|---|
-| work ledger（DC06） | 不可變 ReviewedPlan、(instance, scope, planId, revision)→intentId 唯一映射、Intent、每目標階段與回執、核對引用 | 同一原子 ledger commit 消費 review 與建立 intent；資料格式版本化；重啟先讀與驗證，不可把損壞視為空 ledger |
+| work ledger（DC06） | 不可變 ReviewedPlan、(instance, scope, planId, revision)→intentId 唯一映射、Intent、每目標階段與回執、核對引用 | 同一個 ledger 原子提交必須同時標記 review 已使用並建立 intent；資料格式版本化；重啟先讀與驗證，不可把損壞視為空 ledger |
 | 私有內容（DC05/06） | immutable payload、必要恢復內容、長度及 hash、來源與目標版本 | 效果前驗證完整內容及其審查引用；無必要內容/恢復條件不開放依賴該保障的操作；不以 hash 自身證明授權 |
 | ledger lock | 穩定獨立鎖檔，所有 ledger writer 使用同一協定 | 排他讀改寫；不可鎖會被 rename 替換的 ledger inode；不在持鎖期間呼叫資源 adapter |
 | resource lock | instance/scope/正規化資源身分的同一互斥鍵 | 實際資源別名必須一致；只處理有證實的合作寫入者；無法保證外部並發時拒絕需要該保證的變更 |
 
-候選提交演算法：解析及限制輸入→取得可信 principal、instance/scope，確認實際 OP、版本、必要證據與適用條件→ledger 鎖內載入完整保存的 review，對照 scope/principal/內容/唯一意圖鍵；相同意圖同綁定只查詢，不同綁定衝突；尚未消費才將 review 消費與 intent／初始 PENDING 集合在同一新 ledger 版本保存→以同目錄暫存檔完整寫入、flush/fsync、原子替換，確認所要求的耐久保障才回報 committed；未確定結果只允許查原身份。原子替換的檔案內容不等於目錄項斷電耐久；需依實際檔案系統及部署條件證實，不能聲稱已保證。讀取失敗、無法鎖定、容量不足、資料格式未知均 fail closed；不是初始化新空 ledger 的理由。
+**候選提交演算法（分階段說明）：**
 
-執行順序：逐目標取得 resource lock → 重新確認當前授權、適用條件、目標身分及版本 → ledger lock 短交易確認原 intent 執行權、其他未決嘗試及 target PENDING，持久保存 ATTEMPTING → 釋放 ledger lock → 有界 adapter 效果 → 獨立觀測 → ledger lock 保存已知回執或保留未決 → 釋放資源鎖。不得同時持 ledger lock 等待 resource lock；不得以 lease 或重啟自動恢復原效果。不同 review 同目標亦需互斥與重核前置；跨多資源不宣稱原子。
+1. 解析輸入並執行必要限制檢查。
+2. 取得可信的 principal、端點實例及作用範圍，確認實際 OP、版本、必要證據與適用條件。
+3. 取得 ledger 鎖並載入完整保存的審查計畫；核對作用範圍、principal、內容及唯一意圖鍵。
+4. 若相同意圖已存在且綁定相同，只查詢既有資料；若同一身份綁定不同內容，回報衝突。
+5. 只有在審查尚未被使用時，才將審查標記為已使用，並將 intent 及初始 PENDING 集合寫入同一個新 ledger 版本。
+6. 使用同目錄暫存檔完整寫入、flush/fsync，再進行原子替換。只有確認所要求的耐久保障後，才回報 committed；結果不確定時只允許查詢原身份。
+
+原子替換檔案內容，不等於目錄項目已具備斷電耐久性。必須依實際檔案系統與部署條件證明，不能宣稱已保證。讀取失敗、無法鎖定、容量不足或資料格式未知，都必須 fail closed；不能把這些情況當成初始化空 ledger 的理由。
+
+**逐目標執行順序：**
+
+1. 取得該目標的 resource lock（資源互斥鎖）。
+2. 重新確認目前授權、適用條件、目標身分及版本。
+3. 短暫取得 ledger lock，確認原 intent 的執行權、其他未決嘗試及目標仍為 PENDING，並持久保存 ATTEMPTING。
+4. 釋放 ledger lock，再呼叫有界的 adapter 操作。
+5. 以獨立方式觀測結果。
+6. 再取得 ledger lock，保存已知回執或保留未決狀態。
+7. 釋放資源鎖。
+
+不得在持有 ledger lock 時等待 resource lock；不得因 lease 過期或程序重新啟動而自動重做原效果。不同審查若修改同一目標，也需要互斥及重新核對前置條件。跨多個資源不宣稱原子。
 
 #### 9.1.1 內部階段及對外投影
 
@@ -260,11 +416,21 @@ DC06 審查消費與意圖建立必須共同原子提交；端點效果與回執
 
 ### 9.2 安全與內容傳輸的實作邊界（候選）
 
-IC01–07 先由可信伺服器端身份來源建立 principal；Hosting 原生認證只有在可信來源及直達路徑隔離均可驗證時重用。不得信任普通 client 提供的身份 header 或 AuthorizationAssessment；同源 cookie 配置須具備 CSRF 防護；前端 API Client 的同源、子路徑、credentials、redirect 與 CSRF header 消費契約見 [SDD-FE §15.7](frontend-design.md)。Connected 另驗 HTTPS、CORS、明確身份及 scope，且不得共用 Native cookie/session。AC08 的允許/拒絕/未知是伺服器裁決；UNKNOWN 不准效果。審查、提交、逐目標效果及歷史查詢分別檢查當前適用權限；撤權不消除未決資料。授權策略、credential/session 形式及部署配置仍須依真實環境選定，不定造 token 方案。
+**身份及授權**
 
-BinaryContentRef 僅為內容定位及完整性約束。接收內容後在合法私有範圍 staging，核長度及摘要，建立與 review 綁定的 immutable 引用；截斷、摘要不符、超額、失效或 scope 不符拒絕，未驗證內容不可執行或暴露。下載重新檢查資源及授權，錯誤不得以空檔成功冒認。流式/分段及容量依實際環境驗證，非本次隔離試驗內容。
+IC01–07 必須先由可信的伺服器端身份來源建立 principal。只有在身份來源可信、直達路徑隔離可驗證時，才可重用 Hosting 原生認證。不得信任一般 client 自行提供的身份 header 或 `AuthorizationAssessment`。
 
-### 9.3 前端對執行剖面的消費
+同源 Cookie 認證必須具備 CSRF 防護。前端 API Client 的同源、子路徑、credentials、redirect 及 CSRF header 使用規則，見 [SDD-FE §15.7](frontend-design.md)。Connected 另須驗證 HTTPS、CORS、明確身份及作用範圍，且不得共用 Native cookie/session。
+
+AC08 對允許、拒絕或未知的判斷由伺服器裁決；`UNKNOWN` 不允許產生效果。審查、提交、逐目標效果及歷史查詢，都必須分別檢查目前適用權限。撤銷權限不會消除尚未處理的工作資料。具體授權策略、credential/session 形式及部署配置，仍須依真實環境選定，不預造 token 方案。
+
+**內容接收及下載**
+
+`BinaryContentRef` 只用來定位內容及檢查完整性。接收內容後，必須在合法的私有範圍暫存，核對長度與摘要，並建立綁定審查計畫的不可變引用。若內容截斷、摘要不符、超額、失效或作用範圍不符，必須拒絕；未驗證內容不可執行或暴露。
+
+下載時重新檢查資源及目前授權。發生錯誤時，不得回傳空檔並冒稱成功。串流、分段及容量仍須依實際環境驗證，不屬本次隔離試驗已證明的範圍。
+
+### 9.3 前端如何使用執行剖面
 
 IC05 transport failure → 前端 UNCONFIRMED，保存原 intent identity；IC06 取得 UNRESOLVED → 顯示已知目標事實及待核對責任，不自動建立新 intent；RECORDED → 以當前可讀回執版本投影；禁止以 PENDING、ATTEMPTING 內部階段推導 UI 進度百分比。具體瀏覽器交互、焦點、畫面及儲存實測仍按 CK34/35，不由此靜態設計取代。
 
@@ -294,7 +460,7 @@ AC01 Workbench 的具體畫面組成、元件契約、狀態所有權、非同�
 2. IC03 ComparisonRequest 支援兩份端點 observation，或一份端點 observation 加一份以上 LocalContentDescriptor。後者的 SHA-256 是由使用者明確選取之 File bytes 計算的 client comparison hint，不是 endpoint evidence、授權或可執行內容；端點將 LocalContentDescriptor 原值及其 client-claimed provenance 保存在 Comparison 記錄中，只用來產生比較候選，供後續 Review 與 StagedContentRef 逐項核對。若遠端沒有可信 content digest，使用 IC03 BinaryContentRef 讀取授權內容後比較；無法取得則保留 UNKNOWN，不以 size/mtime 推定相同。
 3. 使用者確認差異並將 sourceRef 明確映射到 targetRef、納入變更草稿後，才 stage 真正需要新增/替換的內容。AC01 先將 StageRequestRef（stageRequestId/sourceRef/targetRef/expectedLength/expectedSha256/mediaType）保存到 DC07，再呼叫 IC03 `PUT /resources/content/staging/{stageRequestId}`，multipart/form-data metadata 為 ContentStageRequest，content 為原始 bytes。不得用 base64/JSON 包裝 bytes。
 4. 端點從實際 bytes 重算 length/SHA-256，核對 instance/scope/target/目前 staging 權限/OP 限制/容量，私有保存後回傳 StagedContentRef。相同 stageRequestId、metadata、bytes 重送回傳同一引用；同 ID 綁定不同來源/目標/bytes 必須 CONFLICT。staging 不修改目標資源。上傳結果未知時只能以相同 stageRequestId/同 bytes 查明，不得另造 ID 複製內容。
-5. ReviewRequest 必須明確提交 StagedContentRef；端點核對其 sourceRef/targetRef/hash/length 與原 Comparison、草稿目標和私有 staging 記錄一致，並將 immutable contentRef 綁定 ReviewedPlan。只有 ReviewRequest 引用的內容能被工作消費。staging 未完成、失效、hash 不符或 target 不一致時拒絕 Review/Submit。Work/recovery 尚有未決引用時不可清理 payload。已完成且所有引用責任終結後，依端點配置的保留政策清理 bytes；stageRequestId 的唯一性紀錄/墓碑仍須保留，避免同 ID 在清理後被重新綁定不同內容。未被 Comparison/Review 引用的孤立 staging 可依同一端點保留政策回收；不在規格中虛構固定 TTL。
+5. ReviewRequest 必須明確提交 StagedContentRef；端點核對其 sourceRef/targetRef/hash/length 與原 Comparison、草稿目標和私有 staging 記錄一致，並將 immutable contentRef 綁定 ReviewedPlan。只有 ReviewRequest 引用的內容能被工作使用。staging 未完成、失效、hash 不符或 target 不一致時拒絕 Review/Submit。Work/recovery 尚有未決引用時不可清理 payload。已完成且所有引用責任終結後，依端點配置的保留政策清理 bytes；stageRequestId 的唯一性紀錄/墓碑仍須保留，避免同 ID 在清理後被重新綁定不同內容。未被 Comparison/Review 引用的孤立 staging 可依同一端點保留政策回收；不在規格中虛構固定 TTL。
 6. 單次傳輸上限依端點實際能力/Hosting 限制，不虛構固定數字；超額 fail closed。此規格定義有界單次 multipart，不宣稱分段/串流效能已驗證。
 
 ### 11.2 Preview 主動內容安全邊界（P0-02）
@@ -303,7 +469,7 @@ AC01 Workbench 的具體畫面組成、元件契約、狀態所有權、非同�
 
 ### 11.3 intentId 與 idempotencyIdentity（P0-03）
 
-IC04 建立 ReviewedPlan 時，端點為精確 `(instance, scope, planId, revision)` 預留穩定 intentId 與 server-side idempotencyIdentity，並將 intentId 隨 ReviewedPlan 回傳。這是可查詢身份預留，不建立 ExecutionIntent、不消費 review、不產生效果。AC01 不自行產生或替換 intentId；必須先將 ReviewedPlan.intentId、planId/revision、instance/scope、createdAt 寫入 DC07 PendingWorkRef，保存成功後才可 IC05。idempotencyIdentity 是端點產生的 opaque canonical 去重身份，對應 `(instance, scope, planId, revision)`；不是 client input、credential 或 bearer token。相同 review revision 必須回傳同一 intentId/idempotencyIdentity；同 tuple 配不同 intentId，或同 intentId 配不同 tuple，均拒絕 CONFLICT。ExecutionIntent 帶端點生成的 idempotencyIdentity；SubmitRequest 只帶 endpoint-issued intentId 及原 PlanRef。IC06 以原 intentId 查詢。NOT_FOUND 只有在 ledger 可讀且完整性已確認時才可表示不存在；ledger 讀取/信任失敗不是不存在。逾時後不自動重送，僅查原 intentId。
+IC04 建立 ReviewedPlan 時，端點為精確 `(instance, scope, planId, revision)` 預留穩定 intentId 與 server-side idempotencyIdentity，並將 intentId 隨 ReviewedPlan 回傳。這是可查詢身份預留，不建立 ExecutionIntent、不將 review 標記為已使用、不產生效果。AC01 不自行產生或替換 intentId；必須先將 ReviewedPlan.intentId、planId/revision、instance/scope、createdAt 寫入 DC07 PendingWorkRef，保存成功後才可 IC05。idempotencyIdentity 是端點產生的 opaque canonical 去重身份，對應 `(instance, scope, planId, revision)`；不是 client input、credential 或 bearer token。相同 review revision 必須回傳同一 intentId/idempotencyIdentity；同 tuple 配不同 intentId，或同 intentId 配不同 tuple，均拒絕 CONFLICT。ExecutionIntent 帶端點生成的 idempotencyIdentity；SubmitRequest 只帶 endpoint-issued intentId 及原 PlanRef。IC06 以原 intentId 查詢。NOT_FOUND 只有在 ledger 可讀且完整性已確認時才可表示不存在；ledger 讀取/信任失敗不是不存在。逾時後不自動重送，僅查原 intentId。
 
 ### 11.4 認證上下文與投影失效（P0-04）
 

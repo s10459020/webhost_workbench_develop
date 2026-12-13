@@ -5,8 +5,9 @@ Static GitHub Pages review site hosted from the `gh-pages` branch of `s10459020/
 ## Reading structure
 - Core chain: SRS → SAD → SDD. SDD-FE is a frontend sub-specification of SDD.
 - V&V is cross-cutting across requirements and design, not a fifth sequential design layer.
+- The SRS §1.2 is the shared terminology reference. The site terminology index is a searchable reading aid.
 - Engineering baseline, P1 closure record and repository governance are supporting records, not additional product-design layers.
-- Reading guide and terminology index are explanatory aids. Full Markdown originals remain available and unchanged in this site update.
+- The five core documents have been reorganized for readability and consistent terminology. FR/AC/DM/DC/IC/FE-C/FE-T/CK identifiers and existing engineering obligations are retained.
 
 ## Authority
 Library `/WHW/` remains authoritative for formal project decisions and engineering originals. This Pages branch is a public review presentation derived from those sources. Public display does not approve the architecture, pass product acceptance, or authorize product implementation / C02.
