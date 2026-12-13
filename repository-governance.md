@@ -1,7 +1,7 @@
 # WHW｜Repository、文件權威與發布入口盤點
 
-**版本：** 1.0  
-**日期：** 2026-12-12  
+**版本：** 1.1  
+**日期：** 2026-12-13  
 **性質：** 現況盤點與工作路由整理；不取代既有產品決策、R14 成果基準、Task／Check、固定交付或實作授權。
 
 ## 1. 結論先行
@@ -83,7 +83,7 @@ Library 與 GitHub 的責任不同：Library 保存正式專案規劃、產品�
 | Repository           | `s10459020/webhost_workbench_develop` |
 | Visibility           | Public                                |
 | Default branch       | `main`                                |
-| Branch 數            | 17                                    |
+| Branch 數            | 18                                    |
 | Pull Request         | 0                                     |
 | 已建立的正式整合分支 | 尚無                                  |
 | 現行產品發布分支     | 尚無已核定者                          |
@@ -107,6 +107,7 @@ Public Repository 的分支也可被外部瀏覽；不能只檢查 main 的公�
 | `handoff/whw-r13-native-b01`                             | Native B01              | 已完成但有阻塞，獨立驗收 CHANGES_REQUIRED                          |
 | `handoff/whw-r13-native-b01-c01`                         | Native C01 修正         | 已回傳但有阻塞，獨立驗收 CHANGES_REQUIRED                          |
 | `handoff/whw-r13-native-b01-c02`                         | Native C02 修正         | 固定交付已建立，INDEX 為 READY_NOT_STARTED；目前依專案規劃暫停啟動 |
+| `gh-pages`                                               | 審查網站靜態輸出        | 僅保存經選擇的公開審查頁面與資產；不是產品整合或產品發布分支 |
 
 `handoff/*` 是特定交付的工作與回傳位置，不是產品整合分支。`research/*` 是研究資產，不代表已採用。歷史分支即使含有可執行程式，也不能自動成為目前產品基準。
 
@@ -114,7 +115,8 @@ Public Repository 的分支也可被外部瀏覽；不能只檢查 main 的公�
 
 - `main` 仍是舊 `manager/` 工具快照；不可直接把它當作現行 WHW 發布來源。
 - GitHub R13 Native C02 分支中的 `README.md` 及 `docs/architecture.md` 仍標示 R11 clean architecture generation；它們不能取代 Library 的 R13 RC4 正式產品架構及現行 SRS/SAD/SDD/V&V。
-- 目前沒有 PR、正式整合分支或已核定的產品發布分支；R13 Preview 與 Native 交付不能因為存在於同一 Repository 就視為已整合。
+- 目前 0 個 PR，沒有正式整合分支或已核定的產品發布分支；R13 Preview 與 Native 交付不能因為存在於同一 Repository 就視為已整合。
+- `gh-pages` 是新增的第 18 個分支，僅保存 WHW 架構審查網站靜態輸出；不得把它視為產品程式、產品整合分支或產品發布分支。
 - C02 分支目前的交付索引與專案正式規劃必須一起讀取：GitHub INDEX 的 READY_NOT_STARTED 是交付紀錄；Library 規劃另明示 C02 暫停。兩者不構成啟動授權。
 
 ## 6. 檔案更新應放在哪裡
@@ -143,9 +145,20 @@ Public Repository 的分支也可被外部瀏覽；不能只檢查 main 的公�
 
 ## 8. GitHub Pages 與公開文件
 
-R13 Preview 交付要求先確認實際 Pages 資格、既有網站、部署來源及發布範圍。現有正式紀錄為未發布，Pages 條件仍未確認；不能宣稱已有正式文件網站。
+R13 Preview 交付與目前 `gh-pages` 審查網站是兩件不同的事。R13 Preview 的驗收／發布義務仍依其固定交付紀錄處理；本節只盤點 `gh-pages` 上的 WHW 架構審查網站。
 
-目前 Repository 為 Public，因此公開分支本身已可瀏覽，但這不等於 Pages 已部署。未來若建立文件網站：
+2026-12-13 GitHub 讀回結果：
+
+- `gh-pages` 分支存在，最新讀回 HEAD 為 `cc942217c6ab026f41ddb96241841b7969f9f1a5`，提交時間為 2026-12-13 04:32:07 UTC。
+- 分支根目錄有 `.nojekyll`；未找到 `CNAME`，亦未找到 Repository 內的 `.github/workflows/pages.yml`。
+- 五份核心 Markdown 文件與 Library 正式原件逐份比對，內容在忽略尾端換行差異後一致；12 個模型 SVG 與 `models.dot` 亦與 Library 一致。
+- 這證明 Repository 中存在完整的靜態網站輸出與對應文件資產，不證明 GitHub Pages 已設定或已成功部署。
+- 本次未能讀回 Repository Settings → Pages 的 publishing source、deployment status、HTTPS 設定及實際 live URL；因此 Pages 狀態列為 **UNVERIFIED**，不沿用「已發布」或「尚未發布」的舊結論。
+- 若設定為一般 GitHub.com Project Site，預期網址格式為 `https://<owner>.github.io/<repository>/`；本 Repository 的候選網址為 `https://s10459020.github.io/webhost_workbench_develop/`，但尚未確認可訪問。GitHub Pages 可使用分支／資料夾或 Actions 作為 publishing source，需以 Repository Pages 設定及部署紀錄為準（[GitHub Pages publishing source 說明](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)）。
+
+因此，本次不修改 Pages 設定、部署來源、Repository visibility、權限或 DNS，也不宣稱網站已公開部署。分支原件公開可瀏覽，與 Pages live deployment 是不同狀態。
+
+若後續確認 Pages 已啟用或決定啟用，仍須遵守：
 
 - 只發布明確核准的公開文件與安全靜態成品。
 - 不把 Library `/WHW/` 全量複製到公開網站。
@@ -155,6 +168,6 @@ R13 Preview 交付要求先確認實際 Pages 資格、既有網站、部署來�
 
 ## 9. 本次整理的效力
 
-本文件只建立目前可驗證的存放位置、分支分類及資訊權威地圖，並提出後續整合策略；不變更 R13 RC4、R14、G03、3A／5TG、Task／Check、依賴、固定 REQUEST、正式實作暫停或發布授權。
+本文件更新 2026-12-13 可驗證的 Repository 分支與審查網站靜態輸出現況，並明確將 Pages live deployment 標示為 UNVERIFIED；不變更 R13 RC4、R14、G03、3A／5TG、Task／Check、依賴、固定 REQUEST、正式實作暫停、Repository 權限或發布授權。
 
 若後續人工大審查核可架構並授權實作，再依實際決策建立產品整合分支及公開文件輸出；在此之前保留既有分支，不重置、不合併、不重派。
