@@ -24,21 +24,21 @@
 <main>
 <h1>來源、版本與權威</h1>
 <p>這一頁回答三件事：正式工程原件在哪裡、Native 人工審查副本從哪個版本裁剪而來，以及 GitHub Pages 的內容是否與 Library 審查副本同步。網站是閱讀入口，不會因公開或部署而取得正式規格權威。</p>
-<div class="source-intro"><b>先記住權威順序：</b>Library <code>/WHW/</code> 的正式工程原件與正式決策是權威；Library <code>/WHW/native-review/</code> 是 Native-only 範圍裁剪的人工審查副本；GitHub <code>gh-pages</code> 是公開閱讀呈現。若來源不同步或版本不明，應標示未知，不以網頁內容取代原件。</div>
+<div class="source-intro"><b>先記住權威順序：</b>Library <code>/WHW/</code> 的正式工程原件與正式決策是權威；Library <code>/WHW/native-review/</code> 是 Native-only 範圍裁剪的人工審查副本；GitHub <code>gh-pages</code> 是網站呈現來源；分支寫入不等於 Pages 部署已完成。若來源不同步或版本不明，應標示未知，不以網頁內容取代原件。</div>
 <h2>五份核心文件的來源對照</h2>
 <div class="source-table-wrap"><table class="source-table">
-<thead><tr><th>工程領域</th><th>正式工程原件（Library /WHW/）</th><th>Native 審查副本（Library /WHW/native-review/）</th><th>副本性質</th></tr></thead>
+<thead><tr><th>工程領域</th><th>正式工程原件（Library /WHW/）</th><th>Native 審查副本（Library /WHW/native-review/）</th><th>副本性質</th><th>Git blob SHA（與 Library 副本逐字比對）</th></tr></thead>
 <tbody>
-<tr><td>產品與需求（SRS）</td><td><code>requirements.md</code><br>SRS 文件規範化版 4 · 2026-12-13</td><td><code>requirements.md</code><br>由 SRS v4 範圍裁剪</td><td>非正式權威；Native 相關需求視圖</td></tr>
-<tr><td>系統架構（SAD）</td><td><code>system-architecture.md</code><br>SAD 文件規範化版 5 · 2026-12-13</td><td><code>system-architecture.md</code><br>由 SAD v5 範圍裁剪</td><td>非正式權威；Native 架構候選</td></tr>
-<tr><td>詳細設計（SDD）</td><td><code>detailed-design.md</code><br>SDD 文件規範化版 7 · 2026-12-13</td><td><code>detailed-design.md</code><br>由 SDD v7 範圍裁剪</td><td>非正式權威；設計候選</td></tr>
-<tr><td>前端與互動（SDD-FE）</td><td><code>frontend-design.md</code><br>SDD-FE 文件規範化版 7 · 2026-12-13</td><td><code>frontend-design.md</code><br>由 SDD-FE v7 範圍裁剪</td><td>非正式權威；前端子規格候選</td></tr>
-<tr><td>驗證與證據（V&amp;V）</td><td><code>verification.md</code><br>V&amp;V 文件規範化版 7 · 2026-12-13</td><td><code>verification.md</code><br>由 V&amp;V v7 範圍裁剪</td><td>非正式權威；驗證規格，不是測試報告</td></tr>
+<tr><td>產品與需求（SRS）</td><td><code>requirements.md</code><br>SRS 文件規範化版 4 · 2026-12-13</td><td><code>requirements.md</code><br>由 SRS v4 範圍裁剪</td><td>非正式權威；Native 相關需求視圖</td><td><code class="hash">fb012b60c6a2…</code></td></tr>
+<tr><td>系統架構（SAD）</td><td><code>system-architecture.md</code><br>SAD 文件規範化版 5 · 2026-12-13</td><td><code>system-architecture.md</code><br>由 SAD v5 範圍裁剪</td><td>非正式權威；Native 架構候選</td><td><code class="hash">8200e1f6e5d3…</code></td></tr>
+<tr><td>詳細設計（SDD）</td><td><code>detailed-design.md</code><br>SDD 文件規範化版 7 · 2026-12-13</td><td><code>detailed-design.md</code><br>由 SDD v7 範圍裁剪</td><td>非正式權威；設計候選</td><td><code class="hash">731c6a5a16c2…</code></td></tr>
+<tr><td>前端與互動（SDD-FE）</td><td><code>frontend-design.md</code><br>SDD-FE 文件規範化版 7 · 2026-12-13</td><td><code>frontend-design.md</code><br>由 SDD-FE v7 範圍裁剪</td><td>非正式權威；前端子規格候選</td><td><code class="hash">532308d05c0f…</code></td></tr>
+<tr><td>驗證與證據（V&amp;V）</td><td><code>verification.md</code><br>V&amp;V 文件規範化版 7 · 2026-12-13</td><td><code>verification.md</code><br>由 V&amp;V v7 範圍裁剪</td><td>非正式權威；驗證規格，不是測試報告</td><td><code class="hash">f08870c37b8f…</code></td></tr>
 </tbody></table></div>
 <div class="source-panel"><h2>目前同步狀態</h2>
-<p><span class="state">已讀取並比對</span> 五份 Native 審查文件已逐份與 Library <code>/WHW/native-review/</code> 比對；四份原始文件逐字相同。V&amp;V 審查副本曾先在 GitHub 加入 V01／V02 導覽，現已同步寫回 Library。新增的模型圖片也同時保存於 Library 與 GitHub。</p>
-<p>本輪只更新審查副本及閱讀網站，不修改 Library <code>/WHW/</code> 的五份正式工程原件、Goal、Target、Task、Check、依賴或固定交付。</p>
-<p><b>公開閱讀分支：</b> <code>s10459020/webhost_workbench_develop</code>／<code>gh-pages</code>。分支目前 HEAD 以 GitHub 即時讀回為準；本頁不把提交成功等同 Pages 已完成部署或瀏覽器驗收。</p>
+<p><span class="state">已讀取並比對</span> 五份 Native 審查文件已逐份與 Library <code>/WHW/native-review/</code> 比對，五份內容目前皆逐字相同。表格列出 GitHub blob SHA 的前 12 碼，供定位本次同步內容。新增的模型圖片與五領域導覽頁亦同時保存於 Library 與 GitHub。</p>
+<p>本輪只更新審查副本及閱讀網站，不修改 Library <code>/WHW/</code> 的五份正式工程原件、Goal、Target、Task、Check、依賴或固定交付。GitHub <code>gh-pages</code> 是內容來源；實際 Pages 部署未在本輪宣稱已驗證。</p>
+<p><b>公開閱讀分支：</b> <code>s10459020/webhost_workbench_develop</code>／<code>gh-pages</code>。本輪分支 HEAD 以 GitHub 即時讀回為準；本頁不把提交成功等同 Pages 已完成部署或瀏覽器驗收。</p>
 </div>
 <div class="source-panel"><h2>哪些內容不能由這個網站推定？</h2>
 <ul>
