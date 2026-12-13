@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WHW｜待裁決事項</title><link rel="stylesheet" href="../site.css">
+<style>
+.decision{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;margin:15px 0}
+.decision h2{margin:0 0 8px}.decision .status{display:inline-block;border-radius:999px;background:#fff1d8;color:#785915;padding:4px 9px;font-size:12px;font-weight:750}
+.decision .context{background:#f5f8fb;border-radius:8px;padding:12px;margin:12px 0}
+.decision dl{display:grid;grid-template-columns:145px 1fr;gap:8px 14px;font-size:14px}
+.decision dt{font-weight:750;color:#34566f}.decision dd{margin:0}
+.decision li{margin:6px 0}.warning{background:#fff3e0;border-left:4px solid #c18b35;border-radius:8px;padding:13px 15px}
+.small{font-size:12px;color:var(--muted)}
+</style></head><body>
+<header class="top"><a href="index.html">WHW｜Native 人工審查</a><small>待裁決事項</small></header>
+<div class="layout"><aside><nav class="side-nav"><div class="nav-group"><b>審查導覽</b><a href="index.html">審查首頁</a><a href="workflow-review.html">端到端工作示範</a><a href="domain.html?area=product">五個工程領域</a><a href="traceability.html">跨層追溯</a><a href="decisions.html" aria-current="page">待裁決事項</a><a href="models.html">視覺模型與驗證圖</a></div></nav></aside>
+<main><h1>待裁決事項</h1><p>本頁只整理會影響產品方向、架構責任或正式工程義務的問題。它不是一般待辦清單；未作出明確決策前，既有正式基準維持有效。</p>
+<div class="warning"><b>重要原則：</b>Native 審查副本與 GitHub Pages 都不是正式權威。任何候選未提及的需求、任務、驗收、依賴或交付，不會因此自動取消。</div>
+<section class="decision"><span class="status">待人工裁決</span><h2>01｜部署方向：單一 Native，還是保留兩種部署配置？</h2>
+<div class="context"><b>問題背景</b><p>Native 候選將 WHW 收斂為部署在既有 Web Hosting 的單一同源工作台；但既有正式決策曾核可「一個產品、兩種部署配置」，包含 Native 與選配本地工作配置。這不是單純部署技術細節，而是會影響產品可使用環境與既有需求的方向選擇。</p></div>
+<dl><dt>既有正式基準</dt><dd>R13 RC4 A02：一個產品、兩種部署配置。</dd><dt>目前審查候選</dt><dd>單一 Native 同源部署；本地草稿只支援短暫接續，不構成獨立離線模式。</dd><dt>需要判斷</dt><dd>是否正式取代原兩配置方向？若保留第二配置，應定位為部署選項、遠期能力或其他形式？</dd><dt>受影響範圍</dt><dd>產品使用情境、SRS、部署架構、發布／維護責任及相關既有交付。</dd></dl>
+<p><a href="document.html?file=system-architecture.md">閱讀系統架構文件 →</a></p></section>
+<section class="decision"><span class="status">待人工裁決</span><h2>02｜遠期使用情境：V05／P03 如何處理？</h2>
+<div class="context"><b>問題背景</b><p>既有規劃保留 V05 獨立／跨端使用方向及 P03 相關規劃。Native 審查候選沒有把這些情境列為本輪核心使用模式，但「本輪不討論」不等於「正式取消」。</p></div>
+<dl><dt>既有正式基準</dt><dd>R14 planning 保留的遠期方向及其相關責任。</dd><dt>目前審查候選</dt><dd>聚焦既有 Hosting 上的 Native 工作台。</dd><dt>需要判斷</dt><dd>保留、重新定義、延後，或經明確分析後取消；不得只因本頁沒有呈現就視為消失。</dd><dt>受影響範圍</dt><dd>產品邊界、部署模式、工作接續、跨端能力及既有規劃義務。</dd></dl>
+<p><a href="document.html?file=README-Native-Review.md">閱讀審查範圍及既有差異 →</a></p></section>
+<section class="decision"><span class="status">待人工裁決</span><h2>03｜FR10 與既有下游義務是否改變？</h2>
+<div class="context"><b>問題背景</b><p>Native SRS 將 FR10 標示為不納入本次審查範圍。這是審查副本的範圍裁剪，不是正式需求取消；原始 Check、Task、依賴與固定交付仍需被辨識。</p></div>
+<dl><dt>既有正式基準</dt><dd>正式 SRS 中的 FR10 及其關聯義務。</dd><dt>目前審查候選</dt><dd>Native 副本不承接該需求。</dd><dt>需要判斷</dt><dd>正式保留、重定義、延後或取消，並說明所有受影響義務如何處置。</dd><dt>受影響範圍</dt><dd>正式需求、既有 Check、Task、依賴、固定交付及後續版本規劃。</dd></dl>
+<p><a href="document.html?file=requirements.md">閱讀需求文件 →</a> · <a href="document.html?file=verification.md">閱讀驗證與證據文件 →</a></p></section>
+<section class="decision"><span class="status">尚待設計選擇</span><h2>04｜實際 Hosting、Runtime 與安全配置</h2>
+<div class="context"><b>問題背景</b><p>架構定義了既有 Hosting 必須提供的最低條件，但具體 Hosting、Runtime、私有保存位置、正式認證及可信發布方式仍未全部選定或實證。</p></div>
+<dl><dt>目前候選</dt><dd>使用既有 Hosting 的 Web 能力及後端執行能力；WHW 不自行建立 Web Server／Runtime。</dd><dt>需要判斷</dt><dd>選定可代表目標環境的實際配置，並確認身份、私有資料隔離、部署、回退及移除方式。</dd><dt>受影響範圍</dt><dd>部署、認證、資料保存、發布與正式產品驗證。</dd></dl>
+<p><a href="document.html?file=system-architecture.md">閱讀系統架構文件 →</a> · <a href="document.html?file=verification.md">閱讀驗證與證據文件 →</a></p></section>
+<section class="decision"><span class="status">設計限制，待整體確認</span><h2>05｜外部資源操作與結果保證的邊界</h2>
+<div class="context"><b>問題背景</b><p>Native 端點可以保護自身的計畫與工作紀錄，但外部資源不一定參與同一交易。設計因此不宣稱跨資源全域原子交易或 exactly-once；未知效果必須保留，恢復要建立新工作。</p></div>
+<dl><dt>目前候選</dt><dd>意圖先保存、逐目標結果記錄、失聯後查原身份、核對後再建立新恢復工作。</dd><dt>需要判斷</dt><dd>對預期支援的外部資源類型，這些限制是否可接受？哪些操作在無法確認競爭或效果時必須拒絕？</dd><dt>受影響範圍</dt><dd>操作契約、資源適配、回執、恢復及使用者風險告知。</dd></dl>
+<p><a href="document.html?file=detailed-design.md">閱讀詳細設計文件 →</a> · <a href="models.html">查看執行與恢復模型 →</a></p></section>
+<div class="warning"><b>決策結果記錄方式：</b>每項裁決應記錄選擇、理由、被影響的正式義務、仍缺的證據及需要更新的權威文件。採用、拒絕、要求修訂、延後或待補證均可；未決項目維持原正式基準。</div>
+<footer class="footer"><a href="index.html">返回審查首頁</a> · <a href="traceability.html">查看跨層追溯</a></footer>
+</main></div></body></html>
