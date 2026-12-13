@@ -42,11 +42,23 @@ Native 人工審查版 · 2026-12-13 · 由 SDD v7 範圍裁剪；非正式權�
 
 ### 1.1 領域關係模型（M04）
 
-![M04｜DM 領域關係與 DC 資料權威](model-domain.svg)
+### M04-A｜核心概念如何互相關聯？
 
-*M04｜DM 領域關係與 DC 資料權威。來源：[models-native-review.dot](models-native-review.dot)，Graphviz DOT；候選模型，非已實作事實。*
+先把 WHW 需要理解的事物分成環境與能力、資源與觀測、工作與恢復三組。這些是分析概念，不是資料庫欄位；一個概念可以被多個責任使用，恢復也必須建立新的工作草稿。
 
-記錄框上段＝DM/DC 識別，下段＝語意型別；有向邊＝引用或供應關係，標記 0..n / 1..n / 2..n 為原語意基數（不是 SQL cardinality 定案）；虛線＝恢復建立新草稿。非 UML XMI 模型，不從圖推導未明示的所有權。
+![M04-A｜核心領域概念關係](model-domain-concepts.svg)
+
+*M04-A｜DM01–DM11 的白話關係視圖；箭頭表示概念引用或工作承接，不代表資料表關係已定案。*
+
+### M04-B｜資料由誰保存？哪些不能互相取代？
+
+概念分類和保存責任不是一對一關係。七組資料責任說明誰持有資料、哪些要保留歷史、哪些可按需重新觀測，以及哪些只是工作台引用。
+
+![M04-B｜資料權威與保存關係](model-data-authority.svg)
+
+*M04-B｜DC01–DC07 是資料責任識別，不代表固定七張資料表。*
+
+原始完整概念模型仍保留供追溯：[開啟 M04 原始模型](model-domain.svg) · [Graphviz 原始來源](models-native-review.dot)。
 
 ## 2. 介面契約候選（輸入 → 檢查條件 → 輸出）
 
@@ -256,11 +268,23 @@ ResourceObservation 的整體 COMPLETE/PARTIAL/FAILED 與逐項存在、不可�
 
 ### 6.1 能力成長模型（M07）
 
-![M07｜DEM → OP/AD/TS → RL → EV → CS](model-growth.svg)
+### M07-A｜能力如何從缺口走到可使用？
 
-*M07｜DEM → OP/AD/TS → RL → EV → CS。來源：[models-native-review.dot](models-native-review.dot)，Graphviz DOT；候選模型，非已實作事實。*
+能力成長不是寫完適配程式就直接開放。必須先定義操作契約、建立適用實作、完成獨立驗證，再形成可信發布；端點切換活動版本後，還要依目前環境重新判斷適用性。
 
-候選拒絕保留原活動版本；活動發布與使用端重新驗證分開，不把可信來源或授權視為圖上箭頭自動成立。
+![M07-A｜能力成長生命週期](model-growth-lifecycle.svg)
+
+*M07-A｜DEM／OP／AD／TS／RL／EV 是工程資料識別；CS 在來源文件中的完整名稱尚未定義，因此不自行展開。*
+
+### M07-B｜有能力、有實作、有證據，仍不等於現在可執行
+
+技術適用性至少要分開看環境條件、實作是否存在、證據是否有效，以及目前條件是否仍符合。每次實際操作還要另外核對使用者授權；歷史 PASS、快取或 TTL 都不能取代授權。
+
+![M07-B｜能力適用性與授權判斷](model-growth-applicability.svg)
+
+*M07-B｜證據失效不等於操作失敗；必要條件未知時，應保留未知。*
+
+原始完整能力成長圖仍保留供追溯：[開啟 M07 原始模型](model-growth.svg) · [Graphviz 原始來源](models-native-review.dot)。
 
 ## 7. API 與操作宣告候選
 
