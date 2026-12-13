@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 670" role="img" aria-labelledby="t d">
+<title id="t">M06-B 逐目標效果、工作摘要與核對</title><desc id="d">持久化執行意圖後，各目標分別嘗試並產生 APPLIED、NOT_APPLIED 或 UNKNOWN 事實。工作摘要由所有目標事實及未決責任推導為 COMPLETED、FAILED、PARTIAL 或 UNKNOWN。跨外部資源沒有全域原子交易。歷史回執與目前觀測分開呈現，恢復需建立新審查工作。</desc>
+<style>text{font-family:"Noto Sans CJK TC","Noto Sans",sans-serif;fill:#20384b}.box{fill:#fff;stroke:#7894a9;stroke-width:2}.blue{fill:#eaf2f8;stroke:#6e96b3}.green{fill:#eaf5ef;stroke:#6fa489}.amber{fill:#fff6e2;stroke:#d2b36b}.red{fill:#fff0ef;stroke:#c98b85}.title{font-size:25px;font-weight:750}.label{font-size:18px;font-weight:700}.small{font-size:14px;fill:#52697a}.arrow{stroke:#557d9c;stroke-width:3;fill:none;marker-end:url(#a)}.group{fill:#f5f8fb;stroke:#d6e0e8}</style><defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#557d9c"/></marker></defs>
+<text x="40" y="48" class="title">M06-B｜效果事實與整體結果</text><text x="40" y="78" class="small">每個目標各自留下可核對的事實；總結由明細推導，不另造互相矛盾的成功旗標。</text>
+<rect x="40" y="120" width="220" height="84" rx="12" class="blue"/><text x="150" y="153" text-anchor="middle" class="label">已保存執行意圖</text><text x="150" y="180" text-anchor="middle" class="small">IN_PROGRESS 不等於已完成</text>
+<rect x="335" y="105" width="490" height="255" rx="14" class="group"/><text x="580" y="137" text-anchor="middle" class="label">各目標分別嘗試與保存結果</text>
+<rect x="370" y="165" width="125" height="72" rx="9" class="green"/><text x="432" y="194" text-anchor="middle" class="label">目標 A</text><text x="432" y="217" text-anchor="middle" class="small">APPLIED</text>
+<rect x="520" y="165" width="125" height="72" rx="9" class="amber"/><text x="582" y="194" text-anchor="middle" class="label">目標 B</text><text x="582" y="217" text-anchor="middle" class="small">NOT_APPLIED</text>
+<rect x="670" y="165" width="125" height="72" rx="9" class="red"/><text x="732" y="194" text-anchor="middle" class="label">目標 C</text><text x="732" y="217" text-anchor="middle" class="small">UNKNOWN</text>
+<text x="580" y="285" text-anchor="middle" class="small">證據來源、已知非預期效果、未決責任分別保存</text><text x="580" y="312" text-anchor="middle" class="small">逾時或錯誤本身不足以證明 NOT_APPLIED</text>
+<path d="M260 162 H325" class="arrow"/><path d="M825 232 H895" class="arrow"/>
+<rect x="900" y="135" width="255" height="220" rx="12" class="blue"/><text x="1027" y="170" text-anchor="middle" class="label">由明細推導摘要</text>
+<rect x="925" y="190" width="205" height="32" rx="6" class="green"/><text x="1027" y="212" text-anchor="middle" class="small">COMPLETED｜全數確認</text>
+<rect x="925" y="232" width="205" height="32" rx="6" class="amber"/><text x="1027" y="254" text-anchor="middle" class="small">FAILED｜全數未發生且無未決</text>
+<rect x="925" y="274" width="205" height="32" rx="6" class="amber"/><text x="1027" y="296" text-anchor="middle" class="small">PARTIAL｜部分完成或未決</text>
+<rect x="925" y="316" width="205" height="25" rx="6" class="red"/><text x="1027" y="334" text-anchor="middle" class="small">UNKNOWN｜仍有未決效果</text>
+<rect x="55" y="430" width="330" height="110" rx="12" class="box"/><text x="220" y="465" text-anchor="middle" class="label">歷史工作回執</text><text x="220" y="493" text-anchor="middle" class="small">這次工作實際記錄了什麼？</text><text x="220" y="516" text-anchor="middle" class="small">保留逐目標事實與來源</text>
+<rect x="435" y="430" width="330" height="110" rx="12" class="box"/><text x="600" y="465" text-anchor="middle" class="label">目前資源觀測</text><text x="600" y="493" text-anchor="middle" class="small">現在讀到的資源是什麼？</text><text x="600" y="516" text-anchor="middle" class="small">不同時間面向，不冒認歷史執行者</text>
+<rect x="815" y="430" width="340" height="110" rx="12" class="amber"/><text x="985" y="465" text-anchor="middle" class="label">需要補救時</text><text x="985" y="493" text-anchor="middle" class="small">建立新 RecoveryDraft</text><text x="985" y="516" text-anchor="middle" class="small">重新審查，取得新工作身份</text>
+<path d="M1027 355 V395 H220 V425" class="arrow"/><path d="M385 485 H430" class="arrow"/><path d="M765 485 H810" class="arrow"/>
+<text x="40" y="592" class="small">限制：端點交易不涵蓋外部資源；不得宣稱跨資源全域原子交易或 exactly-once。</text><text x="40" y="620" class="small">恢復不覆寫歷史；目前內容吻合也不足以證明過去由這次工作寫入。</text>
+</svg>
