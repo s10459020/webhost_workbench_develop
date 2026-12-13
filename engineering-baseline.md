@@ -64,7 +64,7 @@ SDD-FE 以 [WCAG 2.2](https://www.w3.org/TR/WCAG22/) AA 作為設計目標候選
 - GitHub `s10459020/webhost_workbench_develop` 保存程式碼、固定工程交付、測試及證據；`main` 仍是 SHV 時期快照，不是現行 WHW 架構或發布來源。
 - `handoff/*` 只對應各自固定交付；`research/*` 保存研究資產；`gh-pages` 保存獨立審查網站靜態輸出，不是產品整合或發布分支。
 - 2026-12-13 讀回 Repository 共 18 個分支、0 個 Pull Request；仍無正式產品整合分支或核定產品發布分支。
-- `gh-pages` 最新讀回 HEAD 為 `cc942217c6ab026f41ddb96241841b7969f9f1a5`（2026-12-13 04:32:07 UTC）。五份核心文件與 Library 內容一致（僅有尾端換行差異），12 個 SVG 與 `models.dot` 亦與 Library 一致。
+- `gh-pages` 本輪網站驗收的起始 HEAD 為 `cc942217c6ab026f41ddb96241841b7969f9f1a5`（2026-12-13 04:32:07 UTC）。五份核心文件與 Library 內容一致（僅有尾端換行差異），12 個 SVG 與 `models.dot` 亦與 Library 一致。
 - `gh-pages` 有 `.nojekyll`，未找到 `CNAME` 或 Repository 內的 Pages workflow；但 GitHub Pages 可透過 Repository 設定指定分支來源，因此這些檔案狀態不足以判定 Pages 已啟用或未啟用。實際 Pages 設定、部署狀態及可訪問網址尚未確認。
 - R13 RC4 產品方向有效，但目前仍在架構工程及人工大審查準備；正式產品實作與 C02 啟動暫停。
 
