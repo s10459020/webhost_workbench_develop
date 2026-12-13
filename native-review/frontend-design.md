@@ -97,9 +97,13 @@ Shell 不增加獨立管理中心或另一個全域工作資料庫。Work Locato
 
 ### 3.4 M09｜工作台元件與資訊組成
 
-![M09｜Workbench Shell 與主要情境元件](model-workbench.svg)
+M09｜工作台由共用標頭、四個主要入口、內容區、工作定位與狀態訊息組成。四個入口依工作情境分組，不要求使用者依固定順序操作。
 
-M09 來源為 `models.dot` 中的 Graphviz DOT 模型。箭頭表示資料或控制關係，不表示固定頁面順序或授權。
+![M09｜工作台外殼與四個主要入口](model-workbench-shell.svg)
+
+*M09｜Work Locator 只呈現本地已保存的工作引用及各引用最新可得的查詢狀態，不是端點完整工作總表。*
+
+原始元件關係圖仍保留供追溯：[開啟 M09 原始模型](model-workbench.svg)。
 
 ## 4. 前端狀態模型與資料契約
 
@@ -201,9 +205,27 @@ DC07 的工作引用是多筆獨立記錄，不是單一可覆寫的整體快照
 
 ### 4.6 M10｜前端狀態所有權與轉移
 
-![M10｜View、Query、Draft、Submission 及 WorkLookup 狀態邊界](model-frontend-state.svg)
+M10 原始狀態圖資訊量較高，以下拆成三個閱讀視角。三張圖分別回答畫面查詢、草稿審查，以及提交後工作查詢的問題。
 
-M10 刻意分開前端 UNCONFIRMED 與端點 UNRESOLVED，亦分開草稿生命週期與工作效果生命週期。
+#### M10-A｜畫面與查詢狀態
+
+每個非同步回應都要綁定目前端點、作用範圍、畫面世代及查詢代次。即使使用者從 A 切到 B 再切回 A，也不能沿用第一次 A 的舊回應。
+
+![M10-A｜畫面與查詢狀態](model-frontend-view-query.svg)
+
+#### M10-B｜草稿與審查狀態
+
+草稿內容一旦改變，舊 ReviewedPlan 就不再適用；端點或登入上下文改變時，舊遠端投影也必須失效。這些狀態分別處理，不可用一個版本號混在一起。
+
+![M10-B｜草稿與審查狀態](model-frontend-draft-review.svg)
+
+#### M10-C｜提交與工作查詢狀態
+
+提交前先保存端點簽發的 PendingWorkRef 並讀回核對。若回應遺失，前端只標示尚未確認，再以同一 intentId 查詢原工作；必要補救則建立新的恢復工作。
+
+![M10-C｜提交與工作查詢狀態](model-frontend-submit-lookup.svg)
+
+原始完整狀態圖仍保留供追溯：[開啟 M10 原始模型](model-frontend-state.svg)。
 
 ### 4.7 DC07 記錄保存與並行寫入
 
