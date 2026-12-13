@@ -998,3 +998,83 @@
 <td>不得自訂最低版本</td>
 </tr>
 <tr>
+<td>視覺設計系統</td>
+<td>未定</td>
+<td>本文件線框不指定品牌色/字體/最終尺寸</td>
+</tr>
+<tr>
+<td>WCAG 2.2 AA</td>
+<td>設計目標候選</td>
+<td>未經整體核可與測試，不宣稱符合</td>
+</tr>
+<tr>
+<td>實際窄版/觸控操作</td>
+<td>尚未瀏覽器實測</td>
+<td>靜態線框不等於可用性驗證</td>
+</tr>
+<tr>
+<td>Modal/dialog 使用</td>
+<td>優先頁內確認</td>
+<td>不為了視覺而預設 modal</td>
+</tr>
+</tbody>
+</table>
+<h2 id="12-標準與方法來源">12. 標準與方法來源</h2>
+<ul>
+<li>WCAG 2.2：本設計的可及性目標候選，尤其鍵盤、焦點、reflow、目標尺寸、對比及狀態訊息。</li>
+<li><a href="https://www.w3.org/WAI/ARIA/apg/" rel="noopener noreferrer" target="_blank">WAI-ARIA Authoring Practices Guide</a>：用於必要複合元件的語意與鍵盤互動；優先原生 HTML，不因 ARIA 可用就自造 widget。</li>
+<li><a href="https://html.spec.whatwg.org/multipage/interaction.html" rel="noopener noreferrer" target="_blank">WHATWG HTML Living Standard</a>：原生導覽、表單、焦點與互動基礎。</li>
+<li><a href="https://www.w3.org/TR/IndexedDB/" rel="noopener noreferrer" target="_blank">Indexed Database API 3.0</a>：記錄級 readwrite transaction 與重疊 transaction scope 的排程語意；本設計仍以 recordRevision compare-and-set 防止過期寫入。</li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria" rel="noopener noreferrer" target="_blank">MDN Storage quotas and eviction criteria</a>：瀏覽器儲存預設可能屬 best-effort，可能被逐出或由使用者清除；不得將 IndexedDB 宣稱為永久保存。</li>
+<li>本文件不聲稱完整 WCAG 符合性或正式 UI 測試通過；規範引用只定義設計方向及後續驗證項目。</li>
+</ul>
+<h2 id="13-變更與追溯">13. 變更與追溯</h2>
+<p>任何前端設計變更至少檢查：SRS FR09/相關 FR、SDD IC/DC/狀態語意、SAD AC01/部署與安全邊界、V&amp;V CK34/CK35、<code>frontend-contracts.schema.json</code>、M09–M12。若只改布局不改資料權威，可局部更新本文件模型；若改變草稿/提交/恢復語意，必須同步更新 SDD §5/§8/§9、端點契約及驗證規格。不得以改圖或改文案改變既有 Check 義務。</p>
+<h2 id="14-靜態規格驗證原件">14. 靜態規格驗證原件</h2>
+<ul>
+<li><code>frontend-contracts.schema.json</code>：前端內部狀態及投影契約。</li>
+<li><code>frontend-model-map.json</code>：M09–M12 與元件/契約/測試案例的模型索引。</li>
+<li><code>validate-frontend.py</code>：JSON Schema、正負樣本、端點/epoch/查詢/revision 綁定、圖形引用、SVG XML、FE-T01–12 與原測試案例保留的靜態檢查。</li>
+<li><code>frontend-validation.json</code>：實際執行結果。</li>
+</ul>
+<p>本輪 P1 修訂後的靜態檢查結果以 <code>frontend-validation.json</code> 為準；檢查只證明文件/schema/模型及契約模型一致。這不包含瀏覽器執行、DOM/鍵盤/螢幕閱讀器、實際 local persistence、真 HTTP 或產品效果；FE-T01–12 仍 NOT_RUN，依原 CK34/CK35 執行。</p>
+<h2 id="15-前後端契約收斂sdd-fe-12-candidate優先於較早候選敘述">15. 前後端契約收斂（SDD-FE 1.2-candidate；優先於較早候選敘述）</h2>
+<p>本節是較新的跨層收斂內容。若本文件前面較早的候選文字與本節不同，依本節為準；本節不新增 FE-C、FE-T 或正式 Check。</p>
+<h3 id="151-本地來源與內容生命週期">15.1 本地來源與內容生命週期</h3>
+<ul>
+<li>LocalSourceRef 僅由使用者明確檔案選取建立；不掃描未選檔案。保存來源中繼資料與實際 bytes 的 length/SHA-256，不保存長期 bytes。SELECTED 必須有可用 SHA-256；無法讀取則標 UNREADABLE，不得 stage。</li>
+<li>本地 digest 只供 read-only 比較；不是 endpoint evidence。IC03 可比較兩份遠端 observation，或一份遠端 observation 加 LocalContentDescriptor。只有使用者確認差異並將來源映射至 targetRef、納入 Draft 後，才傳輸該檔案 bytes。</li>
+<li>stage 前先將 StageRequestRef（stageRequestId、sourceRef、targetRef、expectedLength、expectedSha256、mediaType、clientState）保存至 DC07。IC03 使用 multipart PUT 傳原始 bytes。端點重算 hash/length，成功後回傳 StagedContentRef；同 ID 同內容冪等，不同內容衝突。StageRequestRef 在成功後轉為 StagedContentBinding。</li>
+<li>ReviewRequest/ReviewedPlan 必須綁定與 Comparison/target 相符的 StagedContentRef。未 staging 的本地檔案重新載入後須重新選取並核對；已 staging 的 bytes 由端點私有保存，DC07 只保留引用。</li>
+</ul>
+<h3 id="152-preview-惰性呈現">15.2 Preview 惰性呈現</h3>
+<p>本地與遠端內容一律視為不可信。文字只用 <code>textContent</code>／text node 呈現；不使用 <code>innerHTML</code> 或 Markdown／HTML renderer。僅經 allowlist 與 bytes signature 核對的 PNG/JPEG/GIF/WebP 可用 <code>&lt;img&gt;</code> 呈現並在離開視圖時 revoke object URL。SVG/HTML/JavaScript/XML/PDF/Office/audio/video/未知內容只顯示中繼資料或安全下載，不在 Workbench 同源執行；禁止 iframe/object/embed、文件導覽及 active preview。Workbench CSP 至少禁止 object/frame，並只為核准 raster image 預覽允許 blob image source；script policy 不得信任使用者內容。未來若要主動網頁預覽，必須另有隔離來源網站（origin）、sandbox、CSP、憑證隔離及網路政策並重新審查。</p>
+<h3 id="153-review-issued-intent-identity">15.3 Review-issued intent identity</h3>
+<p>ReviewedPlan 必含 IC04 端點預留的 intentId。AC01 不自行產生或替換；PendingWorkRef 在 送出前保存此值。保存失敗不呼叫 IC05。逾時／重新載入只查同一 intentId，不自動重送。相同 plan revision 的 intent 唯一性由端點保障。</p>
+<h3 id="154-auth-context-generation">15.4 Auth context generation</h3>
+<p>ViewToken 與 ReviewedBinding 必須綁定 IC01 回傳的 authContextGeneration。端點有效身份主體／授權上下文改變時輪替 generation；AC01 即時推進 viewEpoch、清除或標示為過期的授權敏感 Remote Projection 及 ReviewedBinding，重新取得 IC01。PendingWorkRef 保留原身份，查詢由端點依目前登入主體重新授權。DC07 不保存 credential/session secret/身份主體 token。</p>
+<h3 id="155-既有-fe-測試案例對應">15.5 既有 FE 測試案例對應</h3>
+<p>不新增 FE-C、FE-T 或 Check ID。P0 反例併入 FE-T01/02（auth generation）、FE-T06/07（review-issued intentId 與唯一性）、FE-T12（本地來源、staging、hash mismatch、Preview 主動內容）；全部維持 NOT_RUN，依 CK34/CK35 真實瀏覽器及獨立 oracle 驗證。</p>
+<h3 id="156-work-locator-範圍p1-01">15.6 Work Locator 範圍（P1-01）</h3>
+<p>Work Locator 的計數域是目前 DC07 中已成功保存的 PendingWorkRef 記錄。顯示文字應明確稱為「本工作區已保存的工作引用」，不得標示為「端點待處理總數」「全域未決工作數」或推測未被保存的工作。每筆引用的狀態只取自其最新可得 IC06 結果及本地 lookup 狀態；未查詢、查詢失敗、authContextGeneration 改變或引用缺失時顯示待查/未知。計數與狀態投影不建立新的工作清冊 API，也不推斷不存在的工作。</p>
+<h3 id="157-api-client-安全傳輸p1-02">15.7 API Client 安全傳輸（P1-02）</h3>
+<p>本節規定 Native 工作台如何安全地呼叫同一部署中的 API；它不選定實際認證產品。</p>
+<ul>
+<li>Native API Client 只呼叫目前 Workbench 的同源 API。<code>apiBasePath</code> 必須由可信 Native bootstrap/configuration 供應，包含實際安裝子路徑；不得硬編碼網站根目錄或固定 <code>/api</code>，不得接受使用者輸入的任意 URL。每個解析後的 API URL 均須驗證 來源網站（origin） 與設定的 API path containment。</li>
+<li>Native fetch 使用 <code>credentials: same-origin</code>；不得以 <code>include</code> 將 cookie 傳往其他來源網站。API request 使用 <code>redirect: error</code>，不跟隨跨來源網站重新導向；不把 cookie、Authorization 或 CSRF token 放入 URL、查詢、referrer 或一般持久化資料。</li>
+<li>若實際採 cookie 認證，所有會改變狀態的請求（非 GET/HEAD/OPTIONS）須由可信同源機制取得 session-bound CSRF token，並依端點配置放入指定 header；token 不保存於 DC07/localStorage、不經 URL 傳送。缺 token 或 token 取得失敗時拒絕送出，不降級為無 CSRF 請求。非 cookie 認證是否仍需其他 CSRF 控制依正式認證設計裁決。</li>
+<li>Native 同源路徑不依賴 CORS。HTTPS、可信登入身份與 scope 仍須分別驗證；CORS 不是授權機制。此處只定義前端使用邊界，不預先核定認證產品或 token 格式。</li>
+</ul>
+<h3 id="158-native-單一端點範圍p1-03">15.8 Native 單一端點範圍（P1-03）</h3>
+<p>Native 工作台固定綁定目前部署端點。使用者可查看 instance／作用範圍，僅在同一端點明確供應且授權的 scope 內切換。部署目標不由使用者切換。FE-T01 驗證 scope／身份上下文改變時舊畫面資料失效；既有 CK34／FE-T01 的上下文失效測試責任保留。</p>
+<h3 id="159-dc07-多工作記錄與保存p1-04">15.9 DC07 多工作記錄與保存（P1-04）</h3>
+<p>本節確保多筆工作引用可以各自保存與更新，避免一筆舊快照覆蓋其他工作或遺失未決工作。</p>
+<ul>
+<li><code>DraftView</code> 以 <code>draftRef</code>、<code>PendingWorkRef</code> 以 <code>(instance, scope, intentId)</code> 作穩定記錄 key；每筆記錄具有獨立 <code>recordRevision</code>。<code>recordRevision</code> 是持久化競爭控制版本，不取代 DraftView 的語意 <code>revision</code> 或 ReviewedPlan revision。</li>
+<li>更新在單一原子 readwrite transaction 內執行 compare-and-set：讀取目前記錄、核對預期 <code>recordRevision</code>，成功後寫入下一版。相同 key 的過期更新回報衝突；不同 key 的寫入不得互相覆蓋。不可採整體 WorkspaceSnapshot last-write-wins。</li>
+<li><code>WorkspaceSnapshot</code> 僅為讀取/匯出聚合，不是持久化寫入單位。V01 首選候選為 IndexedDB；<code>localStorage</code> 不作工作引用/草稿權威庫。具體 IndexedDB schema 與瀏覽器支援矩陣待正式實作/審查。</li>
+<li>IC05 前須確認交易完成，並讀回核對 endpoint／scope／intentId／planId／planRevision。任何交易失敗、配額不足、不可用、版本衝突或讀回不符，均不得送出。IndexedDB 預設資料可能被瀏覽器逐出或由使用者清除；不宣稱永久保存，若引用遺失須明示未知，不推定工作未發生。</li>
+</ul>
+<h3 id="1510-p1-既有-fe-測試映射">15.10 P1 既有 FE 測試映射</h3>
+<p>不新增 FE-C、FE-T 或 Check ID：P1-01 併入 FE-T08；P1-02 併入 FE-T02；P1-03 併入 FE-T01；P1-04 併入 FE-T06/07。全部仍屬 CK34/CK35 的既有設計級案例，產品測試狀態維持 NOT_RUN。</p>
+</article><footer class="footer"><a href="review-path.html">回到完整閱讀路徑</a> · <a href="effective-candidate.html">查看跨文件有效候選</a> · <a href="index.html">審查首頁</a></footer></main></div></body></html>
