@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+<title id="title">M09 工作台外殼與四個主要入口</title><desc id="desc">展示工作台共用標頭、環境能力資源工作四個入口、主要內容區、工作定位區與狀態訊息區。</desc>
+<style>
+text{font-family:"Noto Sans CJK TC","Noto Sans",sans-serif;fill:#20384b}
+.title{font-size:27px;font-weight:750} .subtitle{font-size:15px;fill:#52697a}
+.label{font-size:18px;font-weight:750} .body{font-size:15px} .small{font-size:13px;fill:#52697a}
+.lane{fill:#f5f8fb;stroke:#d6e0e8;stroke-width:1.5} .box{fill:#fff;stroke:#7894a9;stroke-width:2}
+.blue{fill:#eaf2f8;stroke:#6e96b3;stroke-width:2} .green{fill:#eaf5ef;stroke:#6fa489;stroke-width:2}
+.amber{fill:#fff6e2;stroke:#d2b36b;stroke-width:2} .red{fill:#fff0ef;stroke:#c98b85;stroke-width:2}
+.arrow{stroke:#557d9c;stroke-width:2.6;fill:none;marker-end:url(#arrow)}
+.dash{stroke-dasharray:7 6} .chip{fill:#edf2f6;stroke:#d6e0e8} .white{fill:#fff}
+</style>
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#557d9c"/></marker></defs>
+<text x="40" y="48" class="title">M09｜使用者實際看到的工作台由哪些部分組成？</text>
+<text x="40" y="78" class="subtitle">四個主要入口不是固定操作順序；使用者可從正在處理的工作直接進入。</text>
+<rect x="45" y="120" width="1110" height="500" rx="16" class="lane"/>
+<rect x="75" y="150" width="1050" height="75" rx="10" class="blue"/>
+<text x="105" y="181" class="label">產品識別</text><text x="105" y="205" class="small">目前 Native 部署／端點 instance／scope／連線與觀測狀態</text>
+<rect x="75" y="250" width="215" height="320" rx="10" class="box"/>
+<text x="182" y="285" text-anchor="middle" class="label">主要工作入口</text>
+<rect x="100" y="310" width="165" height="45" rx="8" class="blue"/><text x="182" y="338" text-anchor="middle" class="body">環境</text>
+<rect x="100" y="370" width="165" height="45" rx="8" class="blue"/><text x="182" y="398" text-anchor="middle" class="body">能力</text>
+<rect x="100" y="430" width="165" height="45" rx="8" class="blue"/><text x="182" y="458" text-anchor="middle" class="body">資源</text>
+<rect x="100" y="490" width="165" height="45" rx="8" class="green"/><text x="182" y="518" text-anchor="middle" class="body">工作</text>
+<rect x="315" y="250" width="550" height="320" rx="10" class="white" stroke="#7894a9" stroke-width="2"/>
+<text x="590" y="285" text-anchor="middle" class="label">主要工作內容</text>
+<rect x="350" y="310" width="480" height="80" rx="8" class="box"/><text x="590" y="344" text-anchor="middle" class="label">觀測、比較與草稿準備</text><text x="590" y="370" text-anchor="middle" class="small">依目前入口顯示內容，不把不同權威混在同一畫面</text>
+<rect x="350" y="410" width="480" height="125" rx="8" class="amber"/><text x="590" y="444" text-anchor="middle" class="label">依工作階段顯示的細節與操作</text><text x="590" y="473" text-anchor="middle" class="small">來源、目標、限制、審查結果、逐目標回執</text><text x="590" y="500" text-anchor="middle" class="small">只有有效條件下才提供下一步操作</text>
+<rect x="890" y="250" width="235" height="145" rx="10" class="amber"/><text x="1007" y="284" text-anchor="middle" class="label">工作定位</text><text x="1007" y="312" text-anchor="middle" class="small">已保存工作引用</text><text x="1007" y="336" text-anchor="middle" class="small">各引用最新可得查詢狀態</text><text x="1007" y="365" text-anchor="middle" class="small">不是端點工作總表</text>
+<rect x="890" y="420" width="235" height="150" rx="10" class="blue"/><text x="1007" y="454" text-anchor="middle" class="label">狀態訊息</text><text x="1007" y="482" text-anchor="middle" class="small">載入／已更新／部分</text><text x="1007" y="506" text-anchor="middle" class="small">未知／拒絕／錯誤</text><text x="1007" y="540" text-anchor="middle" class="small">文字＋語意標籤</text>
+<path d="M290 415 H310 M865 320 H885 M865 485 H885" class="arrow"/>
+<text x="45" y="660" class="small">Work Locator 只列 DC07 已保存引用及其查詢結果；不推算端點或所有裝置的未決工作總數。</text>
+</svg>
