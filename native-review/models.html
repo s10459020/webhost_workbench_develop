@@ -1,4 +1,90 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Native 視覺模型 M01–M12｜WHW</title><link rel="stylesheet" href="../site.css"></head><body><header class="top"><a href="index.html">WHW｜Native 審查</a><small>Native 候選模型 M01–M12</small></header><div class="layout"><aside><nav class="side-nav" aria-label="Native 審查導覽"><div class="nav-group"><b>審查導覽</b><a href="index.html">審查首頁</a><a href="document.html?file=README-Native-Review.md">審查範圍與決策</a><a href="models.html">視覺模型 M01–M12</a><a href="../index.html">返回 WHW 主審查網站</a></div><div class="nav-group"><b>五份審查文件</b><a href="document.html?file=requirements.md">1｜需求規格（SRS）</a><a href="document.html?file=system-architecture.md">2｜系統架構（SAD）</a><a href="document.html?file=detailed-design.md">3｜詳細設計（SDD）</a><a href="document.html?file=frontend-design.md">4｜前端詳細設計（SDD-FE）</a><a href="document.html?file=verification.md">5｜驗證與確認（V&V）</a></div></nav></aside><main><div class="banner">圖形用於協助理解 Native-only 候選設計。模型不是已實作畫面、部署事實或獨立核可依據；具體責任與限制以對應文件原件為準。</div><h1>Native 視覺模型 M01–M12</h1><p>十二張模型依照五份文件的引用關係排列。選擇對應文件可閱讀完整說明。</p><div id="models"></div><p><a href="models-native-review.dot" download>下載 Graphviz DOT 原始模型</a></p></main></div><script>
-const models=[["model-context.svg","M01","系統範圍、三項核心責任與外部角色","requirements.md"],["model-architecture.svg","M02","邏輯元件及主要資訊依賴","system-architecture.md"],["model-deployment-native-review.svg","M03","Native 部署、信任邊界與既有 Hosting 責任","system-architecture.md"],["model-domain.svg","M04","領域關係與資料權威","detailed-design.md"],["model-plan-state.svg","M05","計畫 revision 狀態機","detailed-design.md"],["model-execution.svg","M06","審查、原子意圖、效果及核對的活動流程","detailed-design.md"],["model-growth.svg","M07","能力成長與可信發布流程","detailed-design.md"],["model-wireframe.svg","M08","來源、目標、選取與工作摘要的線框候選","detailed-design.md"],["model-workbench.svg","M09","Workbench Shell 與主要情境元件","frontend-design.md"],["model-frontend-state.svg","M10","View、Query、Draft、Submission 及 WorkLookup 狀態邊界","frontend-design.md"],["model-submit-reconcile.svg","M11","提交前保存定位、端點效果、失聯後原身份查詢","frontend-design.md"],["model-responsive-wireframe.svg","M12","桌面並列來源／目標與窄畫面堆疊式工作台","frontend-design.md"]];
-document.getElementById("models").innerHTML=models.map(x=>'<section class="model-wrap"><h2>'+x[1]+'｜'+x[2]+'</h2><a href="'+x[0]+'" target="_blank" rel="noopener"><img src="'+x[0]+'" alt="'+x[1]+' '+x[2]+'" loading="lazy" decoding="async"></a><p class="muted">對應文件：<a href="document.html?file='+encodeURIComponent(x[3])+'">'+x[3]+'</a>　<a href="'+x[0]+'" download>下載 SVG</a></p></section>').join("");
-</script></body></html>
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WHW｜視覺模型與驗證圖</title>
+<link rel="stylesheet" href="../site.css">
+<style>
+.model-intro{background:#edf4f8;border:1px solid #d5e2ec;border-radius:12px;padding:16px 18px;margin:18px 0 24px;color:#29475e}
+.model-group{margin:30px 0}
+.model-group>h2{border-bottom:2px solid #dbe5ec;padding-bottom:10px}
+.model-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:16px}
+.model-card{min-width:0;border:1px solid var(--line);border-radius:12px;background:#fff;padding:15px;box-shadow:0 2px 9px #20384b0b}
+.model-card h3{margin:0 0 8px;font-size:17px;color:#24445f}
+.model-card p{font-size:14px;color:var(--muted);line-height:1.65}
+.model-card figure{margin:12px 0 8px;border:1px solid #e1e8ee;border-radius:9px;background:#f8fafc;overflow:auto}
+.model-card img{display:block;width:100%;height:auto;max-height:650px;object-fit:contain}
+.model-links{display:flex;gap:14px;flex-wrap:wrap;font-size:13px}
+.model-tag{display:inline-block;border-radius:999px;background:#edf2f6;color:#456176;padding:3px 8px;font-size:11px;font-weight:750}
+.model-tag.cross{background:#eaf4ef;color:#286348}
+.model-note{font-size:13px;color:#637584}
+@media(max-width:700px){.model-card{padding:11px}.model-card img{max-height:420px}}
+</style>
+</head>
+<body>
+<header class="top"><a href="index.html">WHW｜Native 人工審查</a><small>工程模型・跨層驗證視圖</small></header>
+<div class="layout">
+<aside>
+<nav class="side-nav" aria-label="Native 審查導覽">
+<div class="nav-group"><b>審查導覽</b>
+<a href="index.html">審查首頁</a>
+<a href="workflow-review.html">端到端工作示範</a>
+<a href="document.html?file=README-Native-Review.md">審查範圍與決策</a>
+<a href="models.html" aria-current="page">視覺模型與驗證圖</a>
+<a href="../index.html">返回 WHW 主審查網站</a></div>
+<div class="nav-group"><b>五個工程審查領域</b>
+<a href="document.html?file=requirements.md">產品與需求（SRS）</a>
+<a href="document.html?file=system-architecture.md">系統架構（SAD）</a>
+<a href="document.html?file=detailed-design.md">詳細設計（SDD）</a>
+<a href="document.html?file=frontend-design.md">前端與互動（SDD-FE）</a>
+<a href="document.html?file=verification.md">驗證與證據（V&amp;V）</a></div>
+</nav>
+</aside>
+<main>
+<div class="banner">以下圖形是 Native 審查候選的閱讀模型，不是已實作畫面、部署事實或獨立核可依據。每張圖只回答一個主要問題；完整契約、條件及限制仍以對應審查文件為準。</div>
+<h1>視覺模型與驗證圖</h1>
+<p>保留 M01–M12 原始模型識別，針對端到端審查最難理解的 M06、M11 拆成較小視圖，並新增 V&amp;V 的跨層追溯及證據視圖。拆分圖是同一模型的閱讀切面，不代表新增產品元件或功能。</p>
+<div class="model-intro">
+<b>先看這四張：</b> M06-A 說明審查到執行權的形成；M06-B 說明逐目標結果如何形成工作摘要；M11-A 說明為何提交前必須保存工作身份；M11-B 說明失聯後如何查詢原工作。V01、V02 則說明設計責任如何連到驗收，以及證據能支持到什麼程度。
+</div>
+<div id="models"></div>
+<p class="model-note">模型原始檔可單獨開啟或下載；Graphviz 原始集合保留在審查副本中。</p>
+<p><a href="models-native-review.dot" download>下載原始 Graphviz DOT 模型集合</a></p>
+<footer class="footer"><a href="index.html">返回 Native 審查首頁</a> · <a href="workflow-review.html">閱讀端到端工作示範</a></footer>
+</main>
+</div>
+<script>
+const groups=[
+{title:"產品與系統整體視圖",items:[
+["M01","系統範圍與核心責任","model-context.svg","requirements.md","WHW 的範圍、三項核心責任與外部角色。"],
+["M02","邏輯元件及主要資訊依賴","model-architecture.svg","system-architecture.md","顯示工作台、能力、資源、工作與 Native 端點之間的責任關係。"],
+["M03","Native 部署、信任邊界與 Hosting 責任","model-deployment-native-review.svg","system-architecture.md","區分公開入口、私有保存區、既有 Hosting 與目標資源。"]
+]},
+{title:"資料、計畫與執行",items:[
+["M04","領域關係與資料權威","model-domain.svg","detailed-design.md","理解主要領域概念及資料責任間的關係。"],
+["M05","計畫 revision 狀態","model-plan-state.svg","detailed-design.md","說明草稿、已審查、已提交及過期／撤銷的邊界。"],
+["M06","完整執行活動原始總圖","model-execution.svg","detailed-design.md","保留原始整體流程，作為兩張拆分圖的總覽參照。"],
+["M06-A","審查、提交與執行權建立","model-execution-review-submit.svg","detailed-design.md","把 ReviewedPlan、PendingWorkRef、原子提交與效果前置條件分開說明。"],
+["M06-B","逐目標效果、工作摘要與核對","model-execution-effects-reconcile.svg","detailed-design.md","區分 APPLIED／NOT_APPLIED／UNKNOWN，以及整體摘要、歷史回執與目前觀測。"],
+["M07","能力成長與可信發布","model-growth.svg","detailed-design.md","呈現能力缺口、契約、適配、獨立驗證、發布及回退的關係。"],
+["M08","來源、目標與工作摘要線框","model-wireframe.svg","detailed-design.md","呈現主要工作資訊的候選布局，不代表最終 UI。"]
+]},
+{title:"前端工作台與互動",items:[
+["M09","Workbench Shell 與情境元件","model-workbench.svg","frontend-design.md","從使用者可見入口理解元件責任及前端不持有的權威。"],
+["M10","前端狀態所有權與轉移","model-frontend-state.svg","frontend-design.md","原始完整狀態模型保留；其資訊密度較高，後續可依審查需要再拆分。"],
+["M11","提交與恢復互動原始總圖","model-submit-reconcile.svg","frontend-design.md","保留完整互動序列，搭配兩張拆分圖閱讀。"],
+["M11-A","提交前保存端點簽發身份","model-submit-identity.svg","frontend-design.md","解釋 intentId、回應綁定、PendingWorkRef 與 IC05 的先後關係。"],
+["M11-B","失聯後查詢原身份與恢復","model-submit-recovery.svg","frontend-design.md","解釋 UNCONFIRMED、IC06、UNRESOLVED 及新恢復工作的邊界。"],
+["M12","Wide／Narrow 工作台線框","model-responsive-wireframe.svg","frontend-design.md","對照桌面與窄螢幕工作台的候選配置。"]
+]},
+{title:"驗證與證據（跨層視圖）",cross:true,items:[
+["V01","需求—設計—既有驗收追溯矩陣","model-vv-traceability.svg","verification.md","以 FR01–FR12 顯示需求對應設計與既有 Check；定位不代表通過。"],
+["V02","驗證層級、獨立證據與結果狀態","model-vv-evidence.svg","verification.md","區分設計核對、隔離試驗、正式產品驗證及 PASS／FAIL／NOT_RUN／BLOCKED／UNKNOWN。"]
+]}
+];
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+document.getElementById("models").innerHTML=groups.map(g=>'<section class="model-group"><h2>'+esc(g.title)+(g.cross?' <span class="model-tag cross">跨層責任・非第五個設計層</span>':'')+'</h2><div class="model-grid">'+g.items.map(x=>'<article class="model-card"><h3>'+esc(x[0])+'｜'+esc(x[1])+'</h3><p>'+esc(x[4])+'</p><figure><a href="'+esc(x[2])+'" target="_blank" rel="noopener noreferrer"><img src="'+esc(x[2])+'" alt="'+esc(x[0]+' '+x[1])+'" loading="lazy" decoding="async"></a></figure><div class="model-links"><a href="document.html?file='+encodeURIComponent(x[3])+'">對應審查文件 →</a><a href="'+esc(x[2])+'" download>下載 SVG</a></div></article>').join("")+'</div></section>').join("");
+</script>
+</body>
+</html>
