@@ -28,7 +28,7 @@
 <div class="nav-group"><b>審查導覽</b>
 <a href="index.html">審查首頁</a><a href="workflow-review.html">端到端工作示範</a>
 <a href="domain.html?area=product">五個工程領域</a><a href="traceability.html">跨層追溯</a>
-<a href="decisions.html">待裁決事項</a><a href="sources.html">來源與版本</a><a href="sources.html">來源與版本</a>
+<a href="decisions.html">待裁決事項</a><a href="sources.html">來源與版本</a>
 <a href="models.html" aria-current="page">視覺模型與驗證圖</a></div>
 <div class="nav-group"><b>五個工程領域</b>
 <a href="document.html?file=requirements.md">產品與需求（SRS）</a>
@@ -87,6 +87,6 @@ const groups=[
 ]}
 ];
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function anchor(name){return "model-"+name.replace(/\.svg$/,"");}
+function anchor(name){return name.replace(/\.svg$/,"");}
 document.getElementById("models").innerHTML=groups.map(g=>'<section class="model-group" id="'+(g.cross?'vv-models':'')+'"><h2>'+esc(g.title)+(g.cross?' <span class="model-tag cross">跨層責任・非第五個設計層</span>':'')+'</h2><div class="model-grid">'+g.items.map(x=>'<article class="model-card '+(x[6]?'original':'')+'" id="'+anchor(x[2])+'"><h3>'+esc(x[0]+'｜'+x[1])+(x[6]?' <span class="model-tag source">原始來源圖</span>':'')+'</h3><p>'+esc(x[4])+'</p><figure><a href="'+esc(x[2])+'" target="_blank" rel="noopener noreferrer"><img src="'+esc(x[2])+'" alt="'+esc(x[0]+' '+x[1]+'. '+x[4])+'" loading="lazy" decoding="async"></a></figure><div class="model-links"><a href="document.html?file='+encodeURIComponent(x[3])+'">對應工程文件 →</a><a href="'+esc(x[2])+'" download>下載 SVG</a></div></article>').join("")+'</div></section>').join("");
 </script></body></html>
