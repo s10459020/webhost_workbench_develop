@@ -44,15 +44,41 @@ WHW 不是通用 IDE、資料庫管理平台或主機管理員工具；不提供
 
 本節只描述單一 Native 部署，以及各部分在既有 Hosting 環境中的依賴方向。邏輯元件不必然對應獨立程序、服務、路由或資料庫。
 
-![M02｜邏輯元件及主要資訊依賴](model-architecture.svg)
+### M02-A｜先看主要責任分組
 
-*M02｜邏輯元件及主要資訊依賴。來源：[models-native-review.dot](models-native-review.dot)，Graphviz DOT；候選模型，非已實作事實。*
+WHW 可以先理解成三個區域：使用者操作的工作台、Native 後端負責的環境／能力／資源／工作／能力成長，以及連接原生技術與外部世界的適配器和基礎支撐。這些是責任分工，不是八個獨立服務。
 
-![M03｜Native 部署、信任邊界與既有 Hosting 責任](model-deployment-native-review.svg)
+![M02-A｜WHW 的主要責任分組](model-architecture-responsibility.svg)
 
-*M03｜Native 單一部署模型。來源：[models-native-review.dot](models-native-review.dot)，Graphviz DOT；候選模型，非已實作事實。*
+*M02-A｜每個區塊代表一種邏輯責任；外部資源仍由原系統持有。*
 
-框＝邏輯元件或部署資產；群組框＝部署／信任邊界；箭頭標示主要請求或資料依賴，虛線＝條件式關係。M02 為主要關係視圖，IC08／09 標示內部適配器及基礎設施呼叫；完整介面以本文件 §3、SDD IC01–10 與可解析索引為準，並非每條內部呼叫都會在圖上展開。M03 不固定實體目錄、認證機制或 Hosting 拓撲。
+### M02-B｜再看責任依賴與不可替代邊界
+
+下圖逐項列出每種責任自己擁有什麼、依賴誰，以及不能代替誰。尤其身份／授權、技術適用性及執行意圖必須分開：合法機制供應身份授權，能力責任判斷技術適用性，工作端點在效果前再次核對。
+
+![M02-B｜責任依賴與不可替代邊界](model-architecture-dependencies.svg)
+
+*M02-B｜表格式依賴圖；AC01–AC08 是來源識別碼，不代表固定程序或服務。*
+
+原始完整圖仍保留供精確追溯：[開啟 M02 原始模型](model-architecture.svg) · [Graphviz 原始來源](models-native-review.dot)。
+
+### M03-A｜部署拓撲：WHW 放在哪裡？
+
+使用者瀏覽器連到既有 Hosting 提供的 Web Server 與 WHW 後端。私有工作紀錄不應放在公開網站路徑；後端透過具名適配器連接外部 FTP、資料庫或專業服務。實際 Runtime、目錄、資料庫及認證配置仍未選定。
+
+![M03-A｜Native 部署拓撲](model-deployment-topology.svg)
+
+*M03-A｜Native-only 是本輪審查候選，不是已核定產品方向或已實作拓撲。*
+
+### M03-B｜信任邊界與資料權威
+
+工作台的草稿、Native 端點的審查計畫／意圖／回執，以及外部系統的實際資料，是三種不同權威。能連線或看見資料，不代表使用者取得操作授權；端點記錄成功，也不代表外部資源已被獨立確認。
+
+![M03-B｜信任邊界與資料權威](model-trust-authority.svg)
+
+*M03-B｜身份、授權、端點工作權威與外部資源權威必須分開。*
+
+原始部署圖仍保留供追溯：[開啟 M03 原始模型](model-deployment-native-review.svg) · [Graphviz 原始來源](models-native-review.dot)。
 
 ### 2.1 Native 部署前提
 
