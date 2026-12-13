@@ -1,0 +1,113 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="index,follow"><title>完整人工大審查閱讀路徑｜WHW</title><link rel="stylesheet" href="../site.css"><style>
+.guide-hero{background:linear-gradient(135deg,#173c59,#2b668e);color:#fff;border-radius:15px;padding:22px 26px;margin:14px 0 18px}
+.guide-hero h1{color:#fff;margin:.25em 0;font-size:clamp(1.7rem,3vw,2.25rem)}.guide-hero p{color:#e5eff6;line-height:1.7;margin:.4em 0}
+.guide-content{background:#fff;border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,34px);line-height:1.8}
+.guide-content h1{display:none}.guide-content h2{margin:2em 0 .65em;padding-bottom:.4em;border-bottom:1px solid #dbe5ec;color:#24445f;scroll-margin-top:70px}
+.guide-content h3{margin:1.5em 0 .5em;color:#315a78;scroll-margin-top:70px}
+.guide-content table{display:block;overflow-x:auto;border-collapse:collapse;width:100%;font-size:13px;margin:16px 0}
+.guide-content th,.guide-content td{border:1px solid #dce5ec;padding:9px 11px;text-align:left;vertical-align:top;min-width:100px}
+.guide-content th{background:#edf3f8;color:#24445f}.guide-content tr:nth-child(even) td{background:#f8fafb}
+.guide-content blockquote{margin:16px 0;padding:12px 16px;border-left:4px solid #6e96b3;background:#f2f6f9;color:#3c566b}
+.guide-content code{background:#eef2f6;border-radius:4px;padding:2px 4px;overflow-wrap:anywhere}
+.guide-content ul,.guide-content ol{padding-left:1.5em}.guide-content li{margin:.4em 0}
+.guide-content a{font-weight:650}.guide-footer{margin-top:20px;padding:15px;border-top:1px solid var(--line);color:var(--muted)}
+@media(max-width:700px){.guide-content{padding:16px}}
+</style></head><body><header class="top"><a href="index.html">WHW｜人工審查</a><small>完整人工大審查閱讀路徑</small></header><div class="layout"><aside><nav class="side-nav" aria-label="審查導覽"><div class="nav-group"><b>人工審查流程</b>
+<a href="index.html">審查首頁</a><a href="review-path.html">完整閱讀路徑</a><a href="workflow-review.html">端到端工作示範</a><a href="effective-candidate.html">跨文件有效候選</a></div>
+<div class="nav-group"><b>五個工程審查領域</b>
+<a href="domain.html?area=product">產品與需求</a><a href="domain.html?area=architecture">系統架構</a><a href="domain.html?area=design">詳細設計</a><a href="domain.html?area=frontend">前端與互動</a><a href="domain.html?area=verification">驗證與證據</a></div>
+<div class="nav-group"><b>跨層審查工具</b><a href="traceability.html">跨層追溯</a><a href="decisions.html">待裁決事項</a><a href="sources.html">來源與版本</a><a href="models.html">視覺模型與驗證圖</a></div>
+<div class="nav-group"><b>工程來源文件</b>
+<a href="document.html?file=requirements.md">SRS 原文</a><a href="document.html?file=system-architecture.md">SAD 原文</a><a href="document.html?file=detailed-design.md">SDD 原文</a><a href="document.html?file=frontend-design.md">SDD-FE 原文</a><a href="document.html?file=verification.md">V&amp;V 原文</a></div></nav></aside><main><div class="guide-hero"><div class="eyebrow">WHW｜Native 人工審查候選</div><h1>完整人工大審查閱讀路徑</h1><p>以完整脈絡、清楚責任及精確來源支援人工審查；本頁不代表正式核可或產品驗收。</p></div><article class="guide-content"><h1 id="whw完整人工大審查閱讀路徑-r2">WHW｜完整人工大審查閱讀路徑 R2</h1>
+<p><strong>用途：</strong> 讓第一次接觸 WHW 的審查者，無須參與先前研究，也能從產品問題開始理解設計、檢查證據並進入人工裁決。<br>
+<strong>狀態：</strong> 閱讀與審查導覽；不是產品規格、架構核可或實作授權。<br>
+<strong>適用基準：</strong> Native 人工審查副本（2026-12-13）；正式工程權威仍在 Library <code>/WHW/</code>。</p>
+<blockquote>
+<p><strong>先說清楚這次在審什麼：</strong> Native-only 是一項審查候選，不是已核定的新產品方向。既有「一個產品、兩種部署配置」、FR10、P03、V05 及相關 Task／Check／依賴／固定交付，沒有因本網站整理而取消。未決前，正式基準維持有效。</p>
+</blockquote>
+<h2 id="如何使用這條閱讀路徑">如何使用這條閱讀路徑</h2>
+<p>這不是要求使用者照固定產品操作順序，也不是要一次讀完所有工程細節。每個階段先讀白話解說，再看代表案例，最後才進入來源文件。讀完一個階段後，應能用自己的話說明「問題是什麼、目前設計如何處理、還有什麼未知」。若無法回答，就先停在該階段，不急著作結論。</p>
+<p>建議完整順序如下：</p>
+<ol>
+<li>先理解審查目的與權威基準。</li>
+<li>從產品需求理解 WHW 要解決的問題。</li>
+<li>從系統架構理解責任如何分工及部署在哪裡。</li>
+<li>透過一個完整工作故事，把架構轉成實際情境。</li>
+<li>深入資料、介面、狀態、安全與恢復設計。</li>
+<li>檢查使用者如何透過工作台操作並理解狀態。</li>
+<li>檢查每個重要主張如何驗證、證據能支持到哪裡。</li>
+<li>使用跨文件有效候選視圖，確認較新的收斂規則如何共同生效。</li>
+<li>最後進入跨層追溯、待裁決事項與正式決策。</li>
+</ol>
+<h2 id="階段-0審查簡報先知道我們正在決定什麼">階段 0｜審查簡報：先知道我們正在決定什麼</h2>
+<p><strong>目的：</strong> 建立共同背景，不假設審查者知道 R13、R14 或前期研究過程。</p>
+<p><strong>先閱讀：</strong> <a href="index.html">審查首頁</a>、<a href="document.html?file=README-Native-Review.md">Native 審查範圍說明</a>、<a href="sources.html">來源與版本</a>。</p>
+<p><strong>主持者必須說明：</strong></p>
+<ul>
+<li>WHW 面對的產品問題是什麼，以及 WHW 不負責什麼。</li>
+<li>Native-only 候選提出了什麼改變。</li>
+<li>既有正式基準包含一個產品、兩種部署配置；Native-only 候選則只保留單一 Native 同源部署。</li>
+<li>FR10、P03、V05 及其下游義務仍在正式權威中，審查副本沒有權力取消它們。</li>
+<li>五份文件是範圍裁剪的審查副本，不是正式權威。</li>
+</ul>
+<p><strong>這一階段要確認：</strong> 我們是在審查候選是否合理，不是在預設它已經通過。</p>
+<h2 id="階段-1產品與需求whw-要解決什麼">階段 1｜產品與需求：WHW 要解決什麼？</h2>
+<p><strong>主要領域：</strong> <a href="domain.html?area=product">產品與需求</a><br>
+<strong>來源文件：</strong> <a href="document.html?file=requirements.md">SRS</a></p>
+<p>建議讀取：SRS §1「問題、使用者與成功價值」→ §2「功能需求」→ §3「品質需求與證據界線」→ §4「完整情境及版本範圍」→ §5「後續設計輸入及未決」。</p>
+<p><strong>閱讀時要理解：</strong> 使用者為何需要在陌生 Hosting 環境中理解能力、觀測資源、準備變更及核對結果；每項需求要帶來什麼價值；成功與失敗的邊界是什麼。</p>
+<p><strong>特別停下來檢查：</strong> FR10 在 Native 副本中被排除，只代表本次副本的審查範圍，不代表正式需求或其 Check 已取消。應把這個差異帶到最後決策階段。</p>
+<p><strong>通過本階段的理解條件：</strong> 能說明 WHW 的主要使用者、核心工作、產品責任與 Native-only 候選可能排除的使用情境。</p>
+<h2 id="階段-2系統架構哪些部分負責什麼">階段 2｜系統架構：哪些部分負責什麼？</h2>
+<p><strong>主要領域：</strong> <a href="domain.html?area=architecture">系統架構</a><br>
+<strong>來源文件：</strong> <a href="document.html?file=system-architecture.md">SAD</a></p>
+<p>建議讀取：SAD §1「架構目標與邊界」→ §2「部署視圖與依賴方向」→ §3「邏輯元件責任」→ §4「動態流程與資訊責任」→ §5「安全、部署與運行架構」→ §7「範圍與未決」→ §8「P0 跨層安全與內容契約收斂」。</p>
+<p><strong>閱讀時要理解：</strong> 既有 Hosting 提供什麼、WHW 自己提供什麼、瀏覽器工作台與 Native 後端各自負責什麼、外部資源由誰持有，以及身份／授權如何限制操作。</p>
+<p><strong>特別停下來檢查：</strong> Native 部署前提是否符合實際需要？單一部署是否足以覆蓋產品使用情境？外部 FTP、資料庫或其他服務整合，與 WHW 本身的部署模式是否被清楚區分？</p>
+<p><strong>通過本階段的理解條件：</strong> 能用白話說明部署位置、主要責任分工、資料權威及信任邊界，而不需要先記住 AC01–AC08 等識別碼。</p>
+<h2 id="階段-3端到端工作示範把系統放回真實工作">階段 3｜端到端工作示範：把系統放回真實工作</h2>
+<p><strong>閱讀頁面：</strong> <a href="workflow-review.html">從陌生 Hosting 到安全確認一次變更</a></p>
+<p>這個示範把設計串成一條可理解的工作故事：環境辨識 → 能力確認 → 資源觀測 → 比較 → 準備草稿 → 審查 → 提交 → 結果核對 → 失聯後恢復。每一步都要問：輸入從哪裡來、誰有權判斷、產生什麼紀錄、下一步依賴什麼，以及失敗時怎麼避免錯誤重做。</p>
+<p><strong>不要把示範誤讀成：</strong> 已存在的產品畫面、已執行的工作流程或正式產品測試。它是依設計候選編寫的解說案例。</p>
+<p><strong>通過本階段的理解條件：</strong> 能完整說明一項變更如何從觀測走到核對，也能說明逾時不等於失敗、未知不等於不存在，以及恢復不是盲目重送。</p>
+<h2 id="階段-4詳細設計資料介面與狀態如何落實">階段 4｜詳細設計：資料、介面與狀態如何落實？</h2>
+<p><strong>主要領域：</strong> <a href="domain.html?area=design">詳細設計</a><br>
+<strong>來源文件：</strong> <a href="document.html?file=detailed-design.md">SDD</a></p>
+<p>建議讀取：SDD §1–§4 理解概念、資料責任與介面；§5 理解計畫、意圖、效果及一致性；§6 理解能力、證據與發布；§7 理解操作宣告；§8–§9 理解工作台、保存及安全；最後讀 §11 的跨層契約收斂。</p>
+<p><strong>重要讀法：</strong> SDD §11 明確優先於本文件較早候選敘述。不要把 §1–§9 中與 §11 不一致的早期候選當成仍然有效的規則；但 §11 也不是整份 SDD 的替代品，未衝突的資料模型、責任及設計背景仍然有效。</p>
+<p><strong>通過本階段的理解條件：</strong> 能分辨計畫、審查、意圖、實際效果與回執；知道資料由誰保存；知道哪些失敗會留下未知義務；知道端點如何核對權限、前置條件及資源結果。</p>
+<h2 id="階段-5前端與互動使用者如何理解目前狀態">階段 5｜前端與互動：使用者如何理解目前狀態？</h2>
+<p><strong>主要領域：</strong> <a href="domain.html?area=frontend">前端與互動</a><br>
+<strong>來源文件：</strong> <a href="document.html?file=frontend-design.md">SDD-FE</a></p>
+<p>建議讀取：SDD-FE §1–§3 理解前端責任與工作台入口；§4 理解畫面狀態、草稿、審查與保存；§5 理解互動流程；§6–§8 理解響應式、可及性與錯誤呈現；最後讀 §15 的跨層契約收斂。</p>
+<p><strong>重要讀法：</strong> SDD-FE 是 SDD 的前端子規格，不是獨立系統架構。§15 優先於較早候選敘述。前端可保存草稿與工作引用，但不能取代端點授權、實際效果或工作紀錄。</p>
+<p><strong>通過本階段的理解條件：</strong> 能分辨畫面投影與端點事實、草稿與已審查計畫、本地工作引用與端點工作紀錄；能說明為何失聯後必須查原工作身份。</p>
+<h2 id="階段-6驗證與證據哪些真的被證明了">階段 6｜驗證與證據：哪些真的被證明了？</h2>
+<p><strong>主要領域：</strong> <a href="domain.html?area=verification">驗證與證據</a><br>
+<strong>來源文件：</strong> <a href="document.html?file=verification.md">V&amp;V</a></p>
+<p>建議讀取：V&amp;V §1「驗證策略」→ §2「正式 Check 接入」→ §3「需求—設計—驗證追溯」→ §4「驗證場景與獨立判準」→ §5「已保存的可行性證據及限制」→ §6「未決與實作接受邊界」→ §9–§10「P0／P1 跨層收斂追溯」。</p>
+<p><strong>重要讀法：</strong> Check 出現在追溯表，只代表已有驗收責任定位，不代表 PASS。歷史試驗、靜態規格檢查、隔離可行性試驗與真實產品驗收是不同證據層級。P0／P1 收斂目前仍是設計候選，對應產品測試維持 NOT_RUN。</p>
+<p><strong>通過本階段的理解條件：</strong> 能說明每項重要設計如何驗證、需要什麼獨立依據、目前證據適用於哪個版本／環境／身份／作用範圍，以及哪些項目尚未執行或受阻。</p>
+<h2 id="階段-7跨文件有效候選把較新的規則合併閱讀">階段 7｜跨文件有效候選：把較新的規則合併閱讀</h2>
+<p><strong>閱讀頁面：</strong> <a href="effective-candidate.html">跨文件有效候選視圖</a></p>
+<p>這一頁將 SAD §8、SDD §11、SDD-FE §15 及 V&amp;V §9–§10 串成同一份閱讀視圖，集中說明 P0-01～P0-04、P1-01～P1-04 的目前有效候選規則、責任分工、驗證映射及未決邊界。</p>
+<p><strong>這一頁的作用：</strong> 減少讀者在多份文件間自行拼接的成本。它不取代來源文件，也不把候選升格為正式核定。</p>
+<p><strong>通過本階段的理解條件：</strong> 能指出每一條跨層規則由哪份文件負責、前端如何承接、驗證如何追溯，以及目前尚缺什麼證據。</p>
+<h2 id="階段-8跨層追溯與待裁決事項">階段 8｜跨層追溯與待裁決事項</h2>
+<p>依序閱讀：<a href="traceability.html">跨層追溯</a> → <a href="decisions.html">待裁決事項</a> → <a href="sources.html">來源與版本</a>。</p>
+<p>此階段不是再讀一次所有設計，而是確認需求、架構、詳細設計、前端互動及驗證之間沒有責任斷裂，並整理哪些問題必須由人工決定。</p>
+<p><strong>每項裁決至少要交代：</strong> 問題與起因、既有正式基準、本次候選差異、候選方案及取捨、受影響的需求／Task／Check／依賴／固定交付、尚缺證據，以及決定後要更新的權威文件。</p>
+<p>可採用、拒絕、要求修訂、延後決定或待補證。沒有明確決定的項目維持原正式基準。</p>
+<h2 id="人工審查主持原則">人工審查主持原則</h2>
+<ul>
+<li>不假設審查者參與過研究；每個結論都從問題與起因重新說明。</li>
+<li>先解釋完整脈絡，再提出判斷問題；不只給結論或內部代號。</li>
+<li>每項重要主張都要連回來源文件與章節。</li>
+<li>清楚區分正式基準、審查候選、未知、歷史證據、NOT_RUN 與已驗證範圍。</li>
+<li>不把頁面閱讀完成、靜態檢查或 GitHub 提交當成架構核可或產品驗收。</li>
+<li>不因候選文件未提及某項義務，就推定該義務已取消。</li>
+</ul>
+<h2 id="閱讀路徑完成後">閱讀路徑完成後</h2>
+<p>完成這條路徑代表審查者已具備討論架構的共同背景；不代表所有問題已解決。正式裁決仍須逐項記錄，並回寫對應的權威文件與受影響義務。</p>
+<p><strong>下一步：</strong> 進入 <a href="effective-candidate.html">跨文件有效候選視圖</a>，再依待裁決事項逐項討論。</p>
+</article><footer class="guide-footer"><a href="index.html">審查首頁</a> · <a href="review-path.html">完整閱讀路徑</a> · <a href="effective-candidate.html">跨文件有效候選</a> · <a href="decisions.html">待裁決事項</a></footer></main></div></body></html>
