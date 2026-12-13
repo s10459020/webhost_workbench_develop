@@ -78,7 +78,7 @@
 <li>未 staging 的本地檔案在重新載入後需重新選取並核對；已 staging 的 bytes 由端點私有保存。未決工作仍引用的內容不得清理；所有引用責任結束後才依端點保留政策回收，不虛構固定 TTL。</li>
 <li>目前只定義有界單次 multipart 傳輸，不宣稱分段／串流效能已驗證。</li>
 </ol>
-<p><strong>前端如何承接：</strong> <code>LocalSourceRef</code>、<code>StageRequestRef</code> 與 <code>StagedContentBinding</code> 是瀏覽器側草稿／暫存狀態；使用者明確選檔後才可建立。若檔案不可讀或無摘要，不得暫存。stage 前先保存 request reference；上傳後把本地請求狀態轉成端點回傳的暫存引用。重新載入時，未暫存檔案要求重新選取，已暫存內容則只保留端點引用。</p>
+<p><strong>前端如何承接：</strong> <code>LocalSourceRef</code>、<code>StageRequestRef</code> 與 <code>StagedContentBinding</code> 是瀏覽器側草稿／暫存狀態；使用者明確選檔後才可建立。<code>LocalContentDescriptor</code> 是由已選檔案整理出的 IC03 比較請求資料，不等同於本地來源物件，也不因此成為端點證據。若檔案不可讀或無摘要，不得暫存。stage 前先保存 request reference；上傳後把本地請求狀態轉成端點回傳的暫存引用。重新載入時，未暫存檔案要求重新選取，已暫存內容則只保留端點引用。</p>
 <p><strong>需要分清的三種資料：</strong></p>
 <table>
 <thead>
@@ -91,10 +91,16 @@
 </thead>
 <tbody>
 <tr>
-<td><code>LocalSourceRef</code>／<code>LocalContentDescriptor</code></td>
-<td>瀏覽器由使用者明確選檔產生；本地只保存必要 metadata</td>
-<td>本地檔案身份與唯讀比較提示</td>
+<td><code>LocalSourceRef</code></td>
+<td>瀏覽器由使用者明確選檔產生；本地只保存必要 metadata，不長期保存原始 bytes</td>
+<td>瀏覽器內的本地檔案暫時身份與來源定位</td>
 <td>端點驗證證據、授權或已上傳內容</td>
+</tr>
+<tr>
+<td><code>LocalContentDescriptor</code></td>
+<td>前端從已選取的 <code>LocalSourceRef</code> 整理成 IC03 比較請求資料；端點原樣保存其 client-claimed provenance</td>
+<td>唯讀比較候選；其中 digest 只是用戶端提供的比較提示</td>
+<td>端點觀測、可信證據、授權或可直接執行的內容</td>
 </tr>
 <tr>
 <td><code>StageRequestRef</code></td>
