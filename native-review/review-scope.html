@@ -1,0 +1,69 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="index,follow"><title>Native 審查範圍說明｜WHW 人工審查</title><link rel="stylesheet" href="../site.css"><style>
+.doc-full{background:#fff;border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,34px);line-height:1.8;min-width:0}
+.doc-full h1{font-size:clamp(1.7rem,3vw,2.2rem);line-height:1.35;margin:.1em 0 .65em;color:#193f5d}
+.doc-full h2{font-size:1.45rem;margin:2em 0 .7em;padding-bottom:.35em;border-bottom:1px solid #dbe5ec;color:#24445f;scroll-margin-top:70px}
+.doc-full h3,.doc-full h4{color:#315a78;margin:1.5em 0 .5em;scroll-margin-top:70px}
+.doc-full p,.doc-full li{line-height:1.85}
+.doc-full table{display:block;width:100%;overflow-x:auto;border-collapse:collapse;font-size:13px;margin:16px 0}
+.doc-full th,.doc-full td{border:1px solid #dce5ec;padding:9px 11px;text-align:left;vertical-align:top;min-width:90px}
+.doc-full th{background:#edf3f8;color:#24445f}
+.doc-full tr:nth-child(even) td{background:#f8fafb}
+.doc-full pre{overflow:auto;background:#f3f6f8;border:1px solid #e0e7ed;border-radius:8px;padding:14px}
+.doc-full code{overflow-wrap:anywhere;background:#eef2f6;border-radius:4px;padding:2px 4px}
+.doc-full pre code{background:transparent;padding:0}
+.doc-full img{display:block;max-width:100%;height:auto;margin:18px auto;border:1px solid #e1e8ee;border-radius:8px;background:#f8fafc}
+.doc-full blockquote{margin:18px 0;padding:12px 16px;border-left:4px solid #6e96b3;background:#f2f6f9;color:#3c566b}
+.doc-full details{border:1px solid #dce5ec;border-radius:8px;padding:10px 14px;margin:12px 0}
+.doc-full summary{cursor:pointer;font-weight:700;color:#244e6d}
+.doc-toolbar{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;background:#edf4f8;border:1px solid #d5e2ec;border-radius:10px;padding:11px 14px;margin:12px 0}
+.doc-status{font-size:12px;color:#765714;background:#fff2d7;border-radius:999px;padding:4px 9px;font-weight:750}
+@media(max-width:700px){.doc-full{padding:16px}.doc-full table{font-size:12px}}
+</style></head><body><header class="top"><a href="index.html">WHW｜人工審查</a><small>Native 審查範圍說明</small></header><div class="layout"><aside><nav class="side-nav" aria-label="審查導覽"><div class="nav-group"><b>人工審查流程</b>
+<a href="index.html">審查首頁</a><a href="review-path.html">完整閱讀路徑</a><a href="workflow-review.html">端到端工作示範</a><a href="effective-candidate.html">跨文件有效候選</a></div>
+<div class="nav-group"><b>五個工程審查領域</b>
+<a href="domain.html?area=product">產品與需求</a><a href="domain.html?area=architecture">系統架構</a><a href="domain.html?area=design">詳細設計</a><a href="domain.html?area=frontend">前端與互動</a><a href="domain.html?area=verification">驗證與證據</a></div>
+<div class="nav-group"><b>跨層審查工具</b><a href="traceability.html">跨層追溯</a><a href="decisions.html">待裁決事項</a><a href="sources.html">來源與版本</a><a href="models.html">視覺模型與驗證圖</a></div>
+<div class="nav-group"><b>工程來源文件</b>
+<a href="document.html?file=requirements.md">SRS 原文</a><a href="document.html?file=system-architecture.md">SAD 原文</a><a href="document.html?file=detailed-design.md">SDD 原文</a><a href="document.html?file=frontend-design.md">SDD-FE 原文</a><a href="document.html?file=verification.md">V&amp;V 原文</a></div></nav></aside><main><div class="doc-toolbar"><span><b>Native 審查範圍說明</b> · 審查範圍</span><span class="doc-status">審查副本／非正式權威</span><span><a href="README-Native-Review.md" download>下載 Markdown 原文</a>　<a href="https://github.com/s10459020/webhost_workbench_develop/blob/gh-pages/native-review/README-Native-Review.md" target="_blank" rel="noopener noreferrer">在 GitHub 檢視</a></span></div><article class="doc-full"><h1 id="whwnative-單一部署模式人工審查說明">WHW｜Native 單一部署模式人工審查說明</h1>
+<p><strong>日期：</strong> 2026-12-13<br>
+<strong>性質：</strong> 人工審查入口與範圍裁剪說明；不是正式產品規格或版本核可。</p>
+<h2 id="1-本次審查要確認的方向">1. 本次審查要確認的方向</h2>
+<p>本次提供五份 Native-only 文件副本，供使用者從單一部署前提出發審查 WHW：</p>
+<ul>
+<li>WHW 必須部署在已具備 Web 能力的既有 Hosting 環境。</li>
+<li>該環境必須能透過 HTTP／HTTPS 提供網頁，並能執行 WHW 所需的後端程式。</li>
+<li>WHW 提供工作台及後端應用能力，不負責建立、安裝、管理或代替 Web Server、Runtime。</li>
+<li>WHW 只有一個 Native 同源部署入口；不提供本機離線伺服器、獨立執行環境或另一個中央 WHW 服務。</li>
+<li>瀏覽器本地草稿保存只為重新載入及短暫網路中斷後接續，不構成離線工作模式。</li>
+<li>外部 FTP、資料庫及專業服務仍可按實際需求由 Native 後端透過具名適配器存取；外部資源整合不是另一種 WHW 部署模式。</li>
+</ul>
+<h2 id="2-為什麼這是審查副本而非直接覆寫正式規格">2. 為什麼這是審查副本，而非直接覆寫正式規格</h2>
+<p>這次 Native-only 方向與既有正式權威存在明確差異：</p>
+<ul>
+<li>R13 RC4 A02 曾核可「一個產品、兩種部署配置」，其中包含 Native 與選配本地工作配置。</li>
+<li>R14 planning.md 曾保留遠期 V05 的獨立／跨端使用方向，並有 P03 相關規劃描述。</li>
+<li>正式 SRS 原 FR10、相關 P03/V05、既有 Task／Check／依賴及固定交付仍在原權威文件中。</li>
+</ul>
+<p>使用者已指示先以 Native-only 方向整理文件供人工審查；因此本輪建立裁剪副本，不默默改寫或刪除上述正式權威與既有義務。Native-only 是否正式取代原兩配置產品方向，以及 FR10／P03／V05 是否取消、重定義或保留為非產品核心，須在人工審查中明確裁決後，才同步修改正式權威文件。</p>
+<h2 id="3-本副本包含的文件">3. 本副本包含的文件</h2>
+<ol>
+<li><a href="document.html?file=requirements.md">requirements.md</a> — Native 產品需求與 Hosting 前提。</li>
+<li><a href="document.html?file=system-architecture.md">system-architecture.md</a> — 單一 Native 部署、元件責任、信任及外部服務邊界。</li>
+<li><a href="document.html?file=detailed-design.md">detailed-design.md</a> — Native 端點資料、介面、工作狀態及本地草稿接續。</li>
+<li><a href="document.html?file=frontend-design.md">frontend-design.md</a> — 單一 Native 工作台、同源 API 與前端狀態。</li>
+<li><a href="document.html?file=verification.md">verification.md</a> — Native 部署及產品驗證判準。</li>
+</ol>
+<h2 id="4-審查時請特別確認">4. 審查時請特別確認</h2>
+<ul>
+<li>「既有 Hosting」最低必要能力是否描述正確：Web Server、後端 Runtime、可用權限、私有資料保存。</li>
+<li>WHW 不負責提供／管理 Web Server 或 Runtime，是否符合產品責任邊界。</li>
+<li>是否確定不提供離線工作模式；本地草稿保存只作接續。</li>
+<li>外部 FTP、資料庫及其他服務是否仍作為 Native 後端可選擇的具名資源／服務適配對象。</li>
+<li>單一 Native 部署是否足以涵蓋預期使用情境；是否有任何必需情境被本次裁剪錯誤排除。</li>
+<li>原 FR10／P03／V05 的正式義務應如何處理；本副本尚未代替使用者作成取消決定。</li>
+</ul>
+<h2 id="5-明確未做的事">5. 明確未做的事</h2>
+<p>本輪不修改正式 SRS／SAD／SDD／SDD-FE／V&amp;V，不修改 <code>goals.md</code>、<code>research.md</code>、<code>tasks.md</code>、<code>planning.md</code>、<code>record.md</code>、<code>config.md</code>，不修改 R13 RC4、R14、Task／Check、依賴、固定 REQUEST、產品實作授權或 GitHub 產品分支。也不重新設計資料模型、API、技術選型或產品功能；只為 Native-only 人工審查收斂範圍與移除多模式敘述。</p>
+<h2 id="6-附件與原件位置">6. 附件與原件位置</h2>
+<p>本資料夾包含五份 Native 審查文件、M01–M12 視覺模型、Native 版 M03 SVG，以及完整模型來源 <code>models-native-review.dot</code>。未複製的 schema、程式、CSV、實驗證據及歷史研究原件仍留在正式 <code>/WHW/</code> 權威位置；為避免把與本次審查無關的工程附件混入閱讀包，文件中這些引用以文字檔名保留，不在本副本提供連結。</p>
+</article><footer class="footer"><a href="review-path.html">回到完整閱讀路徑</a> · <a href="effective-candidate.html">查看跨文件有效候選</a> · <a href="index.html">審查首頁</a></footer></main></div></body></html>
