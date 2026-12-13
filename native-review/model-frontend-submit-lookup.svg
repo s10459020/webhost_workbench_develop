@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" role="img" aria-labelledby="title desc">
+<title id="title">M10-C 提交與工作查詢狀態</title><desc id="desc">說明 IC04、保存 PendingWorkRef、IC05 提交、失聯後以 IC06 查詢原身份，以及必要時建立新恢復工作的流程。</desc>
+<style>
+text{font-family:"Noto Sans CJK TC","Noto Sans",sans-serif;fill:#20384b}
+.title{font-size:27px;font-weight:750} .subtitle{font-size:15px;fill:#52697a}
+.label{font-size:18px;font-weight:750} .body{font-size:15px} .small{font-size:13px;fill:#52697a}
+.lane{fill:#f5f8fb;stroke:#d6e0e8;stroke-width:1.5} .box{fill:#fff;stroke:#7894a9;stroke-width:2}
+.blue{fill:#eaf2f8;stroke:#6e96b3;stroke-width:2} .green{fill:#eaf5ef;stroke:#6fa489;stroke-width:2}
+.amber{fill:#fff6e2;stroke:#d2b36b;stroke-width:2} .red{fill:#fff0ef;stroke:#c98b85;stroke-width:2}
+.arrow{stroke:#557d9c;stroke-width:2.6;fill:none;marker-end:url(#arrow)}
+.dash{stroke-dasharray:7 6} .chip{fill:#edf2f6;stroke:#d6e0e8} .white{fill:#fff}
+</style>
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#557d9c"/></marker></defs>
+<text x="40" y="48" class="title">M10-C｜提交後失聯，如何找回同一筆工作？</text>
+<text x="40" y="78" class="subtitle">先保存端點簽發的定位，再提交；失聯後查詢原身份，不以新身份盲目重送。</text>
+<rect x="45" y="140" width="210" height="95" rx="10" class="blue"/><text x="150" y="176" text-anchor="middle" class="label">IC04 審查完成</text><text x="150" y="204" text-anchor="middle" class="small">端點簽發 intentId</text>
+<rect x="320" y="140" width="210" height="95" rx="10" class="amber"/><text x="425" y="176" text-anchor="middle" class="label">先保存 DC07</text><text x="425" y="204" text-anchor="middle" class="small">PendingWorkRef＋讀回</text>
+<rect x="595" y="140" width="210" height="95" rx="10" class="green"/><text x="700" y="176" text-anchor="middle" class="label">再送 IC05</text><text x="700" y="204" text-anchor="middle" class="small">同一 intentId</text>
+<rect x="870" y="140" width="270" height="95" rx="10" class="red"/><text x="1005" y="176" text-anchor="middle" class="label">回應遺失</text><text x="1005" y="204" text-anchor="middle" class="small">前端 UNCONFIRMED</text>
+<path d="M255 188 H315 M530 188 H590 M805 188 H865" class="arrow"/>
+<rect x="590" y="335" width="270" height="105" rx="10" class="blue"/><text x="725" y="371" text-anchor="middle" class="label">IC06 查詢原身份</text><text x="725" y="399" text-anchor="middle" class="small">endpoint／scope／intentId</text><text x="725" y="420" text-anchor="middle" class="small">不建立新工作身份</text>
+<path d="M1005 235 V285 H725 V330" class="arrow"/>
+<rect x="60" y="500" width="250" height="95" rx="10" class="green"/><text x="185" y="536" text-anchor="middle" class="label">RECORDED</text><text x="185" y="564" text-anchor="middle" class="small">顯示逐目標回執</text>
+<rect x="350" y="500" width="250" height="95" rx="10" class="amber"/><text x="475" y="536" text-anchor="middle" class="label">IN_PROGRESS</text><text x="475" y="564" text-anchor="middle" class="small">依契約繼續查詢</text>
+<rect x="640" y="500" width="250" height="95" rx="10" class="red"/><text x="765" y="536" text-anchor="middle" class="label">UNRESOLVED</text><text x="765" y="564" text-anchor="middle" class="small">保留未知，不當作失敗</text>
+<rect x="930" y="500" width="230" height="95" rx="10" class="box"/><text x="1045" y="536" text-anchor="middle" class="label">恢復工作</text><text x="1045" y="564" text-anchor="middle" class="small">新草稿、新審查、新意圖</text>
+<path d="M725 440 V470 H185 V495 M725 470 H475 V495 M725 470 H765 V495 M860 387 H1045 V495" class="arrow"/>
+<text x="45" y="645" class="small">UNCONFIRMED 是前端不知道；UNRESOLVED 是端點找到原意圖但仍不能證明完整結果。兩者不是同一狀態。</text>
+</svg>
