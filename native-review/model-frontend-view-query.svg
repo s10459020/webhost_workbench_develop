@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+<title id="title">M10-A 前端畫面與查詢狀態</title><desc id="desc">說明 viewEpoch、queryGeneration 及回應綁定條件，避免舊端點或舊查詢回應覆蓋目前畫面。</desc>
+<style>
+text{font-family:"Noto Sans CJK TC","Noto Sans",sans-serif;fill:#20384b}
+.title{font-size:27px;font-weight:750} .subtitle{font-size:15px;fill:#52697a}
+.label{font-size:18px;font-weight:750} .body{font-size:15px} .small{font-size:13px;fill:#52697a}
+.lane{fill:#f5f8fb;stroke:#d6e0e8;stroke-width:1.5} .box{fill:#fff;stroke:#7894a9;stroke-width:2}
+.blue{fill:#eaf2f8;stroke:#6e96b3;stroke-width:2} .green{fill:#eaf5ef;stroke:#6fa489;stroke-width:2}
+.amber{fill:#fff6e2;stroke:#d2b36b;stroke-width:2} .red{fill:#fff0ef;stroke:#c98b85;stroke-width:2}
+.arrow{stroke:#557d9c;stroke-width:2.6;fill:none;marker-end:url(#arrow)}
+.dash{stroke-dasharray:7 6} .chip{fill:#edf2f6;stroke:#d6e0e8} .white{fill:#fff}
+</style>
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#557d9c"/></marker></defs>
+<text x="40" y="48" class="title">M10-A｜畫面查詢如何避免舊回應覆蓋新畫面？</text>
+<text x="40" y="78" class="subtitle">每個回應都要能證明自己仍屬於目前端點、作用範圍與畫面世代。</text>
+<rect x="55" y="130" width="300" height="120" rx="11" class="blue"/><text x="205" y="168" text-anchor="middle" class="label">畫面上下文</text><text x="205" y="197" text-anchor="middle" class="small">endpoint instance + scope</text><text x="205" y="221" text-anchor="middle" class="small">viewEpoch</text>
+<rect x="450" y="130" width="300" height="120" rx="11" class="box"/><text x="600" y="168" text-anchor="middle" class="label">查詢通道</text><text x="600" y="197" text-anchor="middle" class="small">queryGeneration</text><text x="600" y="221" text-anchor="middle" class="small">查詢條件／快照／游標</text>
+<rect x="845" y="130" width="300" height="120" rx="11" class="green"/><text x="995" y="168" text-anchor="middle" class="label">遠端回應</text><text x="995" y="197" text-anchor="middle" class="small">帶回來源上下文與 generation</text><text x="995" y="221" text-anchor="middle" class="small">只是一份顯示副本</text>
+<path d="M355 190 H445 M750 190 H840" class="arrow"/>
+<rect x="320" y="335" width="560" height="135" rx="12" class="amber"/><text x="600" y="374" text-anchor="middle" class="label">接受回應前逐項比對</text><text x="600" y="406" text-anchor="middle" class="small">endpoint instance／scope／viewEpoch／queryGeneration</text><text x="600" y="432" text-anchor="middle" class="small">必要時再比對觀測快照與分頁上下文</text>
+<path d="M995 250 V300 H600 V330" class="arrow"/>
+<rect x="100" y="540" width="430" height="70" rx="10" class="green"/><text x="315" y="568" text-anchor="middle" class="label">全部符合 → 更新畫面</text><text x="315" y="591" text-anchor="middle" class="small">使用最新可接受的回應</text>
+<rect x="670" y="540" width="430" height="70" rx="10" class="red"/><text x="885" y="568" text-anchor="middle" class="label">任一不符 → 丟棄舊回應</text><text x="885" y="591" text-anchor="middle" class="small">不把過期資料當成最新事實</text>
+<path d="M480 470 V500 H315 V535 M720 470 V500 H885 V535" class="arrow"/>
+<rect x="100" y="280" width="180" height="35" rx="7" class="chip"/><text x="190" y="303" text-anchor="middle" class="small">A → B → A 也更新世代</text>
+<text x="55" y="660" class="small">ViewToken 是防止過期回應的識別，不是授權。畫面切回原端點也不能沿用舊 viewEpoch。</text>
+</svg>
